@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>ERD Notasi Chen - Project Bubee</title>
+<style>
+  @page {
+    size: 1920px 1080px landscape;
+    margin: 0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #000000;
+  }
+  svg {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+  .entity-box {
+    fill: #ffffff;
+    stroke: #000000;
+    stroke-width: 2;
+  }
+  .entity-text {
+    font-size: 16px;
+    font-weight: bold;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: #000000;
+  }
+  .rel-poly {
+    fill: #ffffff;
+    stroke: #000000;
+    stroke-width: 2;
+  }
+  .rel-text {
+    font-size: 14px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: #000000;
+  }
+  .attr-ellipse {
+    fill: #ffffff;
+    stroke: #000000;
+    stroke-width: 1.5;
+  }
+  .attr-text {
+    font-size: 12px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: #000000;
+  }
+  .attr-pk {
+    font-size: 12px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: #000000;
+    text-decoration: underline;
+    font-weight: bold;
+  }
+  .conn-line {
+    stroke: #000000;
+    stroke-width: 1.5;
+  }
+  .conn-arrow {
+    stroke: #000000;
+    stroke-width: 1.5;
+    marker-end: url(#arrow);
+  }
+  .cardinality {
+    font-size: 12px;
+    font-weight: bold;
+    fill: #000000;
+  }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000" />
+    </marker>
+  </defs>
+
+  <!-- TITLE -->
+  <text x="960" y="45" font-size="22" font-weight="bold" text-anchor="middle">ENTITY RELATIONSHIP DIAGRAM (ERD) - METODE NOTASI CHEN</text>
+  <text x="960" y="70" font-size="14" text-anchor="middle" fill="#555555">Proyek E-Commerce Bubee (Simbol: Persegi = Entitas, Belah Ketupat = Relasi, Elips = Atribut)</text>
+
+  <!-- ========================================================================= -->
+  <!-- BARIS ATAS (ROW 1): ADMIN -> [Mengelola] -> PENGGUNA -> [Mengisi] -> ULASAN -->
+  <!-- ========================================================================= -->
+
+  <!-- GARIS PENGHUBUNG ROW 1 -->
+  <!-- Admin ke Mengelola -->
+  <line x1="280" y1="200" x2="410" y2="200" class="conn-line" />
+  <!-- Mengelola ke Pengguna -->
+  <line x1="510" y1="200" x2="680" y2="200" class="conn-arrow" />
+  <text x="390" y="190" class="cardinality">1</text>
+  <text x="660" y="190" class="cardinality">N</text>
+
+  <!-- Pengguna ke Mengisi (Ulasan) -->
+  <line x1="880" y1="200" x2="1040" y2="200" class="conn-line" />
+  <line x1="1140" y1="200" x2="1320" y2="200" class="conn-arrow" />
+  <text x="900" y="190" class="cardinality">1</text>
+  <text x="1300" y="190" class="cardinality">N</text>
+
+  <!-- ENTITAS 1: ADMIN -->
+  <rect x="100" y="160" width="180" height="80" class="entity-box" />
+  <text x="190" y="200" class="entity-text">ADMIN</text>
+
+  <!-- Atribut ADMIN (Garis cabang samping kiri) -->
+  <line x1="70" y1="160" x2="100" y2="175" class="conn-line" />
+  <line x1="70" y1="160" x2="70" y2="340" class="conn-line" />
+  
+  <line x1="70" y1="250" x2="120" y2="250" class="conn-line" />
+  <ellipse cx="180" cy="250" rx="60" ry="16" class="attr-ellipse" />
+  <text x="180" y="250" class="attr-pk">id_admin</text>
+
+  <line x1="70" y1="295" x2="120" y2="295" class="conn-line" />
+  <ellipse cx="180" cy="295" rx="60" ry="16" class="attr-ellipse" />
+  <text x="180" y="295" class="attr-text">nama_admin</text>
+
+  <line x1="70" y1="340" x2="120" y2="340" class="conn-line" />
+  <ellipse cx="180" cy="340" rx="60" ry="16" class="attr-ellipse" />
+  <text x="180" y="340" class="attr-text">role</text>
+
+  <!-- RELASI 1: Mengelola -->
+  <polygon points="460,160 510,200 460,240 410,200" class="rel-poly" />
+  <text x="460" y="200" class="rel-text">Mengelola</text>
+
+  <!-- ENTITAS 2: PENGGUNA / PEMBELI -->
+  <rect x="680" y="150" width="200" height="90" class="entity-box" />
+  <text x="780" y="195" class="entity-text">PENGGUNA /</text>
+  <text x="780" y="215" class="entity-text">PEMBELI</text>
+
+  <!-- Atribut PENGGUNA -->
+  <line x1="910" y1="220" x2="880" y2="220" class="conn-line" />
+  <line x1="910" y1="220" x2="910" y2="440" class="conn-line" />
+
+  <line x1="910" y1="260" x2="860" y2="260" class="conn-line" />
+  <ellipse cx="790" cy="260" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="260" class="attr-pk">id_user</text>
+
+  <line x1="910" y1="305" x2="860" y2="305" class="conn-line" />
+  <ellipse cx="790" cy="305" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="305" class="attr-text">nama</text>
+
+  <line x1="910" y1="350" x2="860" y2="350" class="conn-line" />
+  <ellipse cx="790" cy="350" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="350" class="attr-text">email</text>
+
+  <line x1="910" y1="395" x2="860" y2="395" class="conn-line" />
+  <ellipse cx="790" cy="395" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="395" class="attr-text">no_hp</text>
+
+  <line x1="910" y1="440" x2="860" y2="440" class="conn-line" />
+  <ellipse cx="790" cy="440" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="440" class="attr-text">alamat</text>
+
+  <!-- RELASI 2: Mengisi -->
+  <polygon points="1090,160 1140,200 1090,240 1040,200" class="rel-poly" />
+  <text x="1090" y="200" class="rel-text">Mengisi</text>
+
+  <!-- ENTITAS 3: ULASAN (REVIEW) -->
+  <rect x="1320" y="160" width="180" height="80" class="entity-box" />
+  <text x="1410" y="200" class="entity-text">ULASAN</text>
+
+  <!-- Atribut ULASAN -->
+  <line x1="1290" y1="180" x2="1320" y2="180" class="conn-line" />
+  <line x1="1290" y1="180" x2="1290" y2="395" class="conn-line" />
+
+  <line x1="1290" y1="260" x2="1340" y2="260" class="conn-line" />
+  <ellipse cx="1410" cy="260" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1410" y="260" class="attr-pk">id_ulasan</text>
+
+  <line x1="1290" y1="305" x2="1340" y2="305" class="conn-line" />
+  <ellipse cx="1410" cy="305" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1410" y="305" class="attr-text">id_pesanan</text>
+
+  <line x1="1290" y1="350" x2="1340" y2="350" class="conn-line" />
+  <ellipse cx="1410" cy="350" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1410" y="350" class="attr-text">rating</text>
+
+  <line x1="1290" y1="395" x2="1340" y2="395" class="conn-line" />
+  <ellipse cx="1410" cy="395" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1410" y="395" class="attr-text">komentar</text>
+
+
+  <!-- ========================================================================= -->
+  <!-- BARIS BAWAH (ROW 2): PRODUK -> [Dijual] -> PENJUALAN -> [Disupply] -> SUPPLIER -->
+  <!-- ========================================================================= -->
+
+  <!-- GARIS PENGHUBUNG ROW 2 -->
+  <!-- Garis Relasi Pengguna Melakukan Penjualan (Vertikal Atas-Bawah) -->
+  <line x1="460" y1="160" x2="460" y2="100" class="conn-line" />
+  <line x1="460" y1="100" x2="1140" y2="100" class="conn-line" />
+  <line x1="1140" y1="100" x2="1140" y2="160" class="conn-line" />
+
+  <!-- Produk ke Dijual -->
+  <line x1="300" y1="650" x2="420" y2="650" class="conn-line" />
+  <!-- Dijual ke Penjualan -->
+  <line x1="520" y1="650" x2="700" y2="650" class="conn-arrow" />
+  <text x="320" y="640" class="cardinality">1</text>
+  <text x="680" y="640" class="cardinality">N</text>
+
+  <!-- Penjualan ke Disupply -->
+  <line x1="900" y1="650" x2="1060" y2="650" class="conn-line" />
+  <!-- Disupply ke Supplier -->
+  <line x1="1160" y1="650" x2="1340" y2="650" class="conn-arrow" />
+  <text x="920" y="640" class="cardinality">N</text>
+  <text x="1320" y="640" class="cardinality">1</text>
+
+  <!-- Garis Penghubung Pengguna ke Penjualan (Belanja) -->
+  <path d="M 780 240 L 780 610" class="conn-line" stroke-dasharray="5,5" />
+  <text x="790" y="530" font-size="12" fill="#000000" font-style="italic">belanja</text>
+
+  <!-- ENTITAS 4: PRODUK -->
+  <rect x="100" y="590" width="200" height="110" class="entity-box" />
+  <text x="200" y="645" class="entity-text">PRODUK</text>
+
+  <!-- Atribut PRODUK -->
+  <line x1="70" y1="620" x2="100" y2="620" class="conn-line" />
+  <line x1="70" y1="620" x2="70" y2="920" class="conn-line" />
+
+  <line x1="70" y1="740" x2="120" y2="740" class="conn-line" />
+  <ellipse cx="190" cy="740" rx="70" ry="16" class="attr-ellipse" />
+  <text x="190" y="740" class="attr-pk">id_produk</text>
+
+  <line x1="70" y1="785" x2="120" y2="785" class="conn-line" />
+  <ellipse cx="190" cy="785" rx="70" ry="16" class="attr-ellipse" />
+  <text x="190" y="785" class="attr-text">nama_produk</text>
+
+  <line x1="70" y1="830" x2="120" y2="830" class="conn-line" />
+  <ellipse cx="190" cy="830" rx="70" ry="16" class="attr-ellipse" />
+  <text x="190" y="830" class="attr-text">harga</text>
+
+  <line x1="70" y1="875" x2="120" y2="875" class="conn-line" />
+  <ellipse cx="190" cy="875" rx="70" ry="16" class="attr-ellipse" />
+  <text x="190" y="875" class="attr-text">jenis_produk</text>
+
+  <line x1="70" y1="920" x2="120" y2="920" class="conn-line" />
+  <ellipse cx="190" cy="920" rx="70" ry="16" class="attr-ellipse" />
+  <text x="190" y="920" class="attr-text">stok</text>
+
+  <!-- RELASI 3: Dijual -->
+  <polygon points="470,610 520,650 470,690 420,650" class="rel-poly" />
+  <text x="470" y="650" class="rel-text">dijual</text>
+
+  <!-- ENTITAS 5: PENJUALAN (TRANSAKSI) -->
+  <rect x="700" y="600" width="200" height="90" class="entity-box" />
+  <text x="800" y="645" class="entity-text">PENJUALAN</text>
+
+  <!-- Atribut PENJUALAN -->
+  <line x1="660" y1="640" x2="700" y2="640" class="conn-line" />
+  <line x1="660" y1="640" x2="660" y2="940" class="conn-line" />
+
+  <line x1="660" y1="715" x2="720" y2="715" class="conn-line" />
+  <ellipse cx="790" cy="715" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="715" class="attr-pk">id_pesanan</text>
+
+  <line x1="660" y1="760" x2="720" y2="760" class="conn-line" />
+  <ellipse cx="790" cy="760" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="760" class="attr-text">id_produk</text>
+
+  <line x1="660" y1="805" x2="720" y2="805" class="conn-line" />
+  <ellipse cx="790" cy="805" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="805" class="attr-text">id_pembeli</text>
+
+  <line x1="660" y1="850" x2="720" y2="850" class="conn-line" />
+  <ellipse cx="790" cy="850" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="850" class="attr-text">total_bayar</text>
+
+  <line x1="660" y1="895" x2="720" y2="895" class="conn-line" />
+  <ellipse cx="790" cy="895" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="895" class="attr-text">waktu</text>
+
+  <line x1="660" y1="940" x2="720" y2="940" class="conn-line" />
+  <ellipse cx="790" cy="940" rx="70" ry="16" class="attr-ellipse" />
+  <text x="790" y="940" class="attr-text">keterangan</text>
+
+  <!-- RELASI 4: Disupply -->
+  <polygon points="1110,610 1160,650 1110,690 1060,650" class="rel-poly" />
+  <text x="1110" y="650" class="rel-text">disupply</text>
+
+  <!-- ENTITAS 6: SUPPLIER (PENERIMAAN BARANG) -->
+  <rect x="1340" y="600" width="180" height="90" class="entity-box" />
+  <text x="1430" y="645" class="entity-text">SUPPLIER</text>
+
+  <!-- Atribut SUPPLIER -->
+  <line x1="1300" y1="630" x2="1340" y2="630" class="conn-line" />
+  <line x1="1300" y1="630" x2="1300" y2="850" class="conn-line" />
+
+  <line x1="1300" y1="715" x2="1350" y2="715" class="conn-line" />
+  <ellipse cx="1420" cy="715" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1420" y="715" class="attr-pk">id_supplier</text>
+
+  <line x1="1300" y1="760" x2="1350" y2="760" class="conn-line" />
+  <ellipse cx="1420" cy="760" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1420" y="760" class="attr-text">nama_supplier</text>
+
+  <line x1="1300" y1="805" x2="1350" y2="805" class="conn-line" />
+  <ellipse cx="1420" cy="805" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1420" y="805" class="attr-text">alamat</text>
+
+  <line x1="1300" y1="850" x2="1350" y2="850" class="conn-line" />
+  <ellipse cx="1420" cy="850" rx="70" ry="16" class="attr-ellipse" />
+  <text x="1420" y="850" class="attr-text">no_telp</text>
+
+  <!-- FOOTER / KETERANGAN -->
+  <rect x="100" y="1000" width="1720" height="40" fill="#f8fafc" stroke="#dddddd" />
+  <text x="120" y="1025" font-size="12" fill="#333333"><tspan font-weight="bold">Keterangan:</tspan> Teks dengan garis bawah (<tspan text-decoration="underline">underline</tspan>) menandakan Primary Key (PK) dari masing-masing entitas.</text>
+</svg>
+</body>
+</html>
+
