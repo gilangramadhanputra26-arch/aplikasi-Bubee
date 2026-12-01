@@ -7,71 +7,69 @@
 <div class="flex items-center gap-3 relative">
 <img src="/images/logo-bubee.png" class="w-16 h-16 rounded-2xl bg-white p-1" style="box-shadow:0 0 22px rgba(56,225,255,.6)" alt="Bubee">
 </div>
-<div class="font-extrabold text-2xl mt-3 relative">Masuk ke Bubee</div>
-<div class="text-sm opacity-70 relative">1 akun untuk 3 mode: Admin • Reseller • Reguler</div>
-<div class="mt-4 relative">
-<div class="text-xs text-cyan-200 font-bold mb-2 flex items-center gap-1.5">
-    <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v7.31L4.69 18.5a2 2 0 0 0 1.62 3h11.38a2 2 0 0 0 1.62-3L14 9.31V2"/><line x1="8.5" y1="2" x2="15.5" y2="2"/><line x1="14" y1="9.3" x2="10" y2="9.3"/></svg>
-    <span>1-Klik Masuk Akun Demo:</span>
-</div>
-<div class="grid grid-cols-3 gap-2 text-xs">
-<button type="button" onclick="isiAkun('admin@bubee.id','password', true)" class="bg-white/15 hover:bg-white/25 active:scale-95 transition rounded-2xl p-3 text-center border border-white/20 cursor-pointer text-white flex flex-col items-center justify-center gap-1">
-    <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14v2H5v-2z"/></svg>
-    <span class="font-bold text-xs">Admin</span>
-</button>
-<button type="button" onclick="isiAkun('reseller@bubee.id','password', true)" class="bg-white/15 hover:bg-white/25 active:scale-95 transition rounded-2xl p-3 text-center border border-white/20 cursor-pointer text-white flex flex-col items-center justify-center gap-1">
-    <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/><path d="M9.5 20v-6h5v6"/></svg>
-    <span class="font-bold text-xs">Reseller</span>
-</button>
-<button type="button" onclick="isiAkun('user@bubee.id','password', true)" class="bg-white/15 hover:bg-white/25 active:scale-95 transition rounded-2xl p-3 text-center border border-white/20 cursor-pointer text-white flex flex-col items-center justify-center gap-1">
-    <svg class="w-5 h-5 text-blue-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
-    <span class="font-bold text-xs">Reguler</span>
-</button>
+<div class="font-extrabold text-2xl mt-4 relative">Masuk ke Bubee</div>
+<div class="text-sm opacity-80 relative mt-1">Platform E-Commerce & Distribusi Tumbler Premium Indonesia</div>
+
+<div class="mt-6 pt-4 border-t border-white/15 relative space-y-3 text-sm">
+    <div class="flex items-center gap-2.5 text-cyan-200">
+        <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Garansi Kualitas & Produk 100% Original</span>
+    </div>
+    <div class="flex items-center gap-2.5 text-cyan-200">
+        <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Pilihan Varian Lengkap & Pengiriman Cepat ke Seluruh Indonesia</span>
+    </div>
+    <div class="flex items-center gap-2.5 text-cyan-200">
+        <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Keamanan Tingkat Tinggi dengan Cloudflare Protection</span>
+    </div>
 </div>
 </div>
-</div>
+
 <div class="auth-form bg-white shadow-card p-8" style="border-radius:2rem">
-<form method="POST" action="/login" class="space-y-2">@csrf
+<!-- Tombol Masuk dengan Google -->
+<a href="/auth/google" class="w-full py-3.5 px-4 rounded-2xl border border-slate-200 hover:bg-slate-50 transition active:scale-98 flex items-center justify-center gap-3 font-bold text-sm text-slate-700 shadow-sm bg-white hover:border-slate-300">
+    <svg class="w-5 h-5" viewBox="0 0 24 24">
+        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+    </svg>
+    <span>Masuk dengan Google</span>
+</a>
+
+<div class="my-4 flex items-center gap-3" style="display:flex;align-items:center;gap:12px;margin:16px 0;">
+    <div class="h-px bg-slate-200 flex-1" style="flex:1;height:1px;background-color:#e2e8f0;"></div>
+    <span class="text-xs text-slate-400 font-medium shrink-0 whitespace-nowrap" style="font-size:12px;color:#94a3b8;font-weight:500;white-space:nowrap;flex-shrink:0;">atau masuk dengan email</span>
+    <div class="h-px bg-slate-200 flex-1" style="flex:1;height:1px;background-color:#e2e8f0;"></div>
+</div>
+
+<form method="POST" action="/login" class="space-y-3">@csrf
 <input name="email" type="email" value="{{ old('email') }}" placeholder="Email" class="w-full rounded-2xl px-4 py-3 text-sm text-slate-900 border border-blue-100" required autocomplete="email">
 <input name="password" type="password" placeholder="Password" class="w-full rounded-2xl px-4 py-3 text-sm text-slate-900 border border-blue-100" required autocomplete="current-password">
 <div class="flex justify-end pr-1">
 <a href="/lupa-password" class="text-xs text-blue-600 hover:text-blue-800 font-bold hover:underline">Lupa password?</a>
 </div>
 <input type="text" name="website" value="" style="display:none!important" tabindex="-1" autocomplete="off" aria-hidden="true">
+
 @php
 $tsAktif = \App\Services\Turnstile::aktif();
 $tsSite = \App\Services\Turnstile::siteKey();
 @endphp
 @if($tsAktif && $tsSite)
-<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<div class="cf-turnstile" data-sitekey="{{ $tsSite }}" data-theme="light"></div>
+<div class="my-2 flex justify-center">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    <div class="cf-turnstile" data-sitekey="{{ $tsSite }}" data-theme="light"></div>
+</div>
 @endif
-<button type="submit" class="w-full font-extrabold py-3 rounded-2xl text-white transition active:scale-98 shadow-sm" style="background:linear-gradient(90deg,#0B2A6B,#1D4ED8)">Masuk</button>
+
+<button type="submit" class="w-full font-extrabold py-3.5 rounded-2xl text-white transition active:scale-98 shadow-sm flex items-center justify-center gap-2" style="background:linear-gradient(90deg,#0B2A6B,#1D4ED8)">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    <span>Masuk</span>
+</button>
 </form>
-<a href="/register" class="block text-center text-sm mt-3">Belum punya akun? <b class="text-blue-700">Daftar →</b></a>
+
+<a href="/register" class="block text-center text-sm mt-4 text-slate-600">Belum punya akun? <b class="text-blue-700 hover:underline">Daftar →</b></a>
 </div>
 </div>
-<script>
-function isiAkun(email, pass, submitNow = true){
-    const form = document.querySelector('form[action="/login"]');
-    if(!form) return;
-    const inpEmail = form.querySelector('input[name="email"]');
-    const inpPass = form.querySelector('input[name="password"]');
-    if(inpEmail && inpPass){
-        inpEmail.value = email;
-        inpPass.value = pass;
-        inpEmail.classList.add('ring-2', 'ring-blue-500');
-        if(submitNow){
-            const btn = form.querySelector('button[type="submit"]');
-            if(btn){
-                btn.innerText = 'Memproses Masuk...';
-                btn.style.opacity = '0.85';
-            }
-            setTimeout(() => { form.submit(); }, 120);
-        } else {
-            setTimeout(() => inpEmail.classList.remove('ring-2', 'ring-blue-500'), 600);
-        }
-    }
-}
-</script>
 @endsection

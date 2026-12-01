@@ -156,6 +156,13 @@ main details>summary:hover{color:#7c3aed}
     <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14v2H5v-2z"/></svg>
     <span>MODE ADMIN</span>
 </span>
+
+{{-- JAM DIGITAL REAL-TIME OTOMATIS --}}
+<div class="hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-semibold backdrop-blur-sm shadow-inner">
+    <svg class="w-3.5 h-3.5 text-amber-300 animate-pulse shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span id="realtime-clock" class="tracking-wide font-mono font-bold">{{ now()->translatedFormat('l, d M Y') }} • {{ now()->format('H:i:s') }} WIB</span>
+</div>
+
 <span style="flex:1"></span>
 @php $notifGagal = \App\Models\NotificationLog::where('status','!=','terkirim')->where('created_at','>=',now()->subDays(7))->count(); @endphp
 <a href="/admin/notifikasi" title="Notifikasi" class="inline-flex items-center justify-center relative hover:bg-white/20 transition active:scale-95" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:7px 11px;text-decoration:none">
@@ -172,5 +179,29 @@ main details>summary:hover{color:#7c3aed}
 </main>
 </div>
 </div>
+<script>
+(function() {
+    function updateLiveClock() {
+        const el = document.getElementById('realtime-clock');
+        if (!el) return;
+        const now = new Date();
+        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        
+        const dayName = days[now.getDay()];
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = months[now.getMonth()];
+        const year = now.getFullYear();
+        
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        
+        el.textContent = dayName + ', ' + day + ' ' + month + ' ' + year + ' • ' + hours + ':' + minutes + ':' + seconds + ' WIB';
+    }
+    setInterval(updateLiveClock, 1000);
+    updateLiveClock();
+})();
+</script>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <button id="pay-btn" class="w-full text-white font-extrabold py-3.5 rounded-3xl" style="background:linear-gradient(90deg,#0B2A6B,#00B8D4)">BAYAR SEKARANG</button>
 <script>document.getElementById('pay-btn').onclick=function(){snap.pay('{{ $order->snap_token }}')};</script>
 @else
-<form method="POST" action="/bayar/{{ $order->id }}/simulasi">@csrf<button class="w-full text-white font-extrabold py-3.5 rounded-3xl" style="background:linear-gradient(90deg,#059669,#00E5FF)">SAYA SUDAH BAYAR</button></form>
+<form method="POST" action="/bayar/{{ $order->id }}/simulasi" onsubmit="const btn = this.querySelector('button'); btn.disabled = true; btn.innerText = 'Memproses Pembayaran...';">@csrf<button type="submit" class="w-full text-white font-extrabold py-3.5 rounded-3xl" style="background:linear-gradient(90deg,#059669,#00E5FF)">SAYA SUDAH BAYAR</button></form>
 @endif
 <details class="border border-slate-100 rounded-3xl p-4 mt-3 text-sm bg-slate-50/50" open>
 <summary class="font-bold cursor-pointer text-xs text-blue-900 inline-flex items-center gap-1.5 list-none">

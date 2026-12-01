@@ -24,25 +24,17 @@ class HomeController extends Controller
         $daftarKategori = Product::where('is_active', true)->whereNotNull('kategori')->where('kategori', '!=', '')->distinct()->pluck('kategori');
         $products = Product::where('is_active', true)->with('variants')->withAvg('reviews', 'rating')->withCount('reviews')
             ->when($q, fn ($x) => $x->where('nama', 'like', "%$q%"))
-            ->when($kategori !== 'semua', fn ($x) => $x->where('kategori', $kategori));
+            ->when($kategori !== 'semua', fn ($x) => $x->where('kategori', $kategori))
+            ->when($filter === 'tersedia', fn ($x) => $x->where('stok', '>', 10))
+            ->when($filter === 'menipis', fn ($x) => $x->where('stok', '>', 0)->where('stok', '<=', 10))
+            ->when($filter === 'habis', fn ($x) => $x->where('stok', '<=', 0))
+            ->when($filter === 'baru', fn ($x) => $x->where('created_at', '>=', now()->subDays(7)));
         $products = match ($sort) {
             'murah' => $products->orderBy('harga_enduser', 'asc'),
             'mahal' => $products->orderBy('harga_enduser', 'desc'),
             default => $products->orderBy('stok', 'desc'),
         };
         $products = $products->get();
-        if ($filter === 'tersedia') {
-            $products = $products->where('stok', '>', 10);
-        }
-        if ($filter === 'menipis') {
-            $products = $products->where('stok', '>', 0)->where('stok', '<=', 10);
-        }
-        if ($filter === 'habis') {
-            $products = $products->where('stok', '<=', 0);
-        }
-        if ($filter === 'baru') {
-            $products = $products->filter(fn ($p) => $p->created_at && $p->created_at->gte(now()->subDays(7)));
-        }
 
         return web_view('home', compact('products', 'q', 'filter', 'kategori', 'sort', 'daftarKategori'));
     }
@@ -68,15 +60,16 @@ class HomeController extends Controller
         }
         $product->load(['images', 'variants' => fn ($q) => $q->orderByDesc('stok')->orderBy('ukuran')]);
         $ulasan = $product->reviews()->with('user')->latest()->take(10)->get();
-        $rata = round((float) $product->reviews()->avg('rating'), 1);
-        $jml = $product->reviews()->count();
+        $reviewStats = $product->reviews()->selectRaw('COUNT(*) as jml, AVG(rating) as rata')->first();
+        $rata = round((float) ($reviewStats->rata ?? 0), 1);
+        $jml = (int) ($reviewStats->jml ?? 0);
         $bolehUlas = false;
         if (auth()->check()) {
             $bolehUlas = OrderItem::whereHas('order', fn ($q) => $q->where('user_id', auth()->id())->where('status', 'selesai'))
                 ->where('product_id', $product->id)->exists()
                 && ! Review::where('product_id', $product->id)->where('user_id', auth()->id())->exists();
         }
-        $lainnya = Product::where('is_active', true)->where('id', '!=', $product->id)->take(4)->get();
+        $lainnya = Product::where('is_active', true)->where('id', '!=', $product->id)->with('variants')->take(4)->get();
 
         return web_view('product-detail', compact('product', 'lainnya', 'ulasan', 'rata', 'jml', 'bolehUlas'));
     }

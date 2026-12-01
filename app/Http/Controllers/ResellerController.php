@@ -33,19 +33,48 @@ class ResellerController extends Controller
     public function dashboard()
     {
         $user = Auth::user();
-        $items = $this->hematQuery($user->id);
-        $totalHemat = $items->sum(fn ($it) => max(0, ($it->product->harga_enduser ?? $it->harga_satuan) - $it->harga_satuan) * $it->qty);
-        $totalPcs = OrderItem::whereHas('order', fn ($q) => $q->where('user_id', $user->id)->where('status', '!=', 'batal'))->sum('qty');
-        $totalOrder = Order::where('user_id', $user->id)->where('status', '!=', 'batal')->count();
-        $belanja = Order::where('user_id', $user->id)->whereIn('status', ['diproses', 'dikirim', 'selesai'])->sum('total_bayar');
-        $menunggu = Order::where('user_id', $user->id)->where('status', 'menunggu_bayar')->count();
+
+        $itemStats = OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->leftJoin('products', function ($join) {
+                $join->on('products.id', '=', 'order_items.product_id')
+                    ->whereNull('products.deleted_at');
+            })
+            ->where('orders.user_id', $user->id)
+            ->where('orders.status', '!=', 'batal')
+            ->selectRaw("
+                COALESCE(SUM(order_items.qty), 0) as total_pcs,
+                COALESCE(SUM(
+                    CASE WHEN order_items.tipe_harga = 'reseller'
+                    THEN GREATEST(0, COALESCE(products.harga_enduser, order_items.harga_satuan) - order_items.harga_satuan) * order_items.qty
+                    ELSE 0 END
+                ), 0) as total_hemat
+            ")
+            ->first();
+
+        $totalHemat = (int) ($itemStats->total_hemat ?? 0);
+        $totalPcs = (int) ($itemStats->total_pcs ?? 0);
+
+        $orderStats = Order::query()
+            ->where('user_id', $user->id)
+            ->selectRaw("
+                SUM(CASE WHEN status != 'batal' THEN 1 ELSE 0 END) as total_order,
+                COALESCE(SUM(CASE WHEN status IN ('diproses', 'dikirim', 'selesai') THEN total_bayar ELSE 0 END), 0) as belanja,
+                SUM(CASE WHEN status = 'menunggu_bayar' THEN 1 ELSE 0 END) as menunggu
+            ")
+            ->first();
+
+        $totalOrder = (int) ($orderStats->total_order ?? 0);
+        $belanja = (int) ($orderStats->belanja ?? 0);
+        $menunggu = (int) ($orderStats->menunggu ?? 0);
+
         $vouchers = Voucher::where('is_active', true)->whereIn('khusus', ['semua', 'reseller'])
             ->where(function ($q) {
                 $q->whereNull('berlaku_sampai')->orWhere('berlaku_sampai', '>=', now()->toDateString());
             })
             ->whereColumn('terpakai', '<', 'kuota')->take(5)->get();
         $menipis = Product::where('is_active', true)->where('stok', '>', 0)->where('stok', '<=', 10)->take(5)->get();
-        $tier = self::tier((int) $belanja);
+        $tier = self::tier($belanja);
 
         return web_view('reseller-dashboard', compact('user', 'totalHemat', 'totalPcs', 'totalOrder', 'belanja', 'menunggu', 'vouchers', 'menipis', 'tier'));
     }

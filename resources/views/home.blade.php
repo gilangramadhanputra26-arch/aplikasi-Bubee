@@ -67,7 +67,7 @@
 <div class="grid grid-cols-2 gap-3 mt-3">
 @foreach($products as $p)
 @php $st=$p->statusStok(); $harga=$p->hargaUntuk(auth()->user()); $disk=$p->harga_enduser>0?round(($p->harga_enduser-$p->harga_reseller)/$p->harga_enduser*100):0; @endphp
-<div class="glass rounded-[1.5rem] shadow-card overflow-hidden card-hover flex flex-col h-full anim-in" style="--d:{{ min($loop->index*50,400) }}ms">
+<div class="glass rounded-[1.5rem] shadow-card overflow-hidden card-hover flex flex-col h-full anim-in {{ $loop->index >= 12 ? 'hidden product-item-hidden' : '' }}" style="--d:{{ min($loop->index*50,400) }}ms">
 <a href="/produk/{{ $p->id }}" class="flex-none flex items-center justify-center text-5xl relative overflow-hidden block" style="background:linear-gradient(180deg,#D8E6FF,#fff);aspect-ratio:4/3">
 @if($p->foto)<img src="/storage/{{ $p->foto }}" alt="{{ $p->nama }}" class="absolute inset-0 w-full h-full object-cover" loading="lazy">@else<span class="floaty relative">👕</span>@endif
 @if($isRslrUser && $disk>0)<span class="absolute top-2 left-2 text-[10px] font-extrabold bg-pink-500 text-white px-2 py-0.5 rounded-full">-{{ $disk }}% RSLR</span>@endif
@@ -92,5 +92,48 @@
 </div>
 @endforeach
 </div>
+
+@if($products->count() > 12)
+<div class="flex flex-col items-center justify-center mt-5 mb-4" id="loadMoreContainer">
+    <button type="button" id="loadMoreBtn" onclick="loadMoreProducts()" class="w-full max-w-xs py-3 px-5 rounded-2xl text-xs font-extrabold flex items-center justify-center gap-2 border border-blue-200/80 shadow-md bg-white text-blue-900 active:scale-95 transition-all">
+        <span>Muat Produk Lainnya</span>
+        <svg class="w-4 h-4 text-blue-600 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+    </button>
+    <div class="text-[11px] font-bold text-slate-400 mt-2" id="loadMoreCounter">
+        Menampilkan <span id="displayedCount">12</span> dari {{ $products->count() }} produk
+    </div>
+</div>
+
+<script>
+function loadMoreProducts() {
+    const hiddenItems = document.querySelectorAll('.product-item-hidden');
+    const batchSize = 12;
+    let count = 0;
+    hiddenItems.forEach(el => {
+        if (count < batchSize) {
+            el.classList.remove('hidden', 'product-item-hidden');
+            el.style.animation = 'none';
+            el.offsetHeight;
+            el.style.animation = null;
+            count++;
+        }
+    });
+    const remaining = document.querySelectorAll('.product-item-hidden').length;
+    const total = {{ $products->count() }};
+    const displayed = total - remaining;
+    const counterEl = document.getElementById('displayedCount');
+    if (counterEl) counterEl.textContent = displayed;
+    
+    if (remaining === 0) {
+        const btnContainer = document.getElementById('loadMoreContainer');
+        if (btnContainer) {
+            btnContainer.innerHTML = '<div class="text-xs font-bold text-slate-400 py-2">✓ Semua ' + total + ' produk telah ditampilkan</div>';
+        }
+    }
+}
+</script>
+@endif
 @if($products->isEmpty())<div class="glass rounded-3xl p-8 text-center text-sm mt-3"><div class="hexbee mx-auto"><svg class="w-7 h-7 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8 2 5 5 5 9c0 2.2 1 4.2 2.5 5.5L7 20l5-2 5 2-.5-5.5C18 13.2 19 11.2 19 9c0-4-3-7-7-7z"/><path d="M9 10h6M8 14h8"/></svg></div><div class="mt-2">Produk tidak ketemu di sarang…<br><a href="/" class="font-bold text-blue-700">Reset →</a></div></div>@endif
 @endsection

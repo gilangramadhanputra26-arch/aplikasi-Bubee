@@ -30,3 +30,6 @@ Homestead.yaml
 Thumbs.db
 cloudflared.exe
 *.exe
+/public/docs/key_*.png
+/public/docs/preview_*.png
+/storage/app/ktp/

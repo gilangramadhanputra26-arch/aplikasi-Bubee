@@ -11,7 +11,7 @@
     </h1>
     <a href="/admin/laporan?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-xl" style="text-decoration:none">↻ Muat ulang</a>
 </div>
-<div class="text-[11px] text-slate-400 mt-0.5">Diperbarui {{ $generatedAt->format('d M H:i:s') }}</div>
+<div class="text-[11px] text-slate-400 mt-0.5">Diperbarui {{ $generatedAt->translatedFormat('d M Y, H:i:s') }} WIB</div>
 
 {{-- DROPDOWN FILTER PERIODE DENGAN PANAH KE BAWAH (SEPERTI DI ORDER) --}}
 <div class="glass rounded-3xl p-3.5 mt-2.5 shadow-card border border-purple-100">
@@ -67,14 +67,18 @@
     @endif
 
     {{-- TOMBOL AKSI CETAK & EXPORT CSV --}}
-    <div class="flex gap-2 mt-2.5">
-        <button onclick="window.print()" class="flex-1 bg-slate-900 text-white font-bold py-2 rounded-xl text-xs shadow-sm inline-flex items-center justify-center gap-1.5">
+    <div class="flex flex-wrap gap-1.5 mt-2.5">
+        <a href="/admin/laporan/penjualan-barang/cetak?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" target="_blank" class="bg-slate-900 text-white font-bold py-2 px-3 rounded-xl text-xs shadow-sm inline-flex items-center justify-center gap-1.5" style="text-decoration:none">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span>Cetak</span>
-        </button>
-        <a href="/admin/laporan/export?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" class="flex-1 text-center bg-emerald-50 text-emerald-700 font-bold py-2 rounded-xl text-xs border border-emerald-200 inline-flex items-center justify-center gap-1.5" style="text-decoration:none">
+            <span>Cetak Laporan</span>
+        </a>
+        <a href="/admin/laporan/accurate-faktur/export?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" title="Template Impor Faktur Penjualan Accurate Online" class="bg-blue-50 text-blue-700 font-bold py-2 px-3 rounded-xl text-xs border border-blue-200 inline-flex items-center justify-center gap-1.5" style="text-decoration:none">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+            <span>Impor Faktur Accurate</span>
+        </a>
+        <a href="/admin/laporan/export?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" title="Format Standar Mitra (50 Kolom)" class="flex-1 text-center bg-emerald-50 text-emerald-700 font-bold py-2 px-3 rounded-xl text-xs border border-emerald-200 inline-flex items-center justify-center gap-1.5" style="text-decoration:none">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span>Export CSV</span>
+            <span>Export CSV (Mitra)</span>
         </a>
     </div>
 </div>
@@ -288,6 +292,34 @@
         <span class="text-slate-400">{{ $m->keterangan }}</span>
     </div>
     @endforeach
+</div>
+
+<div class="glass rounded-3xl p-4 mt-2 text-sm shadow-card">
+    <div class="flex justify-between items-center mb-2">
+        <b class="flex items-center gap-1.5"><span class="text-rose-600">●</span> Penjualan per Barang</b>
+    </div>
+    <div class="overflow-x-auto text-xs">
+        <table class="w-full">
+            <thead>
+                <tr class="text-left text-slate-400 border-b">
+                    <th class="py-1">Nama Barang</th>
+                    <th class="py-1 text-center">Pcs</th>
+                    <th class="py-1 text-right">Penjualan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($penjualanPerBarang as $b)
+                <tr class="border-b border-slate-50">
+                    <td class="py-1 font-medium">{{ $b->nama_barang }}</td>
+                    <td class="py-1 text-center font-bold">{{ $b->kuantitas }}</td>
+                    <td class="py-1 text-right font-bold text-slate-800">Rp {{ number_format($b->penjualan) }}</td>
+                </tr>
+                @empty
+                <tr><td colspan="3" class="py-2 text-center text-slate-400">Belum ada transaksi</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
 @endif
 

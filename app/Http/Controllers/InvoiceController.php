@@ -10,7 +10,7 @@ class InvoiceController extends Controller
 {
     public function user(Order $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->role === 'admin', 403);
         $order->load('items.product', 'items.variant', 'user', 'voucher');
         $pdf = Pdf::loadView('invoice', compact('order'));
 

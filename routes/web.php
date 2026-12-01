@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BantuanController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MidtransController;
@@ -33,6 +34,8 @@ Route::get('/wilayah/kota', [WilayahController::class, 'kota']);
 
 Route::get('/login', [AuthController::class, 'loginForm'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('auth.google');
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
 Route::get('/register', [AuthController::class, 'registerForm']);
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::get('/verifikasi-otp', [AuthController::class, 'verifyForm']);
@@ -59,8 +62,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/checkout', [CheckoutController::class, 'form']);
     Route::post('/checkout', [CheckoutController::class, 'store']);
     Route::get('/bayar/{order}', [CheckoutController::class, 'bayar']);
-    Route::post('/bayar/{order}/simulasi', [CheckoutController::class, 'simulasiBayar']);
-    Route::post('/bayar/{order}/bukti', [CheckoutController::class, 'uploadBukti']);
+    Route::match(['get', 'post'], '/bayar/{order}/simulasi', [CheckoutController::class, 'simulasiBayar']);
+    Route::match(['get', 'post'], '/bayar/{order}/bukti', [CheckoutController::class, 'uploadBukti']);
     Route::get('/pesanan', [CheckoutController::class, 'pesananSaya']);
     Route::get('/pesanan/{order}', [CheckoutController::class, 'detail']);
     Route::post('/pesanan/{order}/batal', [CheckoutController::class, 'batal']);
@@ -109,6 +112,9 @@ Route::middleware('auth')->group(function () {
         Route::post('/reseller/{user}/review-ulang', [AdminController::class, 'resellerReviewUlang']);
         Route::get('/laporan', [AdminController::class, 'laporan']);
         Route::get('/laporan/export', [AdminController::class, 'exportLaporan']);
+        Route::get('/laporan/penjualan-barang/export', [AdminController::class, 'exportPenjualanPerBarang']);
+        Route::get('/laporan/accurate-faktur/export', [AdminController::class, 'exportAccurateFaktur']);
+        Route::get('/laporan/penjualan-barang/cetak', [AdminController::class, 'cetakPenjualanPerBarang']);
         // Fitur khusus admin
         Route::get('/verifikasi', [AdminController::class, 'verifikasi']);
         Route::post('/verifikasi/{order}/setuju', [AdminController::class, 'verifikasiSetuju']);

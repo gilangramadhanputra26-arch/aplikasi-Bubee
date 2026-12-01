@@ -32,33 +32,71 @@ class AdminController extends Controller
     {
         $totalProduk = Product::count();
         $stokMenipis = Product::where('stok', '<=', 10)->get();
-        $orderBaru = Order::where('status', 'menunggu_bayar')->count();
-        $omzet = Order::whereIn('status', ['diproses', 'dikirim', 'selesai'])->sum('total_bayar');
+
+        $orderTotals = Order::query()
+            ->selectRaw("
+                SUM(CASE WHEN status = 'menunggu_bayar' THEN 1 ELSE 0 END) as order_baru,
+                COALESCE(SUM(CASE WHEN status IN ('diproses', 'dikirim', 'selesai') THEN total_bayar ELSE 0 END), 0) as omzet
+            ")
+            ->first();
+        $orderBaru = (int) ($orderTotals->order_baru ?? 0);
+        $omzet = (int) ($orderTotals->omzet ?? 0);
+
         $orders = Order::with('user')->latest()->take(5)->get();
 
-        // Progres harian
-        $today = now()->toDateString();
-        $orderHariIni = Order::whereDate('created_at', $today)->count();
-        $omzetHariIni = Order::whereDate('created_at', $today)->whereIn('status', ['diproses', 'dikirim', 'selesai'])->sum('total_bayar');
-        $pcsHariIni = OrderItem::whereHas('order', fn ($q) => $q->whereDate('created_at', $today))->sum('qty');
+        // Progres harian (index-friendly range query)
+        $todayStart = now()->startOfDay();
+        $todayEnd = now()->endOfDay();
+        $todayStats = Order::query()
+            ->whereBetween('created_at', [$todayStart, $todayEnd])
+            ->selectRaw("
+                COUNT(*) as jml_order,
+                COALESCE(SUM(CASE WHEN status IN ('diproses', 'dikirim', 'selesai') THEN total_bayar ELSE 0 END), 0) as omzet
+            ")
+            ->first();
+        $orderHariIni = (int) ($todayStats->jml_order ?? 0);
+        $omzetHariIni = (int) ($todayStats->omzet ?? 0);
+        $pcsHariIni = (int) OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereBetween('orders.created_at', [$todayStart, $todayEnd])
+            ->sum('order_items.qty');
         $targetHarian = (int) Setting::get('target_harian', 1000000);
         $progressPersen = $targetHarian > 0 ? min(100, round($omzetHariIni / $targetHarian * 100)) : 0;
 
-        // 7 hari terakhir untuk grafik bar CSS
+        // 7 hari terakhir untuk grafik bar CSS (1 query agregasi alih-alih 14 query looping)
+        $start7Days = now()->subDays(6)->startOfDay();
+        $grafikRaw = Order::query()
+            ->where('created_at', '>=', $start7Days)
+            ->selectRaw("
+                DATE(created_at) as tgl,
+                COUNT(*) as jml_order,
+                COALESCE(SUM(CASE WHEN status IN ('diproses', 'dikirim', 'selesai') THEN total_bayar ELSE 0 END), 0) as omzet
+            ")
+            ->groupByRaw('DATE(created_at)')
+            ->get()
+            ->keyBy('tgl');
+
         $grafik = [];
         for ($i = 6; $i >= 0; $i--) {
             $tgl = now()->subDays($i);
+            $key = $tgl->toDateString();
+            $row = $grafikRaw->get($key);
             $grafik[] = [
                 'label' => $tgl->format('d/m'),
-                'order' => Order::whereDate('created_at', $tgl->toDateString())->count(),
-                'omzet' => Order::whereDate('created_at', $tgl->toDateString())->whereIn('status', ['diproses', 'dikirim', 'selesai'])->sum('total_bayar'),
+                'order' => (int) ($row->jml_order ?? 0),
+                'omzet' => (int) ($row->omzet ?? 0),
             ];
         }
         $maxOmzet = max(1, collect($grafik)->max('omzet'));
 
-        // Produk yang totalnya selisih dari jumlah varian
-        $selisih = Product::withSum('variants', 'stok')->get()
-            ->filter(fn ($p) => (int) $p->stok !== (int) $p->variants_sum_stok)->count();
+        // Produk yang totalnya selisih dari jumlah varian (langsung dihitung di SQL tanpa load semua model ke RAM)
+        $variantTotals = ProductVariant::query()
+            ->selectRaw('product_id, SUM(stok) as total_stok')
+            ->groupBy('product_id');
+        $selisih = Product::query()
+            ->leftJoinSub($variantTotals, 'vt', 'products.id', '=', 'vt.product_id')
+            ->whereRaw('CAST(products.stok AS SIGNED) != COALESCE(CAST(vt.total_stok AS SIGNED), 0)')
+            ->count();
 
         // Upaya login gagal 24 jam terakhir (pantau robot/brute force)
         $gagalLogin = ActivityLog::where('aksi', 'login_gagal')
@@ -402,12 +440,12 @@ class AdminController extends Controller
     public function laporan(Request $r)
     {
         $r->validate([
-            'dari' => 'nullable|date|before_or_equal:today',
-            'sampai' => 'nullable|date|before_or_equal:today',
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date',
             'tab' => 'nullable|in:periode,harian',
-            'tanggal' => 'nullable|date|before_or_equal:today',
+            'tanggal' => 'nullable|date',
             'periode' => 'nullable|in:harian,mingguan,bulanan,kustom',
-            'minggu' => 'nullable|date|before_or_equal:today',
+            'minggu' => 'nullable|date',
             'bulan' => 'nullable|string',
         ]);
 
@@ -469,19 +507,36 @@ class AdminController extends Controller
             $labelPeriode = 'Periode: '.$dari.' s/d '.$sampai;
         }
 
-        $dalam = fn ($q) => $q->whereDate('orders.created_at', '>=', $dari)->whereDate('orders.created_at', '<=', $sampai);
+        $dariStart = $dari.' 00:00:00';
+        $sampaiEnd = $sampai.' 23:59:59';
+        $dalam = fn ($q) => $q->whereBetween('orders.created_at', [$dariStart, $sampaiEnd]);
 
         $base = (clone $dalam)(Order::query());
+        $ringkasRow = (clone $base)
+            ->selectRaw("
+                COALESCE(SUM(CASE WHEN status IN ('diproses', 'dikirim', 'selesai') THEN total_bayar ELSE 0 END), 0) as omzet,
+                SUM(CASE WHEN status IN ('diproses', 'dikirim', 'selesai') THEN 1 ELSE 0 END) as jml_order,
+                COALESCE(SUM(CASE WHEN status IN ('diproses', 'dikirim', 'selesai') THEN diskon ELSE 0 END), 0) as diskon,
+                SUM(CASE WHEN status = 'batal' THEN 1 ELSE 0 END) as batal_jml,
+                COALESCE(SUM(CASE WHEN status = 'batal' THEN total_bayar ELSE 0 END), 0) as batal_nominal,
+                SUM(CASE WHEN status = 'menunggu_bayar' THEN 1 ELSE 0 END) as tunggu_jml,
+                COALESCE(SUM(CASE WHEN status = 'menunggu_bayar' THEN total_bayar ELSE 0 END), 0) as tunggu_nominal
+            ")
+            ->first();
         $ringkas = [
-            'omzet' => (clone $base)->whereIn('status', $lunas)->sum('total_bayar'),
-            'jml_order' => (clone $base)->whereIn('status', $lunas)->count(),
-            'diskon' => (clone $base)->whereIn('status', $lunas)->sum('diskon'),
-            'batal_jml' => (clone $base)->where('status', 'batal')->count(),
-            'batal_nominal' => (clone $base)->where('status', 'batal')->sum('total_bayar'),
-            'tunggu_jml' => (clone $base)->where('status', 'menunggu_bayar')->count(),
-            'tunggu_nominal' => (clone $base)->where('status', 'menunggu_bayar')->sum('total_bayar'),
+            'omzet' => (int) ($ringkasRow->omzet ?? 0),
+            'jml_order' => (int) ($ringkasRow->jml_order ?? 0),
+            'diskon' => (int) ($ringkasRow->diskon ?? 0),
+            'batal_jml' => (int) ($ringkasRow->batal_jml ?? 0),
+            'batal_nominal' => (int) ($ringkasRow->batal_nominal ?? 0),
+            'tunggu_jml' => (int) ($ringkasRow->tunggu_jml ?? 0),
+            'tunggu_nominal' => (int) ($ringkasRow->tunggu_nominal ?? 0),
         ];
-        $ringkas['pcs'] = OrderItem::whereHas('order', fn ($q) => $dalam($q)->whereIn('status', $lunas))->sum('qty');
+        $ringkas['pcs'] = (int) OrderItem::query()
+            ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereBetween('orders.created_at', [$dariStart, $sampaiEnd])
+            ->whereIn('orders.status', $lunas)
+            ->sum('order_items.qty');
         $ringkas['aov'] = $ringkas['jml_order'] > 0 ? (int) round($ringkas['omzet'] / $ringkas['jml_order']) : 0;
         $ringkas['retur_aktif'] = Retur::whereHas('order', fn ($q) => $dalam($q))->whereIn('status', ['diajukan', 'disetujui'])->count();
 
@@ -499,27 +554,29 @@ class AdminController extends Controller
             ->selectRaw('voucher_id, COUNT(*) dipakai, SUM(diskon) hemat')->with('voucher')
             ->groupBy('voucher_id')->orderByDesc('dipakai')->take(5)->get();
 
-        $perHari = (clone $base)
-            ->selectRaw('DATE(created_at) tgl, COUNT(*) jml, SUM(CASE WHEN status IN (\'diproses\',\'dikirim\',\'selesai\') THEN total_bayar ELSE 0 END) omzet')
-            ->groupBy('tgl')->pluck('omzet', 'tgl');
+        $perHariRaw = (clone $base)
+            ->selectRaw("DATE(created_at) tgl, COUNT(*) jml, COALESCE(SUM(CASE WHEN status IN ('diproses','dikirim','selesai') THEN total_bayar ELSE 0 END), 0) omzet")
+            ->groupByRaw('DATE(created_at)')
+            ->get()
+            ->keyBy('tgl');
         $pcsHari = OrderItem::selectRaw('DATE(orders.created_at) tgl, SUM(order_items.qty) pcs')
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->where(fn ($q) => $dalam($q))->whereIn('orders.status', $lunas)
-            ->groupBy('tgl')->pluck('pcs', 'tgl');
-        $jmlHari = (clone $base)->selectRaw('DATE(created_at) tgl, COUNT(*) jml')->groupBy('tgl')->pluck('jml', 'tgl');
+            ->groupByRaw('DATE(orders.created_at)')->pluck('pcs', 'tgl');
 
         $harian = [];
         $d = now()->parse($dari);
         $s = now()->parse($sampai);
         while ($d->lte($s)) {
             $key = $d->toDateString();
+            $rowHari = $perHariRaw->get($key);
             $harian[] = [
                 'tgl' => $d->format('d M'),
                 'hari' => $d->translatedFormat('l'),
                 'full_date' => $key,
-                'order' => (int) ($jmlHari[$key] ?? 0),
+                'order' => (int) ($rowHari->jml ?? 0),
                 'pcs' => (int) ($pcsHari[$key] ?? 0),
-                'omzet' => (int) ($perHari[$key] ?? 0),
+                'omzet' => (int) ($rowHari->omzet ?? 0),
             ];
             $d->addDay();
         }
@@ -531,8 +588,7 @@ class AdminController extends Controller
 
         // Rekap orders list
         $rekOrdersQuery = Order::with('items.product', 'user')
-            ->whereDate('created_at', '>=', $dari)
-            ->whereDate('created_at', '<=', $sampai)
+            ->whereBetween('created_at', [$dariStart, $sampaiEnd])
             ->latest();
         if ($periode === 'harian') {
             $rekOrders = $rekOrdersQuery->get();
@@ -550,10 +606,42 @@ class AdminController extends Controller
             'per_status' => $rekOrders->groupBy('status')->map->count(),
         ];
 
+        $penjualanPerBarang = OrderItem::whereHas('order', function ($q) use ($dariStart, $sampaiEnd, $lunas) {
+                $q->whereBetween('created_at', [$dariStart, $sampaiEnd])
+                  ->whereIn('status', $lunas);
+            })
+            ->with(['product', 'variant'])
+            ->get()
+            ->groupBy(function ($item) {
+                $prodName = $item->product?->nama ?: 'Tumbler Bubee';
+                $var = $item->variant;
+                $varParts = [];
+                if (! empty($var?->warna) && $var->warna !== '-') {
+                    $varParts[] = strtoupper($var->warna);
+                }
+                if (! empty($var?->ukuran) && $var->ukuran !== 'All Size') {
+                    $varParts[] = strtoupper($var->ukuran);
+                }
+                $namaVariasi = ! empty($varParts) ? ' - ' . implode(' ', $varParts) : '';
+
+                return strtoupper($prodName . $namaVariasi);
+            })
+            ->map(function ($items, $namaBarang) {
+                return (object) [
+                    'nama_barang' => $namaBarang,
+                    'satuan' => 'PCS',
+                    'kuantitas' => (int) $items->sum('qty'),
+                    'penjualan' => (float) $items->sum('subtotal'),
+                ];
+            })
+            ->sortByDesc('penjualan')
+            ->values();
+
         return web_view('admin-laporan', compact(
             'periode', 'tanggal', 'minggu', 'bulan', 'dari', 'sampai', 'labelPeriode',
             'ringkas', 'perStatus', 'perKurir', 'terlaris', 'topPembeli', 'topVoucher',
-            'harian', 'maxOmzet', 'mutasi', 'generatedAt', 'tab', 'rek', 'rekOrders'
+            'harian', 'maxOmzet', 'mutasi', 'generatedAt', 'tab', 'rek', 'rekOrders',
+            'penjualanPerBarang'
         ));
     }
 
@@ -1140,12 +1228,12 @@ class AdminController extends Controller
     }
 
     // ===== KHUSUS ADMIN: Export CSV =====
-    protected function csvDownload(string $nama, array $head, iterable $rows)
+    protected function csvDownload(string $nama, array $head, iterable $rows, string $delimiter = ';')
     {
         $out = fopen('php://temp', 'r+');
-        fputcsv($out, $head, ';');
+        fputcsv($out, $head, $delimiter);
         foreach ($rows as $row) {
-            fputcsv($out, $row, ';');
+            fputcsv($out, $row, $delimiter);
         }
         rewind($out);
         $csv = stream_get_contents($out);
@@ -1157,25 +1245,292 @@ class AdminController extends Controller
         ]);
     }
 
+    public static function getMitraCsvHeaders(): array
+    {
+        return [
+            'No. Pesanan',
+            'Status Pesanan',
+            'Alasan Pembatalan',
+            'Status Pembatalan/Pengembalian',
+            'No. Resi',
+            'Opsi Pengiriman',
+            'Antar ke counter/pick-up',
+            'Harus Dikirimkan Sebelum (Menghindari keterlambatan)',
+            'Waktu Pengiriman Diatur',
+            'Waktu Pesanan Dibuat',
+            'Waktu Pembayaran Dilakukan',
+            'Tipe Pesanan',
+            'Metode Pembayaran',
+            'SKU Induk',
+            'Nama Produk',
+            'Nomor Referensi SKU',
+            'Nama Variasi',
+            'Harga Awal',
+            'Harga Setelah Diskon',
+            'Jumlah',
+            'Returned quantity',
+            'Subtotal Pesanan',
+            'Total Diskon',
+            'Diskon Dari Penjual',
+            'Diskon Dari Shopee',
+            'Berat Produk',
+            'Jumlah Produk di Pesan',
+            'Total Berat',
+            'Voucher Ditanggung Penjual',
+            'Cashback Koin',
+            'Voucher Ditanggung Shopee',
+            'Paket Diskon',
+            'Paket Diskon (Diskon dari Shopee)',
+            'Paket Diskon (Diskon dari Penjual)',
+            'Potongan Koin Shopee',
+            'Diskon Kartu Kredit',
+            'Ongkos Kirim Dibayar oleh Pembeli',
+            'Estimasi Potongan Biaya Pengiriman',
+            'Ongkos Kirim Pengembalian Barang',
+            'Total Pembayaran',
+            'Perkiraan Ongkos Kirim',
+            'Catatan dari Pembeli',
+            'Catatan',
+            'Username (Pembeli)',
+            'Nama Penerima',
+            'No. Telepon',
+            'Alamat Pengiriman',
+            'Kota/Kabupaten',
+            'Provinsi',
+            'Waktu Pesanan Selesai',
+        ];
+    }
+
+    protected function formatOrdersForMitraCsv($orders): array
+    {
+        $rows = [];
+        foreach ($orders as $o) {
+            $latestRetur = $o->returs ? $o->returs->sortByDesc('created_at')->first() : null;
+            $statusRetur = '';
+            if ($latestRetur) {
+                $statusRetur = match ($latestRetur->status) {
+                    'selesai' => 'Pengembalian Selesai',
+                    'disetujui' => 'Pengembalian Disetujui',
+                    'ditolak' => 'Pengembalian Ditolak',
+                    default => 'Menunggu Konfirmasi'
+                };
+            }
+
+            $statusPesanan = match ($o->status) {
+                'menunggu_bayar' => 'Belum Bayar',
+                'diproses' => 'Perlu Dikirim',
+                'dikirim' => 'Dikirim',
+                'selesai' => 'Selesai',
+                'batal' => 'Batal',
+                default => ucfirst((string) $o->status)
+            };
+
+            $opsiKirim = trim(($o->layanan ? $o->layanan.' - ' : '').($o->kurir ?: 'JNE'));
+            $kurirUpper = strtoupper($o->kurir ?? '');
+            $antarPickup = in_array($kurirUpper, ['INSTANT', 'GOSEND', 'GRAB', 'SPX INSTANT']) ? 'Pickup' : 'Antar ke Counter';
+
+            $waktuDibuat = $o->created_at ? $o->created_at->format('Y-m-d H:i') : '';
+            $batasKirim = $o->created_at ? $o->created_at->copy()->addDays(2)->format('Y-m-d 23:59') : '';
+            $waktuPengirimanDiatur = in_array($o->status, ['diproses', 'dikirim', 'selesai']) && $o->updated_at
+                ? $o->updated_at->format('Y-m-d H:i')
+                : '';
+            $waktuBayar = ($o->status !== 'menunggu_bayar' && $o->created_at)
+                ? $o->created_at->format('Y-m-d H:i')
+                : '';
+            $waktuSelesai = ($o->status === 'selesai' && $o->updated_at)
+                ? $o->updated_at->format('Y-m-d H:i')
+                : '';
+
+            $metodeBayar = 'Online Payment';
+            if ($o->snap_token) {
+                $metodeBayar = 'Online Payment';
+            } elseif ($o->bukti_bayar) {
+                $metodeBayar = 'Transfer Bank (Manual)';
+            }
+
+            $totalQtyOrder = $o->items ? $o->items->sum('qty') : 0;
+            $totalBeratOrder = ($o->berat_tagih_gram ?: ($o->items ? $o->items->sum(fn ($i) => ($i->product?->berat_gram ?: 250) * $i->qty) : 0)).' gr';
+
+            $items = $o->items;
+            if (! $items || $items->isEmpty()) {
+                $rows[] = [
+                    $o->kode,
+                    $statusPesanan,
+                    $o->status === 'batal' ? ($o->alasan_batal ?: 'Dibatalkan oleh Pembeli') : '',
+                    $statusRetur,
+                    $o->resi ?: '',
+                    $opsiKirim,
+                    $antarPickup,
+                    $batasKirim,
+                    $waktuPengirimanDiatur,
+                    $waktuDibuat,
+                    $waktuBayar,
+                    '',
+                    $metodeBayar,
+                    '',
+                    'Order Tanpa Item',
+                    '',
+                    'Standar',
+                    $o->total_produk ?: 0,
+                    $o->total_produk ?: 0,
+                    1,
+                    0,
+                    $o->total_produk ?: 0,
+                    0,
+                    0,
+                    0,
+                    '0 gr',
+                    $totalQtyOrder,
+                    $totalBeratOrder,
+                    $o->diskon ?: 0,
+                    0,
+                    0,
+                    'N',
+                    0, 0, 0, 0,
+                    $o->ongkir ?: 0,
+                    0, 0,
+                    $o->total_bayar ?: 0,
+                    $o->ongkir ?: 0,
+                    $o->catatan ?: '',
+                    '',
+                    $o->user?->name ?: 'Pelanggan',
+                    $o->nama_penerima ?: ($o->user?->name ?: ''),
+                    $o->hp_penerima ?: ($o->user?->hp ?: ''),
+                    $o->alamat ?: '',
+                    $o->kota_tujuan ?: ($o->kota ?: ''),
+                    $o->provinsi ?: '',
+                    $waktuSelesai,
+                ];
+                continue;
+            }
+
+            foreach ($items as $item) {
+                $p = $item->product;
+                $v = $item->variant;
+
+                $hargaAwal = (int) ($p?->harga_enduser ?: $item->harga_satuan);
+                $hargaSetelahDiskon = (int) $item->harga_satuan;
+                $qty = (int) $item->qty;
+                $subtotal = (int) ($item->subtotal ?: ($qty * $hargaSetelahDiskon));
+                $diskonItem = max(0, ($hargaAwal - $hargaSetelahDiskon) * $qty);
+
+                $varParts = [];
+                if (! empty($v?->warna) && $v->warna !== '-') {
+                    $varParts[] = strtoupper($v->warna);
+                }
+                if (! empty($v?->ukuran) && $v->ukuran !== 'All Size') {
+                    $varParts[] = strtoupper($v->ukuran);
+                }
+                $namaVariasi = ! empty($varParts) ? implode(' + ', $varParts) : 'STANDAR';
+
+                $returQty = 0;
+                if ($o->returs) {
+                    foreach ($o->returs as $ret) {
+                        if ($ret->status === 'selesai' && $ret->items) {
+                            $ri = $ret->items->firstWhere('order_item_id', $item->id);
+                            if ($ri) {
+                                $returQty += $ri->qty;
+                            }
+                        }
+                    }
+                }
+
+                $skuInduk = $p ? 'BUBEE-'.str_pad($p->id, 4, '0', STR_PAD_LEFT) : '';
+                $skuRef = $v?->sku ?: ($p ? 'SKU-'.$p->id : '');
+
+                $rows[] = [
+                    $o->kode,
+                    $statusPesanan,
+                    $o->status === 'batal' ? ($o->alasan_batal ?: 'Dibatalkan oleh Pembeli') : '',
+                    $statusRetur,
+                    $o->resi ?: '',
+                    $opsiKirim,
+                    $antarPickup,
+                    $batasKirim,
+                    $waktuPengirimanDiatur,
+                    $waktuDibuat,
+                    $waktuBayar,
+                    '',
+                    $metodeBayar,
+                    $skuInduk,
+                    $p?->nama ?: 'Tumbler Bubee',
+                    $skuRef,
+                    $namaVariasi,
+                    $hargaAwal,
+                    $hargaSetelahDiskon,
+                    $qty,
+                    $returQty,
+                    $subtotal,
+                    $diskonItem,
+                    $diskonItem,
+                    0,
+                    ($p?->berat_gram ?: 250).' gr',
+                    $totalQtyOrder,
+                    $totalBeratOrder,
+                    (int) ($o->diskon ?: 0),
+                    0,
+                    0,
+                    'N',
+                    0, 0, 0, 0,
+                    (int) ($o->ongkir ?: 0),
+                    0, 0,
+                    (int) ($o->total_bayar ?: 0),
+                    (int) ($o->ongkir ?: 0),
+                    $o->catatan ?: '',
+                    '',
+                    $o->user?->name ?: 'Pelanggan',
+                    $o->nama_penerima ?: ($o->user?->name ?: ''),
+                    $o->hp_penerima ?: ($o->user?->hp ?: ''),
+                    $o->alamat ?: '',
+                    $o->kota_tujuan ?: ($o->kota ?: ''),
+                    $o->provinsi ?: '',
+                    $waktuSelesai,
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
     public function exportOrders(Request $r)
     {
-        $r->validate(['status' => 'nullable|in:menunggu_bayar,diproses,dikirim,selesai,batal']);
-        $orders = Order::with('user', 'items.product')->when($r->status, fn ($q) => $q->where('status', $r->status))->latest()->get();
+        $r->validate([
+            'status' => 'nullable|in:menunggu_bayar,diproses,dikirim,selesai,batal',
+            'tipe' => 'nullable|in:mitra,ringkas',
+            'delimiter' => 'nullable|in:semicolon,comma',
+        ]);
+        $delim = $r->get('delimiter') === 'comma' ? ',' : ';';
 
-        return $this->csvDownload('order-bubee-'.date('Ymd').'.csv',
-            ['Kode', 'Tanggal', 'Pembeli', 'Kurir', 'Total', 'Status'],
-            $orders->map(fn ($o) => [$o->kode, $o->created_at->format('d-m-Y H:i'), $o->user->name ?? '', $o->kurir.' '.$o->layanan, $o->total_bayar, $o->status]));
+        $orders = Order::with(['user', 'items.product', 'items.variant', 'returs.items'])
+            ->when($r->status, fn ($q) => $q->where('status', $r->status))
+            ->latest('id')
+            ->get();
+
+        if ($r->get('tipe') === 'ringkas') {
+            return $this->csvDownload('order-bubee-'.date('Ymd').'.csv',
+                ['Kode', 'Tanggal', 'Pembeli', 'Kurir', 'Total', 'Status'],
+                $orders->map(fn ($o) => [$o->kode, $o->created_at->format('d-m-Y H:i'), $o->user->name ?? '', $o->kurir.' '.$o->layanan, $o->total_bayar, $o->status]),
+                $delim
+            );
+        }
+
+        $rows = $this->formatOrdersForMitraCsv($orders);
+        $headers = self::getMitraCsvHeaders();
+
+        return $this->csvDownload('orders-mitra-bubee-'.date('Ymd').($r->status ? '-'.$r->status : '').'.csv', $headers, $rows, $delim);
     }
 
     public function exportLaporan(Request $r)
     {
         $r->validate([
-            'dari' => 'nullable|date|before_or_equal:today',
-            'sampai' => 'nullable|date|before_or_equal:today',
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date',
             'periode' => 'nullable|in:harian,mingguan,bulanan,kustom',
-            'tanggal' => 'nullable|date|before_or_equal:today',
-            'minggu' => 'nullable|date|before_or_equal:today',
+            'tanggal' => 'nullable|date',
+            'minggu' => 'nullable|date',
             'bulan' => 'nullable|string',
+            'tipe' => 'nullable|in:mitra,ringkas',
+            'delimiter' => 'nullable|in:semicolon,comma',
         ]);
         $today = now()->toDateString();
         $periode = $r->get('periode');
@@ -1206,24 +1561,297 @@ class AdminController extends Controller
                 [$dari, $sampai] = [$sampai, $dari];
             }
         }
-        $lunas = ['diproses', 'dikirim', 'selesai'];
-        $rows = [];
-        $d = now()->parse($dari);
-        $s = now()->parse($sampai);
-        $n = 0;
-        while ($d->lte($s) && $n < 62) {
-            $tgl = $d->toDateString();
-            $rows[] = [
-                $d->format('d-m-Y'),
-                Order::whereDate('created_at', $tgl)->count(),
-                OrderItem::whereHas('order', fn ($q) => $q->whereDate('created_at', $tgl)->whereIn('status', $lunas))->sum('qty'),
-                Order::whereDate('created_at', $tgl)->whereIn('status', $lunas)->sum('total_bayar'),
-            ];
-            $d->addDay();
-            $n++;
+
+        $delim = $r->get('delimiter') === 'comma' ? ',' : ';';
+        $dariStart = $dari.' 00:00:00';
+        $sampaiEnd = $sampai.' 23:59:59';
+
+        if ($r->get('tipe') === 'ringkas') {
+            $lunas = ['diproses', 'dikirim', 'selesai'];
+            $orderPerHari = Order::query()
+                ->whereBetween('created_at', [$dariStart, $sampaiEnd])
+                ->selectRaw("DATE(created_at) as tgl, COUNT(*) as jml, COALESCE(SUM(CASE WHEN status IN ('diproses','dikirim','selesai') THEN total_bayar ELSE 0 END), 0) as omzet")
+                ->groupByRaw('DATE(created_at)')
+                ->get()
+                ->keyBy('tgl');
+            $pcsPerHari = OrderItem::query()
+                ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                ->whereBetween('orders.created_at', [$dariStart, $sampaiEnd])
+                ->whereIn('orders.status', $lunas)
+                ->selectRaw('DATE(orders.created_at) as tgl, SUM(order_items.qty) as pcs')
+                ->groupByRaw('DATE(orders.created_at)')
+                ->pluck('pcs', 'tgl');
+
+            $rows = [];
+            $d = now()->parse($dari);
+            $s = now()->parse($sampai);
+            $n = 0;
+            while ($d->lte($s) && $n < 62) {
+                $tgl = $d->toDateString();
+                $rowHari = $orderPerHari->get($tgl);
+                $rows[] = [
+                    $d->format('d-m-Y'),
+                    (int) ($rowHari->jml ?? 0),
+                    (int) ($pcsPerHari[$tgl] ?? 0),
+                    (int) ($rowHari->omzet ?? 0),
+                ];
+                $d->addDay();
+                $n++;
+            }
+
+            return $this->csvDownload('laporan-ringkas-bubee-'.$dari.'-sd-'.$sampai.'.csv', ['Tanggal', 'Order', 'Pcs', 'Omzet'], $rows, $delim);
         }
 
-        return $this->csvDownload('laporan-bubee-'.$dari.'-sd-'.$sampai.'.csv', ['Tanggal', 'Order', 'Pcs', 'Omzet'], $rows);
+        $orders = Order::with(['user', 'items.product', 'items.variant', 'returs.items'])
+            ->whereBetween('created_at', [$dariStart, $sampaiEnd])
+            ->latest('id')
+            ->get();
+
+        $rows = $this->formatOrdersForMitraCsv($orders);
+        $headers = self::getMitraCsvHeaders();
+
+        return $this->csvDownload('orders-mitra-bubee-'.$dari.'-sd-'.$sampai.'.csv', $headers, $rows, $delim);
+    }
+
+    public function exportPenjualanPerBarang(Request $r)
+    {
+        $r->validate([
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date',
+            'periode' => 'nullable|in:harian,mingguan,bulanan,kustom',
+            'tanggal' => 'nullable|date',
+            'minggu' => 'nullable|date',
+            'bulan' => 'nullable|string',
+            'delimiter' => 'nullable|in:semicolon,comma',
+        ]);
+        $today = now()->toDateString();
+        $periode = $r->get('periode');
+
+        if ($periode === 'harian') {
+            $tgl = $r->get('tanggal', $today);
+            $dari = $tgl;
+            $sampai = $tgl;
+        } elseif ($periode === 'mingguan') {
+            $ref = \Carbon\Carbon::parse($r->get('minggu', $today));
+            $dari = $ref->copy()->startOfWeek()->toDateString();
+            $sampai = $ref->copy()->endOfWeek()->toDateString();
+        } elseif ($periode === 'bulanan') {
+            $b = $r->get('bulan', now()->format('Y-m'));
+            if (! preg_match('/^\d{4}-\d{2}$/', (string) $b)) {
+                $b = now()->format('Y-m');
+            }
+            $ref = \Carbon\Carbon::parse($b.'-01');
+            $dari = $ref->copy()->startOfMonth()->toDateString();
+            $sampai = $ref->copy()->endOfMonth()->toDateString();
+        } else {
+            $sampai = $r->get('sampai', $today);
+            $dari = $r->get('dari', now()->subDays(29)->toDateString());
+            if ($dari > $sampai) {
+                [$dari, $sampai] = [$sampai, $dari];
+            }
+        }
+
+        $lunas = ['diproses', 'dikirim', 'selesai'];
+        $penjualanPerBarang = OrderItem::whereHas('order', function ($q) use ($dari, $sampai, $lunas) {
+                $q->whereBetween('created_at', [$dari.' 00:00:00', $sampai.' 23:59:59'])
+                  ->whereIn('status', $lunas);
+            })
+            ->with(['product', 'variant'])
+            ->get()
+            ->groupBy(function ($item) {
+                $prodName = $item->product?->nama ?: 'Tumbler Bubee';
+                $var = $item->variant;
+                $varParts = [];
+                if (! empty($var?->warna) && $var->warna !== '-') {
+                    $varParts[] = strtoupper($var->warna);
+                }
+                if (! empty($var?->ukuran) && $var->ukuran !== 'All Size') {
+                    $varParts[] = strtoupper($var->ukuran);
+                }
+                $namaVariasi = ! empty($varParts) ? ' - ' . implode(' ', $varParts) : '';
+
+                return strtoupper($prodName . $namaVariasi);
+            })
+            ->map(function ($items, $namaBarang) {
+                return [
+                    $namaBarang,
+                    'PCS',
+                    (int) $items->sum('qty'),
+                    (float) $items->sum('subtotal'),
+                ];
+            })
+            ->sortByDesc(fn ($row) => $row[3])
+            ->values();
+
+        $delim = $r->get('delimiter') === 'comma' ? ',' : ';';
+        $headers = ['Nama Barang', 'Satuan', 'Kuantitas', 'Penjualan'];
+
+        return $this->csvDownload('penjualan-per-barang-accurate-'.$dari.'-sd-'.$sampai.'.csv', $headers, $penjualanPerBarang, $delim);
+    }
+
+    public function exportAccurateFaktur(Request $r)
+    {
+        $r->validate([
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date',
+            'periode' => 'nullable|in:harian,mingguan,bulanan,kustom',
+            'tanggal' => 'nullable|date',
+            'minggu' => 'nullable|date',
+            'bulan' => 'nullable|string',
+            'delimiter' => 'nullable|in:semicolon,comma',
+        ]);
+        $today = now()->toDateString();
+        $periode = $r->get('periode');
+
+        if ($periode === 'harian') {
+            $tgl = $r->get('tanggal', $today);
+            $dari = $tgl;
+            $sampai = $tgl;
+        } elseif ($periode === 'mingguan') {
+            $ref = \Carbon\Carbon::parse($r->get('minggu', $today));
+            $dari = $ref->copy()->startOfWeek()->toDateString();
+            $sampai = $ref->copy()->endOfWeek()->toDateString();
+        } elseif ($periode === 'bulanan') {
+            $b = $r->get('bulan', now()->format('Y-m'));
+            if (! preg_match('/^\d{4}-\d{2}$/', (string) $b)) {
+                $b = now()->format('Y-m');
+            }
+            $ref = \Carbon\Carbon::parse($b.'-01');
+            $dari = $ref->copy()->startOfMonth()->toDateString();
+            $sampai = $ref->copy()->endOfMonth()->toDateString();
+        } else {
+            $sampai = $r->get('sampai', $today);
+            $dari = $r->get('dari', now()->subDays(29)->toDateString());
+            if ($dari > $sampai) {
+                [$dari, $sampai] = [$sampai, $dari];
+            }
+        }
+
+        $lunas = ['diproses', 'dikirim', 'selesai'];
+        $orders = Order::with(['user', 'items.product', 'items.variant'])
+            ->whereBetween('created_at', [$dari.' 00:00:00', $sampai.' 23:59:59'])
+            ->whereIn('status', $lunas)
+            ->latest()
+            ->get();
+
+        $rows = [];
+        foreach ($orders as $o) {
+            foreach ($o->items as $it) {
+                $p = $it->product;
+                $v = $it->variant;
+                $sku = $v?->sku ?: ($p ? 'SKU-'.$p->id : 'BUBEE-ITEM');
+                $varParts = [];
+                if (! empty($v?->warna) && $v->warna !== '-') {
+                    $varParts[] = strtoupper($v->warna);
+                }
+                if (! empty($v?->ukuran) && $v->ukuran !== 'All Size') {
+                    $varParts[] = strtoupper($v->ukuran);
+                }
+                $namaBarang = strtoupper(($p?->nama ?: 'Tumbler Bubee').(! empty($varParts) ? ' - '.implode(' ', $varParts) : ''));
+
+                $rows[] = [
+                    $o->kode,
+                    $o->created_at ? $o->created_at->format('d/m/Y') : date('d/m/Y'),
+                    $o->nama_penerima ?: ($o->user?->name ?: 'Pelanggan Umum'),
+                    $sku,
+                    $namaBarang,
+                    (int) $it->qty,
+                    'PCS',
+                    (int) $it->harga_satuan,
+                    (int) $it->subtotal,
+                    'Penjualan Pesanan '.$o->kode.' - '.$o->kurir,
+                ];
+            }
+        }
+
+        $headers = [
+            'Nomor Faktur',
+            'Tanggal Faktur',
+            'Pelanggan',
+            'Nomor Barang',
+            'Nama Barang',
+            'Kuantitas',
+            'Satuan',
+            'Harga Satuan',
+            'Total Harga',
+            'Keterangan',
+        ];
+
+        $delim = $r->get('delimiter') === 'comma' ? ',' : ';';
+
+        return $this->csvDownload('impor-faktur-accurate-'.$dari.'-sd-'.$sampai.'.csv', $headers, $rows, $delim);
+    }
+
+    public function cetakPenjualanPerBarang(Request $r)
+    {
+        $r->validate([
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date',
+            'periode' => 'nullable|in:harian,mingguan,bulanan,kustom',
+            'tanggal' => 'nullable|date',
+            'minggu' => 'nullable|date',
+            'bulan' => 'nullable|string',
+        ]);
+        $today = now()->toDateString();
+        $periode = $r->get('periode');
+
+        if ($periode === 'harian') {
+            $tgl = $r->get('tanggal', $today);
+            $dari = $tgl;
+            $sampai = $tgl;
+        } elseif ($periode === 'mingguan') {
+            $ref = \Carbon\Carbon::parse($r->get('minggu', $today));
+            $dari = $ref->copy()->startOfWeek()->toDateString();
+            $sampai = $ref->copy()->endOfWeek()->toDateString();
+        } elseif ($periode === 'bulanan') {
+            $b = $r->get('bulan', now()->format('Y-m'));
+            if (! preg_match('/^\d{4}-\d{2}$/', (string) $b)) {
+                $b = now()->format('Y-m');
+            }
+            $ref = \Carbon\Carbon::parse($b.'-01');
+            $dari = $ref->copy()->startOfMonth()->toDateString();
+            $sampai = $ref->copy()->endOfMonth()->toDateString();
+        } else {
+            $sampai = $r->get('sampai', $today);
+            $dari = $r->get('dari', now()->subDays(29)->toDateString());
+            if ($dari > $sampai) {
+                [$dari, $sampai] = [$sampai, $dari];
+            }
+        }
+
+        $lunas = ['diproses', 'dikirim', 'selesai'];
+        $penjualanPerBarang = OrderItem::whereHas('order', function ($q) use ($dari, $sampai, $lunas) {
+                $q->whereBetween('created_at', [$dari.' 00:00:00', $sampai.' 23:59:59'])
+                  ->whereIn('status', $lunas);
+            })
+            ->with(['product', 'variant'])
+            ->get()
+            ->groupBy(function ($item) {
+                $prodName = $item->product?->nama ?: 'Tumbler Bubee';
+                $var = $item->variant;
+                $varParts = [];
+                if (! empty($var?->warna) && $var->warna !== '-') {
+                    $varParts[] = strtoupper($var->warna);
+                }
+                if (! empty($var?->ukuran) && $var->ukuran !== 'All Size') {
+                    $varParts[] = strtoupper($var->ukuran);
+                }
+                $namaVariasi = ! empty($varParts) ? ' - ' . implode(' ', $varParts) : '';
+
+                return strtoupper($prodName . $namaVariasi);
+            })
+            ->map(function ($items, $namaBarang) {
+                return (object) [
+                    'nama_barang' => $namaBarang,
+                    'satuan' => 'PCS',
+                    'kuantitas' => (int) $items->sum('qty'),
+                    'penjualan' => (float) $items->sum('subtotal'),
+                ];
+            })
+            ->sortByDesc('penjualan')
+            ->values();
+
+        return view('admin-laporan-penjualan-barang-cetak', compact('penjualanPerBarang', 'dari', 'sampai', 'periode'));
     }
 
     // ===== KHUSUS ADMIN: Log Aktivitas =====
@@ -1249,7 +1877,7 @@ class AdminController extends Controller
             }))
             ->when($kategori !== 'semua', fn ($x) => $x->where('kategori', $kategori))
             ->when($level !== 'semua', fn ($x) => $x->where('level', $level))
-            ->whereDate('created_at', '>=', $dari)->whereDate('created_at', '<=', $sampai)
+            ->whereBetween('created_at', [$dari.' 00:00:00', $sampai.' 23:59:59'])
             ->latest()->paginate(25)->withQueryString();
         $ringkas = [
             'gagal24' => ActivityLog::whereIn('aksi', ['login_gagal', 'login_honeypot'])->where('created_at', '>=', now()->subDay())->count(),

@@ -173,6 +173,9 @@ class CheckoutController extends Controller
     public function bayar(Order $order)
     {
         abort_unless($order->user_id === Auth::id() || Auth::user()->role === 'admin', 403);
+        if ($order->status !== 'menunggu_bayar') {
+            return redirect('/pesanan/'.$order->id)->with('ok', 'Pesanan ini sudah dibayar dan sedang ' . $order->status . '.');
+        }
         $order->load('items.product', 'items.variant', 'voucher');
         $midtransLive = MidtransService::configured() && ! str_starts_with((string) $order->snap_token, 'DUMMY-');
         $midtrans = [
@@ -191,8 +194,10 @@ class CheckoutController extends Controller
 
     public function simulasiBayar(Order $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
-        abort_unless($order->status === 'menunggu_bayar', 400);
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->role === 'admin', 403);
+        if ($order->status !== 'menunggu_bayar') {
+            return redirect('/pesanan/'.$order->id)->with('ok', 'Pesanan ini sudah berhasil dibayar! Status: ' . $order->status . '.');
+        }
         $midtransLive = MidtransService::configured() && ! str_starts_with((string) $order->snap_token, 'DUMMY-');
         abort_if($midtransLive, 403);
         $order->update(['status' => 'diproses']);
@@ -203,8 +208,13 @@ class CheckoutController extends Controller
 
     public function uploadBukti(Request $r, Order $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
-        abort_unless($order->status === 'menunggu_bayar', 400);
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->role === 'admin', 403);
+        if ($order->status !== 'menunggu_bayar') {
+            return redirect('/pesanan/'.$order->id)->with('ok', 'Pesanan ini sudah dibayar.');
+        }
+        if ($r->isMethod('get')) {
+            return redirect('/bayar/'.$order->id);
+        }
         $r->validate(['bukti' => 'required|image|max:2048']);
         $path = $r->file('bukti')->store('bukti', 'public');
         $order->update(['bukti_bayar' => $path, 'status' => 'diproses']);
@@ -247,7 +257,7 @@ class CheckoutController extends Controller
 
     public function batal(Request $r, Order $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->role === 'admin', 403);
         abort_unless(in_array($order->status, ['menunggu_bayar', 'diproses']), 400);
         $r->validate(['alasan' => 'required|max:100']);
         DB::transaction(function () use ($order, $r) {
@@ -271,12 +281,12 @@ class CheckoutController extends Controller
         WaNotifier::statusOrder($order->fresh());
         ActivityLog::catat('order_batal', $order->kode, 'Alasan: '.$r->alasan, 'order', null, '/admin/order/'.$order->id);
 
-        return redirect('/pesanan')->with('ok', 'Order '.$order->kode.' dibatalkan, stok dikembalikan.');
+        return redirect('/pesanan/'.$order->id)->with('ok', 'Order '.$order->kode.' dibatalkan, stok dikembalikan.');
     }
 
     public function selesai(Order $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->role === 'admin', 403);
         abort_unless($order->status === 'dikirim', 400);
         $order->update(['status' => 'selesai']);
         ActivityLog::catat('order_selesai', $order->kode, null, 'order', null, '/admin/order/'.$order->id);

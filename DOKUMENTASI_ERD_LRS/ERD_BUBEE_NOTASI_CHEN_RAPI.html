@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagram Hubungan Entitas (ERD) Notasi Chen — Aplikasi Bubee</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  svg#chen-erd {
+    display: block;
+    background: #FFFFFF;
+    width: 3260px;
+    height: 1960px;
+  }
+  .title-main { font-size: 30px; font-weight: 800; fill: #000000; letter-spacing: 0.02em; }
+  .title-sub  { font-size: 15.5px; font-weight: 600; fill: #334155; }
+  .ent-rect   { fill: #FFFFFF; stroke: #000000; stroke-width: 3px; }
+  .ent-txt    { font-size: 17.5px; font-weight: 800; fill: #000000; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.03em; }
+  .rel-dia    { fill: #FFFFFF; stroke: #000000; stroke-width: 2.6px; }
+  .rel-txt    { font-size: 14px; font-weight: 800; fill: #000000; text-anchor: middle; dominant-baseline: central; }
+  .attr-oval  { fill: #FFFFFF; stroke: #000000; stroke-width: 2.2px; }
+  .attr-txt   { font-size: 13.8px; font-weight: 700; fill: #000000; text-anchor: middle; dominant-baseline: central; }
+  .attr-pk    { text-decoration: underline; font-weight: 800; }
+  .sub-oval   { fill: #FFFFFF; stroke: #000000; stroke-width: 1.9px; }
+  .sub-txt    { font-size: 12.6px; font-weight: 700; fill: #000000; text-anchor: middle; dominant-baseline: central; }
+  .conn-line  { fill: none; stroke: #000000; stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+  .attr-line  { fill: none; stroke: #000000; stroke-width: 2px; stroke-linecap: round; }
+  .card-txt   { font-size: 16px; font-weight: 800; fill: #000000; text-anchor: middle; dominant-baseline: central; }
+  .card-bg    { fill: #FFFFFF; }
+  .leg-box    { fill: #FFFFFF; stroke: #000000; stroke-width: 2px; rx: 10; }
+  .leg-title  { font-size: 14px; font-weight: 800; fill: #000000; }
+  .leg-txt    { font-size: 12.8px; font-weight: 600; fill: #1E293B; dominant-baseline: central; }
+
+  @media print {
+    body { padding: 0; }
+    svg#chen-erd { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+<svg id="chen-erd" viewBox="0 0 3260 1960" xmlns="http://www.w3.org/2000/svg">
+  <!-- JUDUL (100% BAHASA INDONESIA) -->
+  <text x="1630" y="54" text-anchor="middle" class="title-main">DIAGRAM HUBUNGAN ENTITAS (ERD) — APLIKASI BUBEE</text>
+  <text x="1630" y="84" text-anchor="middle" class="title-sub">Notasi Chen Klasik • 12 Entitas Utama Alur Belanja Daring, Kemitraan Reseller &amp; Pengelolaan Gudang</text>
+  <line x1="60" y1="106" x2="3200" y2="106" stroke="#000000" stroke-width="1.6" />
+
+  <!-- LAYERS (garis selalu di belakang kotak, belah ketupat, dan elips) -->
+  <g id="layer-lines"></g>
+  <g id="layer-shapes"></g>
+  <g id="layer-labels"></g>
+
+  <!-- KETERANGAN NOTASI CHEN (Kiri Bawah) -->
+  <g transform="translate(55, 1465)">
+    <rect x="0" y="0" width="380" height="430" class="leg-box" />
+    <text x="22" y="34" class="leg-title">KETERANGAN NOTASI CHEN</text>
+    <line x1="20" y1="48" x2="360" y2="48" stroke="#000000" stroke-width="1.4" />
+
+    <!-- Persegi -->
+    <rect x="24" y="68" width="88" height="34" class="ent-rect" style="stroke-width:2.2" />
+    <text x="68" y="85" class="ent-txt" style="font-size:11px">ENTITAS</text>
+    <text x="130" y="85" class="leg-txt">Entitas / Objek Data</text>
+
+    <!-- Belah Ketupat -->
+    <polygon points="68,118 112,142 68,166 24,142" class="rel-dia" style="stroke-width:2.1" />
+    <text x="68" y="142" class="rel-txt" style="font-size:10px">RELASI</text>
+    <text x="130" y="142" class="leg-txt">Hubungan Antar Entitas</text>
+
+    <!-- Elips Kunci Utama -->
+    <ellipse cx="68" cy="198" rx="46" ry="18" class="attr-oval" style="stroke-width:2" />
+    <text x="68" y="198" class="attr-txt attr-pk" style="font-size:11px">id_kunci</text>
+    <text x="130" y="198" class="leg-txt">Kunci Utama (Garis Bawah)</text>
+
+    <!-- Elips Atribut -->
+    <ellipse cx="68" cy="248" rx="46" ry="18" class="attr-oval" style="stroke-width:2" />
+    <text x="68" y="248" class="attr-txt" style="font-size:11px">atribut</text>
+    <text x="130" y="248" class="leg-txt">Atribut Entitas / Relasi</text>
+
+    <!-- Sub-elips -->
+    <line x1="68" y1="298" x2="38" y2="330" class="attr-line" />
+    <line x1="68" y1="298" x2="98" y2="330" class="attr-line" />
+    <ellipse cx="68" cy="296" rx="34" ry="14" class="attr-oval" style="stroke-width:1.8" />
+    <text x="68" y="296" class="attr-txt" style="font-size:10px">status</text>
+    <ellipse cx="38" cy="332" rx="23" ry="11" class="sub-oval" />
+    <text x="38" y="332" class="sub-txt" style="font-size:9px">pilihan A</text>
+    <ellipse cx="98" cy="332" rx="23" ry="11" class="sub-oval" />
+    <text x="98" y="332" class="sub-txt" style="font-size:9px">pilihan B</text>
+    <text x="130" y="314" class="leg-txt">Pilihan Nilai / Status</text>
+
+    <!-- Kardinalitas -->
+    <line x1="20" y1="362" x2="360" y2="362" stroke="#CBD5E1" stroke-width="1.2" />
+    <text x="24" y="384" class="leg-txt" style="font-weight:800">Derajat Hubungan (Kardinalitas):</text>
+    <text x="24" y="408" class="leg-txt" style="font-size:12px">1 : N (Satu ke Banyak) • M : N (Banyak ke Banyak)</text>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const L_LINES  = document.getElementById('layer-lines');
+  const L_SHAPES = document.getElementById('layer-shapes');
+  const L_LABELS = document.getElementById('layer-labels');
+
+  function el(tag, attrs = {}, parent = null) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function entity(cx, cy, w, h, label) {
+    el('rect', { x: cx - w / 2, y: cy - h / 2, width: w, height: h, class: 'ent-rect' }, L_SHAPES);
+    const lines = label.split('\n');
+    lines.forEach((ln, i) => {
+      const t = el('text', { x: cx, y: cy + (i - (lines.length - 1) / 2) * 20, class: 'ent-txt' }, L_LABELS);
+      t.textContent = ln;
+    });
+    return { cx, cy, w, h, l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 };
+  }
+
+  function diamond(cx, cy, hw, hh, label) {
+    const pts = `${cx},${cy - hh} ${cx + hw},${cy} ${cx},${cy + hh} ${cx - hw},${cy}`;
+    el('polygon', { points: pts, class: 'rel-dia' }, L_SHAPES);
+    const lines = label.split('\n');
+    lines.forEach((ln, i) => {
+      const t = el('text', { x: cx, y: cy + (i - (lines.length - 1) / 2) * 16, class: 'rel-txt' }, L_LABELS);
+      t.textContent = ln;
+    });
+    return { cx, cy, hw, hh, l: cx - hw, r: cx + hw, t: cy - hh, b: cy + hh };
+  }
+
+  function attr(ax, ay, ox, oy, label, opts = {}) {
+    const rx = opts.rx || Math.max(50, label.length * 4.6 + 18);
+    const ry = opts.ry || 20;
+    el('line', { x1: ax, y1: ay, x2: ox, y2: oy, class: 'attr-line' }, L_LINES);
+    el('ellipse', { cx: ox, cy: oy, rx, ry, class: opts.sub ? 'sub-oval' : 'attr-oval' }, L_SHAPES);
+    const t = el('text', {
+      x: ox, y: oy,
+      class: (opts.sub ? 'sub-txt' : 'attr-txt') + (opts.pk ? ' attr-pk' : '')
+    }, L_LABELS);
+    t.textContent = label;
+    return { cx: ox, cy: oy, rx, ry };
+  }
+
+  function line(pts) {
+    const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + ' ' + p[0] + ' ' + p[1]).join(' ');
+    el('path', { d, class: 'conn-line' }, L_LINES);
+  }
+
+  function card(x, y, text) {
+    el('circle', { cx: x, cy: y, r: 13, class: 'card-bg' }, L_LABELS);
+    const t = el('text', { x, y, class: 'card-txt' }, L_LABELS);
+    t.textContent = text;
+  }
+
+  // =========================================================================
+  // 1. BARIS 1 — VOUCHER, PENGGUNA, KERANJANG, PRODUK (Y = 390)
+  // =========================================================================
+  const VOUCHER = entity(390, 390, 178, 74, 'VOUCHER');
+  attr(VOUCHER.l, VOUCHER.cy, 165, 228, 'id_voucher', { pk: true, rx: 62 });
+  attr(VOUCHER.l, VOUCHER.cy, 150, 293, 'kode_voucher', { rx: 66 });
+  attr(VOUCHER.l, VOUCHER.cy, 148, 358, 'nilai_diskon', { rx: 62 });
+  attr(VOUCHER.l, VOUCHER.cy, 152, 423, 'kuota', { rx: 48 });
+  const vJenis = attr(VOUCHER.l, VOUCHER.cy, 172, 495, 'jenis_diskon', { rx: 62 });
+  attr(vJenis.cx, vJenis.cy, 92, 578, 'persen', { sub: true, rx: 44, ry: 17 });
+  attr(vJenis.cx, vJenis.cy, 212, 582, 'nominal', { sub: true, rx: 48, ry: 17 });
+
+  const PENGGUNA = entity(1020, 390, 186, 74, 'PENGGUNA');
+  attr(PENGGUNA.cx, PENGGUNA.t, 835, 210, 'id_pengguna', { pk: true, rx: 66 });
+  attr(PENGGUNA.cx, PENGGUNA.t, 965, 182, 'nama', { rx: 46 });
+  attr(PENGGUNA.cx, PENGGUNA.t, 1082, 188, 'email', { rx: 46 });
+  attr(PENGGUNA.cx, PENGGUNA.t, 1192, 224, 'no_hp', { rx: 46 });
+  attr(PENGGUNA.cx, PENGGUNA.t, 1218, 290, 'nama_toko', { rx: 60 });
+  const uPeran = attr(PENGGUNA.l, PENGGUNA.cy - 10, 775, 315, 'peran', { rx: 48 });
+  attr(uPeran.cx, uPeran.cy, 620, 232, 'admin', { sub: true, rx: 44, ry: 17 });
+  attr(uPeran.cx, uPeran.cy, 602, 304, 'reseller', { sub: true, rx: 48, ry: 17 });
+  attr(uPeran.cx, uPeran.cy, 620, 376, 'pembeli', { sub: true, rx: 48, ry: 17 });
+  const uMitra = attr(PENGGUNA.l, PENGGUNA.cy + 14, 772, 456, 'status_mitra', { rx: 66 });
+  attr(uMitra.cx, uMitra.cy, 598, 446, 'menunggu', { sub: true, rx: 54, ry: 16 });
+  attr(uMitra.cx, uMitra.cy, 616, 506, 'disetujui', { sub: true, rx: 48, ry: 16 });
+  attr(uMitra.cx, uMitra.cy, 718, 548, 'ditolak', { sub: true, rx: 44, ry: 16 });
+
+  const KERANJANG = entity(1610, 390, 182, 74, 'KERANJANG');
+  attr(KERANJANG.cx, KERANJANG.t, 1468, 234, 'id_keranjang', { pk: true, rx: 66 });
+  attr(KERANJANG.cx, KERANJANG.t, 1610, 206, 'jumlah', { rx: 48 });
+  attr(KERANJANG.cx, KERANJANG.t, 1752, 234, 'waktu_ubah', { rx: 62 });
+
+  const PRODUK = entity(2310, 390, 184, 74, 'PRODUK');
+  attr(PRODUK.cx, PRODUK.t, 2125, 220, 'id_produk', { pk: true, rx: 58 });
+  attr(PRODUK.cx, PRODUK.t, 2260, 186, 'nama_produk', { rx: 66 });
+  attr(PRODUK.cx, PRODUK.t, 2402, 192, 'kategori', { rx: 52 });
+  attr(PRODUK.cx, PRODUK.t, 2535, 226, 'total_stok', { rx: 58 });
+  attr(PRODUK.r, PRODUK.cy, 2595, 296, 'harga_eceran', { rx: 68 });
+  attr(PRODUK.r, PRODUK.cy, 2615, 366, 'harga_grosir', { rx: 66 });
+  attr(PRODUK.r, PRODUK.cy, 2600, 436, 'berat_gram', { rx: 64 });
+  const pStat = attr(PRODUK.r, PRODUK.cy, 2565, 514, 'status_produk', { rx: 68 });
+  attr(pStat.cx, pStat.cy, 2750, 484, 'aktif', { sub: true, rx: 42, ry: 17 });
+  attr(pStat.cx, pStat.cy, 2756, 546, 'nonaktif', { sub: true, rx: 48, ry: 17 });
+
+  // =========================================================================
+  // 2. BARIS 2 — PESANAN, DETAIL_PESANAN, VARIAN_PRODUK, MUTASI_STOK (Y = 980)
+  // =========================================================================
+  const PESANAN = entity(1020, 980, 184, 74, 'PESANAN');
+  attr(PESANAN.l, PESANAN.cy, 768, 868, 'id_pesanan', { pk: true, rx: 62 });
+  attr(PESANAN.l, PESANAN.cy, 748, 926, 'kode_pesanan', { rx: 68 });
+  const oStat = attr(PESANAN.l, PESANAN.cy, 738, 986, 'status_pesanan', { rx: 72 });
+  attr(oStat.cx, oStat.cy, 522, 886, 'belum_bayar', { sub: true, rx: 60, ry: 17 });
+  attr(oStat.cx, oStat.cy, 508, 944, 'diproses', { sub: true, rx: 50, ry: 17 });
+  attr(oStat.cx, oStat.cy, 508, 1002, 'dikirim', { sub: true, rx: 46, ry: 17 });
+  attr(oStat.cx, oStat.cy, 522, 1060, 'selesai', { sub: true, rx: 46, ry: 17 });
+  attr(oStat.cx, oStat.cy, 578, 1116, 'batal', { sub: true, rx: 42, ry: 17 });
+  attr(PESANAN.l, PESANAN.cy, 762, 1052, 'total_bayar', { rx: 62 });
+  attr(PESANAN.l, PESANAN.cy, 792, 1110, 'ongkir', { rx: 48 });
+  attr(PESANAN.l, PESANAN.cy, 838, 1162, 'kurir & resi', { rx: 62 });
+
+  const DETAIL = entity(1610, 980, 204, 74, 'DETAIL_PESANAN');
+  attr(DETAIL.cx, DETAIL.b, 1438, 1110, 'id_detail', { pk: true, rx: 56 });
+  const dJenis = attr(DETAIL.cx, DETAIL.b, 1522, 1208, 'jenis_harga', { rx: 62 });
+  attr(dJenis.cx, dJenis.cy, 1445, 1295, 'eceran', { sub: true, rx: 46, ry: 17 });
+  attr(dJenis.cx, dJenis.cy, 1585, 1295, 'grosir', { sub: true, rx: 46, ry: 17 });
+  attr(DETAIL.cx, DETAIL.b, 1638, 1155, 'jumlah', { rx: 48 });
+  attr(DETAIL.cx, DETAIL.b, 1748, 1112, 'harga_satuan', { rx: 68 });
+  attr(DETAIL.cx, DETAIL.b, 1790, 1048, 'subtotal', { rx: 54 });
+
+  const VARIAN = entity(2310, 980, 218, 74, 'VARIAN_PRODUK');
+  attr(VARIAN.cx + 60, VARIAN.t, 2402, 775, 'id_varian', { pk: true, rx: 56 });
+  attr(VARIAN.cx + 75, VARIAN.t, 2522, 732, 'kode_sku', { rx: 54 });
+  attr(VARIAN.cx + 85, VARIAN.t, 2638, 756, 'ukuran', { rx: 48 });
+  attr(VARIAN.cx + 95, VARIAN.t, 2705, 816, 'warna', { rx: 46 });
+  attr(VARIAN.cx + 98, VARIAN.t, 2698, 882, 'stok_varian', { rx: 60 });
+
+  const MUTASI = entity(2895, 980, 204, 74, 'MUTASI_STOK');
+  attr(MUTASI.cx, MUTASI.t, 2855, 815, 'id_mutasi', { pk: true, rx: 56 });
+  attr(MUTASI.cx, MUTASI.t, 2995, 825, 'jumlah', { rx: 46 });
+  attr(MUTASI.r, MUTASI.cy, 3130, 922, 'stok_awal', { rx: 56 });
+  attr(MUTASI.r, MUTASI.cy, 3130, 996, 'stok_akhir', { rx: 58 });
+  attr(MUTASI.cx, MUTASI.b, 2838, 1126, 'keterangan', { rx: 60 });
+  const mJenis = attr(MUTASI.cx + 32, MUTASI.b, 3005, 1130, 'jenis_mutasi', { rx: 64 });
+  attr(mJenis.cx, mJenis.cy, 2950, 1215, 'masuk', { sub: true, rx: 44, ry: 17 });
+  attr(mJenis.cx, mJenis.cy, 3065, 1215, 'keluar', { sub: true, rx: 44, ry: 17 });
+
+  // =========================================================================
+  // 3. BARIS 3 — RETUR, ULASAN, BARANG_MASUK, STOK_OPNAME (Y = 1600)
+  // =========================================================================
+  const RETUR = entity(790, 1600, 174, 74, 'RETUR');
+  attr(RETUR.l, RETUR.cy, 580, 1525, 'id_retur', { pk: true, rx: 54 });
+  attr(RETUR.l, RETUR.cy, 565, 1595, 'kategori', { rx: 52 });
+  attr(RETUR.l, RETUR.cy, 580, 1665, 'alasan', { rx: 48 });
+  attr(RETUR.l, RETUR.cy, 622, 1735, 'foto_bukti', { rx: 58 });
+  const rStat = attr(RETUR.cx, RETUR.b, 790, 1745, 'status_retur', { rx: 62 });
+  attr(rStat.cx, rStat.cy, 610, 1855, 'diajukan', { sub: true, rx: 48, ry: 17 });
+  attr(rStat.cx, rStat.cy, 725, 1872, 'disetujui', { sub: true, rx: 48, ry: 17 });
+  attr(rStat.cx, rStat.cy, 845, 1872, 'selesai', { sub: true, rx: 44, ry: 17 });
+  attr(rStat.cx, rStat.cy, 955, 1855, 'ditolak', { sub: true, rx: 44, ry: 17 });
+
+  const ULASAN = entity(1250, 1600, 174, 74, 'ULASAN');
+  attr(ULASAN.cx, ULASAN.b, 1135, 1745, 'id_ulasan', { pk: true, rx: 56 });
+  attr(ULASAN.cx, ULASAN.b, 1272, 1765, 'nilai_bintang', { rx: 66 });
+  attr(ULASAN.cx, ULASAN.b, 1412, 1735, 'isi_ulasan', { rx: 56 });
+  attr(ULASAN.r, ULASAN.cy, 1468, 1630, 'foto_ulasan', { rx: 60 });
+
+  const MASUK = entity(1980, 1600, 206, 74, 'BARANG_MASUK');
+  attr(MASUK.l, MASUK.cy, 1748, 1545, 'id_masuk', { pk: true, rx: 58 });
+  attr(MASUK.l, MASUK.cy, 1742, 1630, 'no_surat_jalan', { rx: 72 });
+  attr(MASUK.cx - 42, MASUK.b, 1865, 1745, 'pemasok', { rx: 54 });
+  const masukStat = attr(MASUK.cx + 45, MASUK.b, 2065, 1745, 'status_mutu', { rx: 62 });
+  attr(masukStat.cx, masukStat.cy, 1990, 1848, 'dicatat', { sub: true, rx: 46, ry: 17 });
+  attr(masukStat.cx, masukStat.cy, 2145, 1848, 'terverifikasi', { sub: true, rx: 62, ry: 17 });
+
+  const OPNAME = entity(2630, 1600, 200, 74, 'STOK_OPNAME');
+  attr(OPNAME.cx - 42, OPNAME.b, 2530, 1745, 'id_opname', { pk: true, rx: 58 });
+  attr(OPNAME.cx + 45, OPNAME.b, 2690, 1755, 'cakupan', { rx: 52 });
+  attr(OPNAME.r, OPNAME.cy - 12, 2865, 1545, 'tanggal_sesi', { rx: 64 });
+  const opStat = attr(OPNAME.r, OPNAME.cy + 14, 2865, 1645, 'status_sesi', { rx: 60 });
+  attr(opStat.cx, opStat.cy, 3045, 1610, 'berjalan', { sub: true, rx: 48, ry: 17 });
+  attr(opStat.cx, opStat.cy, 3048, 1680, 'selesai', { sub: true, rx: 46, ry: 17 });
+
+  // =========================================================================
+  // 4. BELAH KETUPAT RELASI & GARIS PENGHUBUNG (NOL GARIS BERSILANGAN)
+  // =========================================================================
+
+  // R1: PENGGUNA —(1)— MEMILIKI —(N)— KERANJANG
+  const dU_C = diamond(1315, 390, 86, 48, 'MEMILIKI');
+  line([[PENGGUNA.r, PENGGUNA.cy], [dU_C.l, dU_C.cy]]);
+  line([[dU_C.r, dU_C.cy], [KERANJANG.l, KERANJANG.cy]]);
+  card(1168, 366, '1');
+  card(1460, 366, 'N');
+
+  // R2: VOUCHER —(1)— DITERAPKAN —(N)— PESANAN
+  const dV_O = diamond(390, 680, 96, 52, 'DITERAPKAN');
+  line([[VOUCHER.cx, VOUCHER.b], [dV_O.cx, dV_O.t]]);
+  line([[dV_O.cx, dV_O.b], [dV_O.cx, 815], [955, 815], [955, PESANAN.t]]);
+  card(414, 525, '1');
+  card(932, 875, 'N');
+
+  // R3: PENGGUNA —(1)— MELAKUKAN —(N)— PESANAN
+  const dU_O = diamond(1020, 680, 96, 52, 'MELAKUKAN');
+  line([[PENGGUNA.cx, PENGGUNA.b], [dU_O.cx, dU_O.t]]);
+  line([[dU_O.cx, dU_O.b], [PESANAN.cx, PESANAN.t]]);
+  card(1044, 525, '1');
+  card(1044, 860, 'N');
+
+  // R4: KERANJANG —(N)— MEMUAT —(1)— VARIAN_PRODUK
+  const dC_V = diamond(1610, 680, 84, 48, 'MEMUAT');
+  line([[KERANJANG.cx, KERANJANG.b], [dC_V.cx, dC_V.t]]);
+  line([[dC_V.cx, dC_V.b], [dC_V.cx, 785], [2235, 785], [2235, VARIAN.t]]);
+  card(1634, 525, 'N');
+  card(2212, 865, '1');
+
+  // R5: PRODUK —(1)— MEMILIKI —(N)— VARIAN_PRODUK
+  const dP_V = diamond(2310, 680, 88, 48, 'MEMILIKI');
+  line([[PRODUK.cx, PRODUK.b], [dP_V.cx, dP_V.t]]);
+  line([[dP_V.cx, dP_V.b], [VARIAN.cx, VARIAN.t]]);
+  card(2334, 525, '1');
+  card(2334, 860, 'N');
+
+  // R6: PESANAN —(1)— BERISI —(N)— DETAIL_PESANAN
+  const dO_OI = diamond(1312, 980, 82, 48, 'BERISI');
+  line([[PESANAN.r, PESANAN.cy], [dO_OI.l, dO_OI.cy]]);
+  line([[dO_OI.r, dO_OI.cy], [DETAIL.l, DETAIL.cy]]);
+  card(1170, 956, '1');
+  card(1450, 956, 'N');
+
+  // R7: DETAIL_PESANAN —(N)— MERUJUK —(1)— VARIAN_PRODUK
+  const dOI_V = diamond(1958, 980, 86, 48, 'MERUJUK');
+  line([[DETAIL.r, DETAIL.cy], [dOI_V.l, dOI_V.cy]]);
+  line([[dOI_V.r, dOI_V.cy], [VARIAN.l, VARIAN.cy]]);
+  card(1792, 956, 'N');
+  card(2122, 956, '1');
+
+  // R8: VARIAN_PRODUK —(1)— MENCATAT —(N)— MUTASI_STOK
+  const dV_M = diamond(2606, 980, 90, 48, 'MENCATAT');
+  line([[VARIAN.r, VARIAN.cy], [dV_M.l, dV_M.cy]]);
+  line([[dV_M.r, dV_M.cy], [MUTASI.l, MUTASI.cy]]);
+  card(2468, 956, '1');
+  card(2744, 956, 'N');
+
+  // R9: PESANAN —(1)— MENGAJUKAN —(N)— RETUR
+  const dO_R = diamond(790, 1315, 98, 52, 'MENGAJUKAN');
+  line([[PESANAN.cx - 35, PESANAN.b], [PESANAN.cx - 35, 1212], [790, 1212], [790, dO_R.t]]);
+  line([[dO_R.cx, dO_R.b], [RETUR.cx, RETUR.t]]);
+  card(960, 1115, '1');
+  card(814, 1480, 'N');
+
+  // R10: PESANAN —(1)— MENDAPAT —(N)— ULASAN
+  const dO_Rev = diamond(1250, 1315, 92, 50, 'MENDAPAT');
+  line([[PESANAN.cx + 35, PESANAN.b], [PESANAN.cx + 35, 1212], [1250, 1212], [1250, dO_Rev.t]]);
+  line([[dO_Rev.cx, dO_Rev.b], [ULASAN.cx, ULASAN.t]]);
+  card(1080, 1115, '1');
+  card(1274, 1480, 'N');
+
+  // R11: VARIAN_PRODUK —(N)— PERIKSA MUTU —(M)— BARANG_MASUK
+  const dV_Pen = diamond(1980, 1300, 108, 56, 'PERIKSA\nMUTU');
+  line([[VARIAN.cx - 45, VARIAN.b], [VARIAN.cx - 45, 1165], [1980, 1165], [1980, dV_Pen.t]]);
+  line([[dV_Pen.cx, dV_Pen.b], [MASUK.cx, MASUK.t]]);
+  card(2242, 1100, 'N');
+  card(2006, 1475, 'M');
+  attr(dV_Pen.l, dV_Pen.cy, 1742, 1272, 'jumlah_klaim', { rx: 64 });
+  attr(dV_Pen.l, dV_Pen.cy, 1738, 1344, 'lolos & rusak', { rx: 66 });
+
+  // R12: VARIAN_PRODUK —(N)— DIHITUNG —(M)— STOK_OPNAME
+  const dV_Op = diamond(2630, 1300, 96, 52, 'DIHITUNG');
+  line([[VARIAN.cx + 45, VARIAN.b], [VARIAN.cx + 45, 1165], [2630, 1165], [2630, dV_Op.t]]);
+  line([[dV_Op.cx, dV_Op.b], [OPNAME.cx, OPNAME.t]]);
+  card(2380, 1100, 'N');
+  card(2656, 1475, 'M');
+  attr(dV_Op.r, dV_Op.cy, 2870, 1276, 'stok_sistem', { rx: 60 });
+  attr(dV_Op.r, dV_Op.cy, 2878, 1346, 'stok_fisik & foto', { rx: 76 });
+})();
+</script>
+</body>
+</html>

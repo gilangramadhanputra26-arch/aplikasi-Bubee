@@ -18,7 +18,7 @@ class ReturController extends Controller
 {
     public function form(Order $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->role === 'admin', 403);
         abort_unless($order->status === 'selesai', 400);
         $order->load('items.product', 'items.variant');
 
@@ -27,7 +27,7 @@ class ReturController extends Controller
 
     public function store(Request $r, Order $order)
     {
-        abort_unless($order->user_id === Auth::id(), 403);
+        abort_unless($order->user_id === Auth::id() || Auth::user()?->role === 'admin', 403);
         abort_unless($order->status === 'selesai', 400);
         $r->validate([
             'alasan' => 'required|max:500', 'foto' => 'nullable|image|max:2048',
@@ -38,7 +38,8 @@ class ReturController extends Controller
             return DB::transaction(function () use ($r, $order) {
                 $order->load('items');
                 $retur = Retur::create([
-                    'order_id' => $order->id, 'user_id' => Auth::id(),
+                    'order_id' => $order->id,
+                    'user_id' => $order->user_id ?? Auth::id(),
                     'alasan' => $r->alasan,
                     'kategori' => $r->input('kategori', 'retur'),
                     'foto' => $r->hasFile('foto') ? $r->file('foto')->store('retur', 'public') : null,

@@ -61,7 +61,7 @@ $formatMutasi = function($tipe) {
             <span>Laporan & Keuangan Bubee</span>
         </h1>
         <div class="text-xs text-slate-500 mt-0.5">
-            <b>{{ $labelPeriode }}</b> • Diperbarui {{ $generatedAt->format('d M H:i:s') }} • 
+            <b>{{ $labelPeriode }}</b> • Diperbarui {{ $generatedAt->translatedFormat('d M Y, H:i:s') }} WIB • 
             <a href="/admin/laporan?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" class="font-bold text-blue-700 hover:underline" style="text-decoration:none">↻ Segarkan Data</a>
         </div>
     </div>
@@ -117,13 +117,17 @@ $formatMutasi = function($tipe) {
 
         {{-- TOMBOL CETAK & EXPORT --}}
         <div class="flex items-center gap-1.5">
-            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-1.5 px-3.5 rounded-2xl text-xs shadow-sm transition inline-flex items-center gap-1.5">
+            <a href="/admin/laporan/penjualan-barang/cetak?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" target="_blank" title="Cetak Lembar Laporan Penjualan per Barang" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-1.5 px-3.5 rounded-2xl text-xs shadow-sm transition inline-flex items-center gap-1.5" style="text-decoration:none">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span>Cetak</span>
-            </button>
-            <a href="/admin/laporan/export?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-1.5 px-3.5 rounded-2xl text-xs border border-emerald-200 transition inline-flex items-center gap-1.5" style="text-decoration:none">
+                <span>Cetak Laporan</span>
+            </a>
+            <a href="/admin/laporan/accurate-faktur/export?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" title="Template Impor Faktur Penjualan Accurate Online" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-1.5 px-3.5 rounded-2xl text-xs border border-blue-200 transition inline-flex items-center gap-1.5" style="text-decoration:none">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                <span>Impor Faktur Accurate</span>
+            </a>
+            <a href="/admin/laporan/export?periode={{ $periode }}&tanggal={{ $tanggal }}&minggu={{ $minggu }}&bulan={{ $bulan }}&dari={{ $dari }}&sampai={{ $sampai }}" title="Export CSV Format Standar Mitra / Marketplace (50 Kolom Lengkap)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold py-1.5 px-3.5 rounded-2xl text-xs border border-emerald-200 transition inline-flex items-center gap-1.5" style="text-decoration:none">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-                <span>Export CSV</span>
+                <span>Export CSV (Mitra)</span>
             </a>
         </div>
     </div>
@@ -194,6 +198,10 @@ $formatMutasi = function($tipe) {
     <button type="button" onclick="pilihSlide(4)" id="tab-btn-4" class="tab-laporan-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/60 whitespace-nowrap">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
         <span>4. Daftar Pesanan & Stok</span>
+    </button>
+    <button type="button" onclick="pilihSlide(5)" id="tab-btn-5" class="tab-laporan-btn px-4 py-2.5 rounded-2xl text-xs font-bold transition flex items-center gap-2 bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/60 whitespace-nowrap">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10M6 10h10M6 14h6"/></svg>
+        <span>5. Penjualan per Barang</span>
     </button>
 </div>
 
@@ -666,6 +674,62 @@ $formatMutasi = function($tipe) {
     </div>
 </div>
 
+{{-- ==================== SLIDE 5: PENJUALAN PER BARANG ==================== --}}
+<div id="slide-panel-5" class="slide-panel-item mt-4 hidden">
+    <div class="bg-white rounded-3xl shadow-card p-6 border border-slate-100">
+        {{-- TAMPILAN LEMBAR KERJA PERSIS ACCURATE --}}
+        <div class="p-6 rounded-2xl bg-white border border-slate-200" style="font-family:'Courier New', Courier, monospace;">
+            <div class="text-center mb-4">
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <img src="/images/logo-bubee.png" style="height:32px; width:auto; object-fit:contain;" alt="Bubee">
+                    <span class="font-black text-lg tracking-wider text-slate-900" style="font-family:Arial, sans-serif;">BUBEE INDONESIA</span>
+                </div>
+                <div class="text-2xl font-bold text-[#8B0000] my-1" style="font-family:Arial, sans-serif;">Penjualan per Barang</div>
+                <div class="text-xs text-slate-700">Dari {{ \Carbon\Carbon::parse($dari)->format('d M Y') }} s/d {{ \Carbon\Carbon::parse($sampai)->format('d M Y') }}</div>
+            </div>
+
+            <div class="text-right text-[11px] text-slate-500 italic mb-2">Cabang : [Semua Cabang]</div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs" style="border-collapse:collapse;">
+                    <thead>
+                        <tr style="background-color:#f1f5f9; border-top:2px solid #000; border-bottom:2px solid #000; font-family:Arial, sans-serif;">
+                            <th class="py-2.5 px-3 text-left border border-slate-800" style="border:1.5px solid #000;">Nama Barang</th>
+                            <th class="py-2.5 px-3 text-center border border-slate-800" style="width:100px; border:1.5px solid #000;">Satuan</th>
+                            <th class="py-2.5 px-3 text-center border border-slate-800" style="width:120px; border:1.5px solid #000;">Kuantitas</th>
+                            <th class="py-2.5 px-3 text-right border border-slate-800" style="width:180px; border:1.5px solid #000;">Penjualan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($penjualanPerBarang as $b)
+                        <tr class="hover:bg-slate-50 transition">
+                            <td class="py-2 px-3 border border-slate-800 font-medium" style="border:1.5px solid #000;">{{ $b->nama_barang }}</td>
+                            <td class="py-2 px-3 text-center border border-slate-800" style="border:1.5px solid #000;">{{ $b->satuan }}</td>
+                            <td class="py-2 px-3 text-center border border-slate-800 font-bold" style="border:1.5px solid #000;">{{ number_format($b->kuantitas, 0, ',', '.') }}</td>
+                            <td class="py-2 px-3 text-right border border-slate-800 font-bold" style="border:1.5px solid #000;">{{ number_format($b->penjualan, 2, ',', '.') }}</td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="4" class="py-6 text-center text-slate-400 italic border border-slate-800" style="border:1.5px solid #000;">Tidak ada transaksi penjualan barang pada periode ini.</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                    @if($penjualanPerBarang->isNotEmpty())
+                    <tfoot>
+                        <tr style="background-color:#f8fafc; font-family:Arial, sans-serif; font-weight:bold;">
+                            <td class="py-2.5 px-3 text-right border border-slate-800 uppercase tracking-wider" style="border:2px solid #000;">TOTAL :</td>
+                            <td class="py-2.5 px-3 text-center border border-slate-800" style="border:2px solid #000;">PCS</td>
+                            <td class="py-2.5 px-3 text-center border border-slate-800 font-black text-sm" style="border:2px solid #000;">{{ number_format($penjualanPerBarang->sum('kuantitas'), 0, ',', '.') }}</td>
+                            <td class="py-2.5 px-3 text-right border border-slate-800 font-black text-sm text-emerald-700" style="border:2px solid #000;">Rp {{ number_format($penjualanPerBarang->sum('penjualan'), 2, ',', '.') }}</td>
+                        </tr>
+                    </tfoot>
+                    @endif
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- JAVASCRIPT KONTROL PERIODE DAN SLIDER HORIZONTAL DENGAN PANAH KE SAMPING --}}
 <script>
 function pilihPeriode(val) {
@@ -684,7 +748,7 @@ function pilihPeriode(val) {
 
 // LOGIKA NAVIGASI SLIDER TAB DENGAN PANAH KE SAMPING
 let currentSlide = 1;
-const totalSlides = 4;
+const totalSlides = 5;
 
 function pilihSlide(n) {
     currentSlide = n;

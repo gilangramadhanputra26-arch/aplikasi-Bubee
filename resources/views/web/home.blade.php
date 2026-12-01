@@ -65,7 +65,7 @@
 <div class="grid grid-cols-2 gap-3 mt-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
 @foreach($products as $p)
 @php $st=$p->statusStok(); $harga=$p->hargaUntuk(auth()->user()); $disk=$p->harga_enduser>0?round(($p->harga_enduser-$p->harga_reseller)/$p->harga_enduser*100):0; $isRslr=auth()->check()&&auth()->user()->role==='reseller'&&auth()->user()->status_reseller==='approved'; @endphp
-<div class="bg-white border border-slate-100 rounded-3xl shadow-card overflow-hidden flex flex-col h-full anim-in" style="--d:{{ min($loop->index*50,400) }}ms">
+<div class="bg-white border border-slate-100 rounded-3xl shadow-card overflow-hidden flex flex-col h-full anim-in {{ $loop->index >= 15 ? 'hidden product-item-hidden' : '' }}" style="--d:{{ min($loop->index*50,400) }}ms">
 <a href="/produk/{{ $p->id }}" class="flex-none flex items-center justify-center text-5xl relative overflow-hidden block" style="background:linear-gradient(180deg,#D8E6FF,#fff);aspect-ratio:4/3">
 @if($p->foto)<img src="/storage/{{ $p->foto }}" class="absolute inset-0 w-full h-full object-cover" alt="{{ $p->nama }}" loading="lazy">@else<span class="relative">👕</span>@endif
 @if($isRslr && $disk>0)<span class="absolute top-2 left-2 text-[10px] font-extrabold bg-pink-500 text-white px-2 py-0.5 rounded-full">-{{ $disk }}% RSLR</span>@endif
@@ -90,5 +90,48 @@
 </div>
 @endforeach
 </div>
+
+@if($products->count() > 15)
+<div class="flex flex-col items-center justify-center mt-8 mb-4" id="loadMoreContainer">
+    <button type="button" id="loadMoreBtn" onclick="loadMoreProducts()" class="inline-flex items-center gap-2.5 px-7 py-3 rounded-full text-sm font-extrabold text-blue-900 bg-white border border-blue-200/80 shadow-md hover:shadow-lg hover:border-blue-400 active:scale-95 transition-all duration-200 cursor-pointer">
+        <span>Muat Produk Lainnya</span>
+        <svg class="w-4 h-4 text-blue-600 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+    </button>
+    <div class="text-[11px] font-bold text-slate-400 mt-2" id="loadMoreCounter">
+        Menampilkan <span id="displayedCount">{{ min(15, $products->count()) }}</span> dari {{ $products->count() }} produk
+    </div>
+</div>
+
+<script>
+function loadMoreProducts() {
+    const hiddenItems = document.querySelectorAll('.product-item-hidden');
+    const batchSize = 15;
+    let count = 0;
+    hiddenItems.forEach(el => {
+        if (count < batchSize) {
+            el.classList.remove('hidden', 'product-item-hidden');
+            el.style.animation = 'none';
+            el.offsetHeight;
+            el.style.animation = null;
+            count++;
+        }
+    });
+    const remaining = document.querySelectorAll('.product-item-hidden').length;
+    const total = {{ $products->count() }};
+    const displayed = total - remaining;
+    const counterEl = document.getElementById('displayedCount');
+    if (counterEl) counterEl.textContent = displayed;
+    
+    if (remaining === 0) {
+        const btnContainer = document.getElementById('loadMoreContainer');
+        if (btnContainer) {
+            btnContainer.innerHTML = '<div class="text-xs font-bold text-slate-400 py-2">✓ Semua ' + total + ' produk telah ditampilkan</div>';
+        }
+    }
+}
+</script>
+@endif
 @if($products->isEmpty())<div class="bg-white rounded-3xl p-8 text-center text-sm mt-4">Produk tidak ketemu di sarang…<br><a href="/" class="font-bold text-blue-700">Reset →</a></div>@endif
 @endsection

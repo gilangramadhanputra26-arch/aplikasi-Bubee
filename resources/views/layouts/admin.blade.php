@@ -54,7 +54,7 @@ body{background:#f1eefb;font-family:'Plus Jakarta Sans',sans-serif;min-height:10
 <div class="hdr-row">
 @hasSection('back')<a href="@yield('back')" class="abtn" title="Kembali" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></a>@endif
 <a href="/admin"><img src="/images/logo-bubee.png" class="logo" alt="Bubee"></a>
-<div style="flex:1;min-width:0"><div class="brand">BUBEE ADMIN<small>COMMAND CENTER</small></div></div>
+<div style="flex:1;min-width:0"><div class="brand">BUBEE ADMIN<small id="mobile-live-clock" style="font-family:monospace;letter-spacing:0">{{ now()->translatedFormat('d M Y') }} • {{ now()->format('H:i:s') }} WIB</small></div></div>
 <a href="/" class="abtn" title="Lihat toko"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5 5.5 5h13L20 9.5"/><path d="M4 9.5h16V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/><path d="M9.5 20v-6h5v6"/></svg></a>
 <a href="/akun/pengaturan" class="abtn" title="Pengaturan akun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg></a>
 @php $notifGagalM = \App\Models\NotificationLog::where('status','!=','terkirim')->where('created_at','>=',now()->subDays(7))->count(); @endphp
@@ -111,6 +111,26 @@ body{background:#f1eefb;font-family:'Plus Jakarta Sans',sans-serif;min-height:10
 <a href="/akun" class="bnav"><span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.8 4.2-5.5 7.5-5.5s6.1 1.7 7.5 5.5"/></svg></span>Akun</a>
 </nav>
 </div>
-<script>setTimeout(()=>{document.querySelectorAll('.toast').forEach(t=>t.style.display='none')},4500);document.addEventListener('click',e=>{document.querySelectorAll('.hmenu[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});</script>
+<script>
+setTimeout(()=>{document.querySelectorAll('.toast').forEach(t=>t.style.display='none')},4500);
+document.addEventListener('click',e=>{document.querySelectorAll('.hmenu[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')})});
+(function() {
+    function updateMobileClock() {
+        const el = document.getElementById('mobile-live-clock');
+        if (!el) return;
+        const now = new Date();
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const day = String(now.getDate()).padStart(2, '0');
+        const month = months[now.getMonth()];
+        const year = now.getFullYear();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const seconds = String(now.getSeconds()).padStart(2, '0');
+        el.textContent = day + ' ' + month + ' ' + year + ' • ' + hours + ':' + minutes + ':' + seconds + ' WIB';
+    }
+    setInterval(updateMobileClock, 1000);
+    updateMobileClock();
+})();
+</script>
 </body>
 </html>

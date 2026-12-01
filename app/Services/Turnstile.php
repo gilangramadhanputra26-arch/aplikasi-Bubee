@@ -54,23 +54,16 @@ class Turnstile
         return (string) (Setting::get('turnstile_secret', '') ?: env('TURNSTILE_SECRET', ''));
     }
 
-    /** Captcha berlaku jika: saklar ON + kunci ada + bukan link sementara (kecuali jika mode demo aktif). */
+    /** Captcha berlaku jika: saklar ON + kunci ada. */
     public static function aktif(?Request $r = null): bool
     {
-        if (Setting::get('turnstile_wajib', '0') !== '1') {
+        if (Setting::get('turnstile_wajib', '1') !== '1') {
             return false;
         }
         if (self::isDemo()) {
             return true;
         }
         if (self::siteKey() === '' || self::secret() === '') {
-            return false;
-        }
-        if (app()->environment('local')) {
-            return false;
-        }
-        $host = $r ? $r->getHost() : (request()->getHost() ?? '');
-        if (self::hostSementara($host)) {
             return false;
         }
 
@@ -93,6 +86,10 @@ class Turnstile
             }
 
             return true;
+        }
+
+        if ($token === '') {
+            return false;
         }
 
         try {

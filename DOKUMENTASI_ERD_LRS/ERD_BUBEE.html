@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>ERD Bubee - Visual HTML</title>
+<style>
+  @page { size: 1654px 1050px landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px; background: #F8FAFC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .header { text-align: center; margin-bottom: 25px; }
+  .header h1 { margin: 0; font-size: 26px; color: #0F172A; }
+  .header p { margin: 6px 0 0 0; font-size: 14px; color: #64748B; }
+  .canvas { position: relative; width: 1560px; height: 860px; margin: 0 auto; background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 16px; box-shadow: 0 10px 30px rgba(15,23,42,0.06); overflow: hidden; }
+  .table-card { position: absolute; width: 240px; background: #FFFFFF; border-radius: 12px; border: 1.5px solid #CBD5E1; box-shadow: 0 4px 12px rgba(15,23,42,0.06); font-size: 11.5px; font-family: monospace; overflow: hidden; }
+  .card-header { padding: 8px 12px; color: #FFFFFF; font-weight: bold; font-family: sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .card-row { padding: 5px 10px; border-bottom: 1px solid #F1F5F9; display: flex; justify-content: space-between; }
+  .card-row:last-child { border-bottom: none; }
+  .pk { background: #FEF2F2; color: #DC2626; font-weight: bold; }
+  .fk { color: #2563EB; font-weight: bold; }
+  .uk { color: #0284C7; font-weight: bold; }
+  .type { color: #64748B; font-weight: normal; }
+  svg.lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+  .legend { position: absolute; bottom: 20px; left: 40px; right: 40px; padding: 12px 20px; background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 10px; font-size: 12px; font-family: sans-serif; color: #334155; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ENTITY RELATIONSHIP DIAGRAM (ERD) - BUBEE PLATFORM</h1>
+  <p>Model Inti 7 Entitas Transaksi & Katalog E-Commerce (Notasi Crow's Foot Relasional)</p>
+</div>
+
+<div class="canvas">
+  <svg class="lines" viewBox="0 0 1560 860">
+    <defs>
+      <marker id="arrowB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" /></marker>
+      <marker id="arrowG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" /></marker>
+      <marker id="arrowO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706" /></marker>
+      <marker id="arrowR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48" /></marker>
+    </defs>
+
+    <!-- users to carts -->
+    <path d="M 290 190 L 440 190" stroke="#2563EB" stroke-width="2.5" fill="none" marker-end="url(#arrowB)" />
+    <text x="365" y="180" font-size="11" font-weight="bold" fill="#2563EB" text-anchor="middle">1 : N</text>
+
+    <!-- users to orders -->
+    <path d="M 170 380 L 170 480" stroke="#2563EB" stroke-width="2.5" fill="none" marker-end="url(#arrowB)" />
+    <text x="180" y="430" font-size="11" font-weight="bold" fill="#2563EB">1 : N</text>
+
+    <!-- products to variants -->
+    <path d="M 1040 190 L 1180 190" stroke="#059669" stroke-width="2.5" fill="none" marker-end="url(#arrowG)" />
+    <text x="1110" y="180" font-size="11" font-weight="bold" fill="#059669" text-anchor="middle">1 : N</text>
+
+    <!-- variants to carts -->
+    <path d="M 1300 80 L 1300 50 L 560 50 L 560 80" stroke="#7C3AED" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arrowB)" />
+    <text x="930" y="42" font-size="11" font-weight="bold" fill="#7C3AED" text-anchor="middle">1 : N (Dimasukkan ke Keranjang)</text>
+
+    <!-- orders to order_items -->
+    <path d="M 300 590 L 630 590" stroke="#D97706" stroke-width="2.5" fill="none" marker-end="url(#arrowO)" />
+    <text x="465" y="580" font-size="11" font-weight="bold" fill="#D97706" text-anchor="middle">1 : N (Detail Transaksi)</text>
+
+    <!-- variants to order_items -->
+    <path d="M 1300 380 L 1300 590 L 880 590" stroke="#059669" stroke-width="2.5" fill="none" marker-end="url(#arrowG)" />
+    <text x="1090" y="580" font-size="11" font-weight="bold" fill="#059669" text-anchor="middle">1 : N (Item Terjual)</text>
+
+    <!-- orders to reviews -->
+    <path d="M 170 710 L 170 740 L 1300 740 L 1300 690" stroke="#E11D48" stroke-width="2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrowR)" />
+    <text x="735" y="732" font-size="11" font-weight="bold" fill="#E11D48" text-anchor="middle">1 : 1 (Penilaian Selesai)</text>
+  </svg>
+
+  <!-- USERS -->
+  <div class="table-card" style="top: 80px; left: 50px;">
+    <div class="card-header" style="background: #2563EB;">users</div>
+    <div class="card-row pk"><span>* id</span><span class="type">BIGINT</span></div>
+    <div class="card-row"><span>name</span><span class="type">VARCHAR</span></div>
+    <div class="card-row uk"><span>email (UK)</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>password</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>role</span><span class="type">ENUM</span></div>
+    <div class="card-row"><span>hp</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>alamat</span><span class="type">TEXT</span></div>
+    <div class="card-row"><span>created_at</span><span class="type">TIMESTAMP</span></div>
+  </div>
+
+  <!-- CARTS -->
+  <div class="table-card" style="top: 100px; left: 440px;">
+    <div class="card-header" style="background: #7C3AED;">carts</div>
+    <div class="card-row pk"><span>* id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**user_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**product_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**variant_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row"><span>qty</span><span class="type">INT</span></div>
+    <div class="card-row"><span>updated_at</span><span class="type">TIMESTAMP</span></div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div class="table-card" style="top: 80px; left: 800px;">
+    <div class="card-header" style="background: #059669;">products</div>
+    <div class="card-row pk"><span>* id</span><span class="type">BIGINT</span></div>
+    <div class="card-row"><span>nama</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>kategori</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>foto</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>stok</span><span class="type">INT</span></div>
+    <div class="card-row"><span>berat_gram</span><span class="type">INT</span></div>
+    <div class="card-row"><span>is_active</span><span class="type">BOOLEAN</span></div>
+    <div class="card-row"><span>created_at</span><span class="type">TIMESTAMP</span></div>
+  </div>
+
+  <!-- PRODUCT_VARIANTS -->
+  <div class="table-card" style="top: 80px; left: 1180px; width: 250px;">
+    <div class="card-header" style="background: #059669;">product_variants</div>
+    <div class="card-row pk"><span>* id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**product_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row" style="font-weight:bold; color:#B45309;"><span>ukuran (mL)</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>warna</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>stok</span><span class="type">INT</span></div>
+    <div class="card-row"><span>harga_enduser</span><span class="type">DECIMAL</span></div>
+    <div class="card-row"><span>harga_reseller</span><span class="type">DECIMAL</span></div>
+    <div class="card-row uk"><span>sku (UK)</span><span class="type">VARCHAR</span></div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="table-card" style="top: 480px; left: 50px; width: 250px;">
+    <div class="card-header" style="background: #D97706;">orders</div>
+    <div class="card-row pk"><span>* id</span><span class="type">BIGINT</span></div>
+    <div class="card-row uk"><span>kode_order (UK)</span><span class="type">VARCHAR</span></div>
+    <div class="card-row fk"><span>**user_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row" style="font-weight:bold;"><span>total_bayar</span><span class="type">DECIMAL</span></div>
+    <div class="card-row"><span>status</span><span class="type">ENUM</span></div>
+    <div class="card-row"><span>kurir & resi</span><span class="type">VARCHAR</span></div>
+    <div class="card-row"><span>created_at</span><span class="type">TIMESTAMP</span></div>
+  </div>
+
+  <!-- ORDER_ITEMS -->
+  <div class="table-card" style="top: 480px; left: 630px; width: 250px;">
+    <div class="card-header" style="background: #D97706;">order_items</div>
+    <div class="card-row pk"><span>* id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**order_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**product_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**variant_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row"><span>qty</span><span class="type">INT</span></div>
+    <div class="card-row"><span>harga_satuan</span><span class="type">DECIMAL</span></div>
+    <div class="card-row" style="font-weight:bold;"><span>subtotal</span><span class="type">DECIMAL</span></div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="table-card" style="top: 480px; left: 1180px; width: 240px;">
+    <div class="card-header" style="background: #E11D48;">reviews</div>
+    <div class="card-row pk"><span>* id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**order_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**user_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row fk"><span>**product_id</span><span class="type">BIGINT</span></div>
+    <div class="card-row" style="font-weight:bold; color:#B45309;"><span>rating (1-5)</span><span class="type">TINYINT</span></div>
+    <div class="card-row"><span>komentar</span><span class="type">TEXT</span></div>
+    <div class="card-row"><span>created_at</span><span class="type">TIMESTAMP</span></div>
+  </div>
+
+  <div class="legend">
+    <b>Keterangan Notasi:</b> 
+    <span style="color:#DC2626; font-weight:bold; margin-left:10px;">* (PK)</span> Primary Key &bull;
+    <span style="color:#2563EB; font-weight:bold; margin-left:10px;">** (FK)</span> Foreign Key &bull;
+    <span style="color:#0284C7; font-weight:bold; margin-left:10px;">(UK)</span> Unique Key &bull;
+    <span style="margin-left:15px;">Panah menunjukkan kardinalitas relasi referensial dari tabel induk (1) ke tabel anak (N).</span>
+  </div>
+</div>
+
+</body>
+</html>
