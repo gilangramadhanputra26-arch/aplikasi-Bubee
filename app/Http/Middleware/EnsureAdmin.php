@@ -10,8 +10,14 @@ class EnsureAdmin
 {
     public function handle(Request $request, Closure $next)
     {
-        if (! Auth::check() || Auth::user()->role !== 'admin') {
-            return redirect('/')->withErrors(['akses' => 'Halaman khusus admin. Login sebagai admin@bubee.id / password']);
+        if (! Auth::check()) {
+            return redirect('/login')->withErrors(['akses' => 'Silakan login sebagai Admin terlebih dahulu.']);
+        }
+        if (Auth::user()->role === 'gudang') {
+            return redirect('/gudang')->withErrors(['akses' => 'Akses ditolak: halaman ini khusus Admin/Owner.']);
+        }
+        if (Auth::user()->role !== 'admin') {
+            return redirect('/')->withErrors(['akses' => 'Halaman khusus admin.']);
         }
 
         return $next($request);

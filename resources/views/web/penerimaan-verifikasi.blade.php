@@ -1,43 +1,194 @@
 @extends('layouts.web-admin')
-@section('title','Verifikasi '.$penerimaan->no_surat_jalan)
+@section('title','Detail Penerimaan '.$penerimaan->no_surat_jalan)
 @section('content')
-<a href="/admin/penerimaan" class="text-xs font-bold text-blue-700" style="text-decoration:none">← Barang Masuk</a>
-<h1 class="font-extrabold text-2xl text-slate-900 mt-2 flex items-center gap-2.5">
-    <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center shrink-0">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    </span>
-    <span>Verifikasi Gudang</span>
-</h1>
-<div class="text-xs text-slate-500">{{ $penerimaan->no_surat_jalan }} • {{ $penerimaan->supplier }} • Status <b>{{ strtoupper($penerimaan->status) }}</b></div>
-@if($penerimaan->status==='diverifikasi')
-<div class="bg-white rounded-3xl shadow-card p-5 mt-3 text-sm">
-<div class="hidden lg:block overflow-x-auto">
-<table class="w-full text-sm lg:table">
-<thead><tr class="text-left text-[11px] text-slate-400"><th class="py-1">Barang</th><th class="py-1 text-center">Klaim</th><th class="py-1 text-center">Lolos</th><th class="py-1 text-center">Rusak</th><th class="py-1">Catatan</th></tr></thead>
-<tbody>
-@foreach($penerimaan->items as $it)<tr class="border-t border-slate-100"><td class="py-1 font-bold text-xs">{{ $it->product->nama ?? '' }} ({{ $it->variant->label() ?? '-' }})</td><td class="py-1 text-center">{{ $it->qty_klaim }}</td><td class="py-1 text-center font-extrabold text-emerald-600">{{ $it->qty_lolos }}</td><td class="py-1 text-center font-extrabold text-red-500">{{ $it->qty_rusak }}</td><td class="py-1 text-xs text-slate-400">{{ $it->catatan }}</td></tr>@endforeach
-</tbody>
-</table>
+
+@php $sm = $penerimaan->statusMeta(); $km = $penerimaan->klaimMeta(); @endphp
+
+<div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+    <div>
+        <a href="/admin/penerimaan" class="text-xs font-bold text-purple-700 hover:underline" style="text-decoration:none">← Kembali ke Barang Masuk</a>
+        <h1 class="font-extrabold text-2xl text-slate-900 mt-1 flex items-center gap-2.5 flex-wrap">
+            <span>{{ $penerimaan->no_surat_jalan }}</span>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
+        </h1>
+        <div class="text-xs text-slate-500 mt-1">
+            Supplier: <b class="text-slate-800">{{ $penerimaan->supplier ?: '-' }}</b>
+            • Dicatat: <b>{{ $penerimaan->user->name ?? '-' }}</b> ({{ $penerimaan->created_at->format('d M Y, H:i') }})
+            @if($penerimaan->verifier)
+                • Dicek QC: <b class="text-emerald-700">{{ $penerimaan->verifier->name }}</b> ({{ optional($penerimaan->verified_at)->format('d M Y, H:i') }})
+            @endif
+        </div>
+    </div>
+    @if($penerimaan->status === 'dicatat')
+    <a href="/gudang/penerimaan/{{ $penerimaan->id }}" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm" style="text-decoration:none">
+        Buka di Portal Gudang (QC) →
+    </a>
+    @endif
 </div>
-<div class="lg:hidden">@foreach($penerimaan->items as $it)<div class="py-1 border-b border-blue-50 text-xs">{{ $it->product->nama ?? '' }} — klaim {{ $it->qty_klaim }}, lolos <b class="text-emerald-600">{{ $it->qty_lolos }}</b>, rusak <b class="text-red-500">{{ $it->qty_rusak }}</b></div>@endforeach</div>
+
+@if($penerimaan->status !== 'dicatat')
+{{-- HASIL QC GUDANG + PANEL KLAIM SUPPLIER --}}
+<div class="bg-white rounded-3xl shadow-card overflow-x-auto border border-slate-100">
+    <table class="w-full text-sm">
+        <thead>
+            <tr class="text-left text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3">Barang & Varian</th>
+                <th class="px-3 py-3 text-center">Klaim</th>
+                <th class="px-3 py-3 text-center text-emerald-700">Lolos → Gudang</th>
+                <th class="px-3 py-3 text-center text-rose-700">Rusak</th>
+                <th class="px-3 py-3 text-center text-amber-700">Kurang</th>
+                <th class="px-3 py-3 text-center text-purple-700">Salah</th>
+                <th class="px-3 py-3 text-center text-sky-700">Lebih</th>
+                <th class="px-4 py-3">Catatan & Bukti</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach($penerimaan->items as $it)
+            <tr>
+                <td class="px-4 py-3 text-xs">
+                    <div class="font-bold text-slate-900">{{ $it->product->nama ?? 'Produk' }}</div>
+                    @if($it->variant)<div class="text-[11px] text-slate-500">{{ $it->variant->label() }}</div>@endif
+                </td>
+                <td class="px-3 py-3 text-center font-bold">{{ $it->qty_klaim }}</td>
+                <td class="px-3 py-3 text-center font-black text-emerald-700">{{ $it->qty_lolos }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_rusak > 0 ? 'text-rose-600' : 'text-slate-300' }}">{{ $it->qty_rusak }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_kurang > 0 ? 'text-amber-600' : 'text-slate-300' }}">{{ $it->qty_kurang }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_salah > 0 ? 'text-purple-600' : 'text-slate-300' }}">{{ $it->qty_salah }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_lebih > 0 ? 'text-sky-600' : 'text-slate-300' }}">{{ $it->qty_lebih > 0 ? '+'.$it->qty_lebih : 0 }}</td>
+                <td class="px-4 py-3 text-xs text-slate-600">
+                    <div>{{ $it->catatan ?: '-' }}</div>
+                    @if($it->foto_bukti)
+                        <a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-block mt-1 text-purple-700 font-bold underline">Lihat Foto Bukti ↗</a>
+                    @endif
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
 </div>
+
+@if($penerimaan->items->sum('qty_lolos') > 0)
+<div class="mt-4 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 flex items-center justify-between flex-wrap gap-3 text-xs">
+    <div class="text-emerald-900">
+        <b>{{ $penerimaan->items->sum('qty_lolos') }} pcs</b> barang lolos QC sudah masuk ke <b>Stok Gudang Ready</b>. Belum tayang ke pembeli sebelum Admin merilis ke katalog.
+    </div>
+    <a href="/admin/produk?filter=siap_rilis" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold" style="text-decoration:none">
+        Rilis ke Katalog Pembeli →
+    </a>
+</div>
+@endif
+
+@if($penerimaan->adaMasalah() || $penerimaan->items->sum('qty_lebih') > 0)
+<div class="mt-5 bg-white rounded-3xl shadow-card p-6 border-2 border-amber-300">
+    <div class="flex items-center justify-between flex-wrap gap-3 pb-3 mb-4 border-b border-amber-100">
+        <div>
+            <h2 class="font-extrabold text-lg text-slate-900">Tindak Lanjut Klaim Supplier (Khusus Admin)</h2>
+            <div class="text-xs text-slate-500 mt-0.5">
+                Status saat ini: <span class="px-2.5 py-0.5 rounded-full font-extrabold {{ $km['bg'] }}">{{ $km['label'] }}</span>
+                @if($penerimaan->tindak_lanjut_at) • Terakhir diperbarui {{ $penerimaan->tindak_lanjut_at->format('d M Y, H:i') }} @endif
+            </div>
+        </div>
+        <a href="https://wa.me/?text={{ urlencode($penerimaan->teksBeritaAcaraWa()) }}" target="_blank"
+           class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm inline-flex items-center gap-1.5" style="text-decoration:none">
+            <span>💬 Kirim Berita Acara ke WA Supplier ↗</span>
+        </a>
+    </div>
+
+    <form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}/klaim" class="grid gap-4 md:grid-cols-3 items-end">
+        @csrf
+        @method('PUT')
+        <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Update Status Klaim</label>
+            <select name="status_klaim" required class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold">
+                @foreach([
+                    'menunggu_supplier' => 'Menunggu Respon Supplier',
+                    'diklaim' => 'Sudah Diklaim ke Supplier',
+                    'diganti_barang' => 'Selesai — Diganti Barang Susulan',
+                    'refund_potong_tagihan' => 'Selesai — Refund / Potong Tagihan',
+                    'selesai' => 'Klaim Ditutup / Selesai',
+                ] as $sk => $sl)
+                    <option value="{{ $sk }}" {{ $penerimaan->status_klaim === $sk ? 'selected' : '' }}>{{ $sl }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">Catatan Kesepakatan / Resolusi</label>
+            <input type="text" name="catatan_klaim" value="{{ old('catatan_klaim', $penerimaan->catatan_klaim) }}" maxlength="500" placeholder="Contoh: Supplier setuju potong invoice Rp 250.000..." class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs">
+        </div>
+        <div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-purple-900 hover:bg-purple-800 text-white font-extrabold text-xs cursor-pointer">
+                Simpan Status Klaim
+            </button>
+        </div>
+    </form>
+</div>
+@endif
+
 @else
-<form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}/verifikasi" class="bg-white rounded-3xl shadow-card p-5 mt-3 space-y-2 text-sm max-w-2xl" onsubmit="return confirm('Sahkan hasil QC? Stok bertambah sejumlah lolos.')">@csrf
-@foreach($penerimaan->items as $it)
-<div class="border rounded-2xl p-3">
-<div class="font-bold text-xs">{{ $it->product->nama ?? '' }} ({{ $it->variant->label() ?? '-' }}) — klaim <b>{{ $it->qty_klaim }}</b></div>
-<div class="grid grid-cols-2 gap-1.5 mt-1">
-<label class="text-[11px]">Lolos<input name="hasil[{{ $it->id }}][lolos]" type="number" min="0" value="{{ $it->qty_klaim }}" class="w-full border rounded-xl px-2 py-1.5 text-center font-bold" required></label>
-<label class="text-[11px]">Rusak<input name="hasil[{{ $it->id }}][rusak]" type="number" min="0" value="0" class="w-full border rounded-xl px-2 py-1.5 text-center font-bold" required></label>
+{{-- MENUNGGU CEK GUDANG --}}
+<div class="rounded-3xl bg-sky-50 border border-sky-200 p-5 mb-4 text-sm text-sky-900">
+    <div class="font-extrabold text-base">🕒 Menunggu Pengecekan Fisik (QC) oleh Tim Gudang</div>
+    <p class="text-xs text-sky-800 mt-1">
+        Surat jalan ini sudah tampil otomatis di <b>Portal Gudang → Cek Kedatangan</b>. Stok gudang maupun stok katalog belum bertambah sampai QC disahkan.
+    </p>
 </div>
-<input name="hasil[{{ $it->id }}][catatan]" placeholder="Catatan QC (opsional)" maxlength="200" class="w-full border rounded-xl px-2 py-1.5 text-xs mt-1">
+
+<div class="bg-white rounded-3xl shadow-card overflow-x-auto border border-slate-100 mb-4">
+    <table class="w-full text-sm">
+        <thead>
+            <tr class="text-left text-[11px] uppercase text-slate-500">
+                <th class="px-4 py-3">Barang & Varian</th>
+                <th class="px-4 py-3 text-center">Jumlah Klaim Surat Jalan</th>
+                <th class="px-4 py-3">Status Katalog</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach($penerimaan->items as $it)
+            <tr>
+                <td class="px-4 py-3 text-xs">
+                    <div class="font-bold text-slate-900">{{ $it->product->nama ?? 'Produk' }}</div>
+                    @if($it->variant)<div class="text-[11px] text-slate-500">{{ $it->variant->label() }} ({{ $it->variant->sku }})</div>@endif
+                </td>
+                <td class="px-4 py-3 text-center font-black">{{ $it->qty_klaim }} pcs</td>
+                <td class="px-4 py-3 text-xs">
+                    <span class="px-2 py-0.5 rounded-lg font-bold {{ optional($it->product)->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800' }}">
+                        {{ optional($it->product)->is_active ? 'Tayang (ON)' : 'Draft (OFF)' }}
+                    </span>
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
 </div>
-@endforeach
-<button class="w-full text-white font-extrabold py-3 rounded-2xl flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition" style="background:linear-gradient(90deg,#059669,#00E5FF)">
-    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-    <span>Sahkan Hasil QC</span>
-</button>
+
+<details class="bg-white rounded-3xl shadow-card p-5 border border-slate-100 mb-3">
+    <summary class="font-extrabold text-xs text-slate-700 cursor-pointer">⚡ Form QC Darurat oleh Admin (jika ingin verifikasi langsung tanpa akun gudang)</summary>
+    <form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}/verifikasi" enctype="multipart/form-data" class="mt-4 space-y-3" onsubmit="return confirm('Sahkan hasil QC? Barang lolos masuk ke Stok Gudang Ready.')">
+        @csrf
+        @foreach($penerimaan->items as $it)
+        <div class="border border-slate-200 rounded-2xl p-3 text-xs">
+            <div class="font-bold text-slate-900 mb-2">{{ $it->product->nama ?? '' }} ({{ $it->variant->label() ?? '-' }}) — Klaim: <b>{{ $it->qty_klaim }}</b></div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                <label>Lolos<input name="hasil[{{ $it->id }}][lolos]" type="number" min="0" value="{{ $it->qty_klaim }}" class="w-full border rounded-xl px-2 py-1.5 text-center font-bold" required></label>
+                <label>Rusak<input name="hasil[{{ $it->id }}][rusak]" type="number" min="0" value="0" class="w-full border rounded-xl px-2 py-1.5 text-center font-bold"></label>
+                <label>Kurang<input name="hasil[{{ $it->id }}][kurang]" type="number" min="0" value="0" class="w-full border rounded-xl px-2 py-1.5 text-center font-bold"></label>
+                <label>Salah<input name="hasil[{{ $it->id }}][salah]" type="number" min="0" value="0" class="w-full border rounded-xl px-2 py-1.5 text-center font-bold"></label>
+                <label>+Lebih<input name="hasil[{{ $it->id }}][lebih]" type="number" min="0" value="0" class="w-full border rounded-xl px-2 py-1.5 text-center font-bold"></label>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-2 mt-2">
+                <input name="hasil[{{ $it->id }}][catatan]" placeholder="Catatan QC (opsional)" maxlength="200" class="w-full border rounded-xl px-2.5 py-1.5 text-xs">
+                <input type="file" name="foto_bukti[{{ $it->id }}]" accept="image/*" class="w-full text-xs">
+            </div>
+        </div>
+        @endforeach
+        <button type="submit" class="w-full py-3 rounded-2xl text-white font-extrabold text-xs cursor-pointer" style="background:linear-gradient(90deg,#059669,#0d9488)">Sahkan Hasil QC → Stok Gudang Ready</button>
+    </form>
+</details>
+
+<form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}" onsubmit="return confirm('Batalkan catatan kedatangan ini? Stok tidak berubah.')">
+    @csrf
+    @method('DELETE')
+    <button type="submit" class="px-5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs cursor-pointer">Batalkan Catatan Kedatangan</button>
 </form>
-<form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}" class="mt-2 max-w-2xl" onsubmit="return confirm('Batalkan catatan ini?')">@csrf @method('DELETE')<button class="w-full bg-red-50 text-red-600 font-bold py-2.5 rounded-2xl text-xs">Batalkan catatan</button></form>
 @endif
 @endsection

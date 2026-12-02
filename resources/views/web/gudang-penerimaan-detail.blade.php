@@ -1,0 +1,274 @@
+@extends('layouts.web-gudang')
+@section('title','QC Kedatangan '.$penerimaan->no_surat_jalan)
+@section('content')
+
+@php
+    $sm = $penerimaan->statusMeta();
+    $km = $penerimaan->klaimMeta();
+@endphp
+
+<div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+    <div>
+        <a href="/gudang/penerimaan" class="text-xs font-extrabold text-emerald-700 hover:underline" style="text-decoration:none">← Kembali ke Daftar Kedatangan</a>
+        <h1 class="font-extrabold text-2xl text-slate-900 mt-1 flex items-center gap-2.5 flex-wrap">
+            <span>{{ $penerimaan->no_surat_jalan }}</span>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
+        </h1>
+        <div class="text-xs text-slate-500 mt-1">
+            Supplier: <b class="text-slate-800">{{ $penerimaan->supplier ?: '-' }}</b>
+            • Dicatat Admin: <b>{{ $penerimaan->user->name ?? '-' }}</b> ({{ $penerimaan->created_at->format('d M Y, H:i') }})
+            @if($penerimaan->verifier)
+                • Dicek QC: <b class="text-emerald-700">{{ $penerimaan->verifier->name }}</b> ({{ optional($penerimaan->verified_at)->format('d M Y, H:i') }})
+            @endif
+        </div>
+    </div>
+</div>
+
+@if($penerimaan->status === 'dicatat')
+{{-- FORM QC FISIK GUDANG --}}
+<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 mb-4 text-xs text-emerald-900 flex items-center justify-between flex-wrap gap-3">
+    <div>
+        <div class="font-extrabold text-sm">Panduan Pengecekan Fisik (QC Gudang):</div>
+        <div class="mt-0.5 text-emerald-800">
+            1. Pastikan <b>Lolos + Rusak + Kurang + Salah = Klaim Surat Jalan</b> untuk setiap baris.<br>
+            2. Barang <b>Lolos</b> otomatis masuk ke <b>Stok Gudang Ready</b> (belum tayang ke pembeli sebelum Admin merilis).<br>
+            3. Jika ada barang Rusak / Kurang / Salah / Lebih, isi jumlahnya & lampirkan foto bukti agar otomatis jadi <b>Klaim Supplier</b> ke Admin.
+        </div>
+    </div>
+    <button type="button" id="btn-semua-sesuai" class="px-4 py-2.5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-sm cursor-pointer">
+        ✓ Set Semua 100% Sesuai
+    </button>
+</div>
+
+<form method="POST" action="/gudang/penerimaan/{{ $penerimaan->id }}/verifikasi" enctype="multipart/form-data" id="form-qc-gudang">
+    @csrf
+    <div class="space-y-4">
+        @foreach($penerimaan->items as $idx => $it)
+        @php
+            $vLolos = old("hasil.{$it->id}.lolos", $it->qty_klaim);
+            $vRusak = old("hasil.{$it->id}.rusak", 0);
+            $vKurang = old("hasil.{$it->id}.kurang", 0);
+            $vSalah = old("hasil.{$it->id}.salah", 0);
+            $vLebih = old("hasil.{$it->id}.lebih", 0);
+            $vCat = old("hasil.{$it->id}.catatan", '');
+        @endphp
+        <div class="qc-row bg-white rounded-3xl shadow-card p-5 border border-slate-100" data-klaim="{{ $it->qty_klaim }}">
+            <div class="flex items-start justify-between flex-wrap gap-3 pb-3 mb-3 border-b border-slate-100">
+                <div>
+                    <div class="font-extrabold text-base text-slate-900">
+                        {{ $idx + 1 }}. {{ $it->product->nama ?? 'Produk #'.$it->product_id }}
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                        @if($it->variant)
+                            <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-bold">{{ $it->variant->label() }}</span>
+                            <span class="font-mono text-[11px] text-slate-400">SKU: {{ $it->variant->sku }}</span>
+                        @endif
+                        @if($it->product && !$it->product->is_active)
+                            <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-[10px]">DRAFT (Belum Tayang Katalog)</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="text-right">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-400">Klaim Surat Jalan</div>
+                        <div class="text-xl font-black text-slate-900">{{ $it->qty_klaim }} <span class="text-xs font-bold text-slate-500">pcs</span></div>
+                    </div>
+                    <div class="qc-status-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                        ✓ Pas ({{ $it->qty_klaim }}/{{ $it->qty_klaim }})
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid gap-3 grid-cols-2 sm:grid-cols-5">
+                <label class="block">
+                    <span class="block text-[11px] font-extrabold text-emerald-700 mb-1">✓ Lolos (→ Gudang)</span>
+                    <input type="number" min="0" max="{{ $it->qty_klaim }}" name="hasil[{{ $it->id }}][lolos]" value="{{ $vLolos }}" required
+                           class="qc-input qc-lolos w-full border border-emerald-300 rounded-xl px-3 py-2 text-center font-black text-emerald-900 bg-emerald-50/40">
+                </label>
+                <label class="block">
+                    <span class="block text-[11px] font-extrabold text-rose-700 mb-1">✕ Rusak / Cacat</span>
+                    <input type="number" min="0" max="{{ $it->qty_klaim }}" name="hasil[{{ $it->id }}][rusak]" value="{{ $vRusak }}"
+                           class="qc-input qc-rusak w-full border border-slate-200 rounded-xl px-3 py-2 text-center font-bold text-rose-700">
+                </label>
+                <label class="block">
+                    <span class="block text-[11px] font-extrabold text-amber-700 mb-1">− Kurang Kirim</span>
+                    <input type="number" min="0" max="{{ $it->qty_klaim }}" name="hasil[{{ $it->id }}][kurang]" value="{{ $vKurang }}"
+                           class="qc-input qc-kurang w-full border border-slate-200 rounded-xl px-3 py-2 text-center font-bold text-amber-700">
+                </label>
+                <label class="block">
+                    <span class="block text-[11px] font-extrabold text-purple-700 mb-1">⇄ Salah Barang</span>
+                    <input type="number" min="0" max="{{ $it->qty_klaim }}" name="hasil[{{ $it->id }}][salah]" value="{{ $vSalah }}"
+                           class="qc-input qc-salah w-full border border-slate-200 rounded-xl px-3 py-2 text-center font-bold text-purple-700">
+                </label>
+                <label class="block col-span-2 sm:col-span-1">
+                    <span class="block text-[11px] font-extrabold text-sky-700 mb-1">+ Lebih Kirim</span>
+                    <input type="number" min="0" name="hasil[{{ $it->id }}][lebih]" value="{{ $vLebih }}"
+                           class="qc-input qc-lebih w-full border border-slate-200 rounded-xl px-3 py-2 text-center font-bold text-sky-700">
+                </label>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 mt-3 pt-3 border-t border-slate-100">
+                <label class="block">
+                    <span class="block text-[11px] font-bold text-slate-500 mb-1">Catatan QC (opsional — jelaskan jika rusak/salah/lebih)</span>
+                    <input type="text" name="hasil[{{ $it->id }}][catatan]" value="{{ $vCat }}" maxlength="200" placeholder="Contoh: 2 dus penyok di sudut, 1 salah warna..."
+                           class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                </label>
+                <label class="block">
+                    <span class="block text-[11px] font-bold text-slate-500 mb-1">Foto Bukti Ketidaksesuaian (opsional, maks 2MB)</span>
+                    <input type="file" name="foto_bukti[{{ $it->id }}]" accept="image/*" class="w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-slate-50">
+                </label>
+            </div>
+        </div>
+        @endforeach
+    </div>
+
+    {{-- RINGKASAN LIVE & SUBMIT --}}
+    <div class="mt-5 bg-white rounded-3xl shadow-card p-5 border border-emerald-200 flex items-center justify-between flex-wrap gap-4">
+        <div class="flex items-center gap-5 flex-wrap text-xs">
+            <div>
+                <div class="text-slate-400 font-bold uppercase text-[10px]">Total Lolos → Gudang</div>
+                <div class="text-xl font-black text-emerald-700"><span id="sum-lolos">0</span> pcs</div>
+            </div>
+            <div>
+                <div class="text-slate-400 font-bold uppercase text-[10px]">Total Bermasalah → Klaim</div>
+                <div class="text-xl font-black text-rose-600"><span id="sum-masalah">0</span> pcs</div>
+            </div>
+            <div>
+                <div class="text-slate-400 font-bold uppercase text-[10px]">Kelebihan Kirim</div>
+                <div class="text-xl font-black text-sky-700">+<span id="sum-lebih">0</span> pcs</div>
+            </div>
+        </div>
+        <button type="submit" id="btn-submit-qc" class="px-6 py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-md hover:opacity-95 cursor-pointer" style="background:linear-gradient(90deg,#059669,#0d9488)">
+            Simpan Hasil QC & Masukkan ke Stok Gudang Ready →
+        </button>
+    </div>
+</form>
+
+<script>
+(function() {
+    const rows = Array.from(document.querySelectorAll('.qc-row'));
+    const btnSubmit = document.getElementById('btn-submit-qc');
+
+    function recalc() {
+        let allValid = true;
+        let tLolos = 0, tMasalah = 0, tLebih = 0;
+
+        rows.forEach(row => {
+            const klaim = parseInt(row.dataset.klaim, 10) || 0;
+            const lolos = parseInt(row.querySelector('.qc-lolos').value, 10) || 0;
+            const rusak = parseInt(row.querySelector('.qc-rusak').value, 10) || 0;
+            const kurang = parseInt(row.querySelector('.qc-kurang').value, 10) || 0;
+            const salah = parseInt(row.querySelector('.qc-salah').value, 10) || 0;
+            const lebih = parseInt(row.querySelector('.qc-lebih').value, 10) || 0;
+
+            const sum = lolos + rusak + kurang + salah;
+            tLolos += lolos;
+            tMasalah += (rusak + kurang + salah);
+            tLebih += lebih;
+
+            const pill = row.querySelector('.qc-status-pill');
+            if (sum === klaim) {
+                if (rusak + kurang + salah === 0 && lebih === 0) {
+                    pill.className = 'qc-status-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-100 text-emerald-800';
+                    pill.textContent = '✓ Sesuai (' + sum + '/' + klaim + ')';
+                } else {
+                    pill.className = 'qc-status-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800';
+                    pill.textContent = '⚠ Ada Selisih/Masalah (' + sum + '/' + klaim + ')';
+                }
+            } else {
+                allValid = false;
+                pill.className = 'qc-status-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-800';
+                pill.textContent = '✕ Total ' + sum + ' ≠ Klaim ' + klaim;
+            }
+        });
+
+        document.getElementById('sum-lolos').textContent = tLolos;
+        document.getElementById('sum-masalah').textContent = tMasalah;
+        document.getElementById('sum-lebih').textContent = tLebih;
+
+        btnSubmit.disabled = !allValid;
+        btnSubmit.style.opacity = allValid ? '1' : '0.45';
+    }
+
+    document.querySelectorAll('.qc-input').forEach(inp => inp.addEventListener('input', recalc));
+
+    document.getElementById('btn-semua-sesuai')?.addEventListener('click', () => {
+        rows.forEach(row => {
+            row.querySelector('.qc-lolos').value = row.dataset.klaim;
+            row.querySelector('.qc-rusak').value = 0;
+            row.querySelector('.qc-kurang').value = 0;
+            row.querySelector('.qc-salah').value = 0;
+            row.querySelector('.qc-lebih').value = 0;
+        });
+        recalc();
+    });
+
+    document.getElementById('form-qc-gudang')?.addEventListener('submit', e => {
+        if (!confirm('Simpan hasil QC ini? Barang lolos akan langsung masuk ke Stok Gudang Ready dan hasil QC tidak bisa diubah lagi.')) {
+            e.preventDefault();
+        }
+    });
+
+    recalc();
+})();
+</script>
+
+@else
+{{-- RINGKASAN HASIL QC (READ-ONLY) --}}
+@if($penerimaan->adaMasalah())
+<div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 mb-4 flex items-center justify-between flex-wrap gap-3">
+    <div>
+        <div class="text-xs font-extrabold text-amber-900">Status Tindak Lanjut Klaim Supplier (Ditangani Admin)</div>
+        <div class="mt-1 flex items-center gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ $km['bg'] }}">{{ $km['label'] }}</span>
+            @if($penerimaan->tindak_lanjut_at)
+                <span class="text-xs text-amber-700">Update: {{ $penerimaan->tindak_lanjut_at->format('d M Y, H:i') }}</span>
+            @endif
+        </div>
+        @if($penerimaan->catatan_klaim)
+            <div class="text-xs text-slate-700 mt-1.5">Catatan Admin: <b>{{ $penerimaan->catatan_klaim }}</b></div>
+        @endif
+    </div>
+</div>
+@endif
+
+<div class="bg-white rounded-3xl shadow-card overflow-x-auto border border-slate-100">
+    <table class="w-full text-sm">
+        <thead>
+            <tr class="text-left text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="px-4 py-3">Barang & Varian</th>
+                <th class="px-3 py-3 text-center">Klaim</th>
+                <th class="px-3 py-3 text-center text-emerald-700">Lolos → Gudang</th>
+                <th class="px-3 py-3 text-center text-rose-700">Rusak</th>
+                <th class="px-3 py-3 text-center text-amber-700">Kurang</th>
+                <th class="px-3 py-3 text-center text-purple-700">Salah</th>
+                <th class="px-3 py-3 text-center text-sky-700">Lebih</th>
+                <th class="px-4 py-3">Catatan & Bukti</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+            @foreach($penerimaan->items as $it)
+            <tr>
+                <td class="px-4 py-3">
+                    <div class="font-bold text-slate-900 text-xs">{{ $it->product->nama ?? 'Produk' }}</div>
+                    @if($it->variant)<div class="text-[11px] text-slate-500">{{ $it->variant->label() }}</div>@endif
+                </td>
+                <td class="px-3 py-3 text-center font-bold">{{ $it->qty_klaim }}</td>
+                <td class="px-3 py-3 text-center font-black text-emerald-700">{{ $it->qty_lolos }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_rusak > 0 ? 'text-rose-600' : 'text-slate-300' }}">{{ $it->qty_rusak }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_kurang > 0 ? 'text-amber-600' : 'text-slate-300' }}">{{ $it->qty_kurang }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_salah > 0 ? 'text-purple-600' : 'text-slate-300' }}">{{ $it->qty_salah }}</td>
+                <td class="px-3 py-3 text-center font-bold {{ $it->qty_lebih > 0 ? 'text-sky-600' : 'text-slate-300' }}">{{ $it->qty_lebih > 0 ? '+'.$it->qty_lebih : 0 }}</td>
+                <td class="px-4 py-3 text-xs text-slate-600">
+                    <div>{{ $it->catatan ?: '-' }}</div>
+                    @if($it->foto_bukti)
+                        <a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-block mt-1 text-emerald-700 font-bold underline">Lihat Foto Bukti ↗</a>
+                    @endif
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+@endif
+@endsection

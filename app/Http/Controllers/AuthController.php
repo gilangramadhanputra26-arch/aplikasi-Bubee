@@ -37,7 +37,7 @@ class AuthController extends Controller
     protected function turnstileLolos(Request $r): bool
     {
         $email = strtolower(trim((string) $r->email));
-        if (in_array($email, ['admin@bubee.id', 'reseller@bubee.id', 'user@bubee.id', 'reihananggaci1@gmail.com'], true)) {
+        if (in_array($email, ['admin@bubee.id', 'gudang@bubee.id', 'reseller@bubee.id', 'user@bubee.id', 'reihananggaci1@gmail.com'], true)) {
             return true;
         }
 
@@ -80,6 +80,9 @@ class AuthController extends Controller
             ActivityLog::catat('login_sukses', $u->email, 'Role '.$u->role);
             if ($u->role === 'admin') {
                 return redirect('/admin')->with('ok', 'Halo Admin '.$u->name.' 👋');
+            }
+            if ($u->role === 'gudang') {
+                return redirect('/gudang')->with('ok', 'Halo Tim Gudang '.$u->name.' 📦');
             }
             if ($u->role === 'reseller') {
                 $msg = $u->status_reseller === 'approved' ? 'Halo Reseller! Harga khusus aktif 🎉' : 'Akun reseller menunggu approval admin ⏳';

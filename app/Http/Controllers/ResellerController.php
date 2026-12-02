@@ -45,8 +45,8 @@ class ResellerController extends Controller
             ->selectRaw("
                 COALESCE(SUM(order_items.qty), 0) as total_pcs,
                 COALESCE(SUM(
-                    CASE WHEN order_items.tipe_harga = 'reseller'
-                    THEN GREATEST(0, COALESCE(products.harga_enduser, order_items.harga_satuan) - order_items.harga_satuan) * order_items.qty
+                    CASE WHEN order_items.tipe_harga = 'reseller' AND COALESCE(products.harga_enduser, order_items.harga_satuan) > order_items.harga_satuan
+                    THEN (COALESCE(products.harga_enduser, order_items.harga_satuan) - order_items.harga_satuan) * order_items.qty
                     ELSE 0 END
                 ), 0) as total_hemat
             ")

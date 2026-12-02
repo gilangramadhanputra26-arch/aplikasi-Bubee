@@ -82,9 +82,13 @@ main details>summary:hover{color:#7c3aed}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>
     <span>Stok & Barang</span>
 </a>
+@php
+    $klaimBadge = \App\Models\Penerimaan::whereIn('status', ['bermasalah', 'ditolak'])->whereIn('status_klaim', ['menunggu_supplier', 'diklaim'])->count();
+@endphp
 <a href="/admin/penerimaan" class="{{ $seg2=='penerimaan'?'active':'' }}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-    <span>Barang Masuk</span>
+    <span class="flex-1">Barang Masuk</span>
+    @if($klaimBadge > 0)<span class="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">{{ $klaimBadge }}</span>@endif
 </a>
 <a href="/admin/opname" class="{{ $seg2=='opname'?'active':'' }}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="8" height="4" x="8" y="3" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
@@ -136,6 +140,10 @@ main details>summary:hover{color:#7c3aed}
 </a>
 
 <div style="font-size:10px;font-weight:800;letter-spacing:.12em;color:#8b7cc7;padding:10px 12px 4px">LAINNYA</div>
+<a href="/gudang" style="background:rgba(16,185,129,.15);color:#6ee7b7">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>
+    <span>Portal Gudang</span>
+</a>
 <a href="/">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
     <span>Lihat Toko</span>

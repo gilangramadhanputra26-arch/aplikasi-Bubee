@@ -339,13 +339,16 @@ class BubeeSmokeTest extends TestCase
         foreach ($p->items as $it) {
             $hasil[$it->id] = ['lolos' => $it->qty_klaim - 1, 'rusak' => 1];
         }
-        $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', ['hasil' => $hasil])->assertRedirect('/admin/penerimaan');
-        $this->assertEquals($stokM + 9, $m->fresh()->stok);
-        $this->assertEquals('diverifikasi', $p->fresh()->status);
-        $this->assertDatabaseHas('stock_mutations', ['keterangan' => 'Terima SJ-001']);
+        $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', ['hasil' => $hasil])->assertRedirect('/admin/penerimaan/'.$p->id);
+        // Pendekatan 2: barang lolos masuk stok_gudang dulu, katalog tetap utuh sampai dirilis Admin
+        $this->assertEquals(9, $m->fresh()->stok_gudang);
+        $this->assertEquals($stokM, $m->fresh()->stok);
+        $this->assertEquals('bermasalah', $p->fresh()->status);
+        $this->assertDatabaseHas('stock_mutations', ['sumber_stok' => 'gudang', 'tipe' => 'masuk', 'qty' => 9]);
         $this->assertDatabaseHas('activity_logs', ['aksi' => 'terima_verifikasi']);
-        // Verifikasi kedua ditolak
-        $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', ['hasil' => $hasil])->assertStatus(400);
+        // Verifikasi kedua ditolak (redirect dengan error, stok tidak dobel)
+        $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', ['hasil' => $hasil])->assertSessionHasErrors('hasil');
+        $this->assertEquals(9, $m->fresh()->stok_gudang);
     }
 
     public function test_stok_keluar_manual(): void

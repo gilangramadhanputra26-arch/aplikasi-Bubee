@@ -10,9 +10,9 @@
 </div>
 <div class="text-xs text-slate-500 mb-2">Stok dicatat <b>per ukuran/warna</b>. Total = jumlah semua varian. Semua tercatat di mutasi.</div>
 
-<div class="grid grid-cols-4 gap-1.5 text-center">
-<div class="glass rounded-2xl shadow-card p-2"><div class="font-extrabold">{{ $ringkas['sku'] }}</div><div class="text-[9px] text-slate-500">SKU AKTIF</div></div>
-<div class="glass rounded-2xl shadow-card p-2"><div class="font-extrabold">{{ $ringkas['pcs'] }}</div><div class="text-[9px] text-slate-500">PCS</div></div>
+<div class="grid grid-cols-2 gap-1.5 text-center">
+<div class="glass rounded-2xl shadow-card p-2"><div class="font-extrabold">{{ $ringkas['sku'] }} SKU • {{ $ringkas['pcs'] }} pcs</div><div class="text-[9px] text-slate-500">KATALOG AKTIF</div></div>
+<a href="/admin/produk?filter=siap_rilis&view={{ $view ?? 'tabel' }}" class="rounded-2xl shadow-card p-2 bg-emerald-50 border border-emerald-200 block" style="text-decoration:none"><div class="font-extrabold text-emerald-800">{{ $ringkas['gudang_pcs'] ?? 0 }} pcs ({{ $ringkas['siap_rilis_sku'] ?? 0 }} SKU)</div><div class="text-[9px] font-bold text-emerald-700">READY GUDANG →</div></a>
 <div class="glass rounded-2xl shadow-card p-2"><div class="font-extrabold text-[11px] mt-0.5">Rp {{ number_format($ringkas['nilai']) }}</div><div class="text-[9px] text-slate-500">NILAI STOK</div></div>
 <div class="glass rounded-2xl shadow-card p-2"><div class="font-extrabold text-red-500">{{ $ringkas['kritis'] + $ringkas['habis'] }}</div><div class="text-[9px] text-slate-500">KRITIS/HABIS</div></div>
 </div>
@@ -25,8 +25,8 @@
 </form>
 
 <div class="flex gap-1.5 text-[11px] font-bold mt-1.5 overflow-x-auto pb-1 items-center">
-@foreach(['semua'=>'Semua','kritis'=>'Kritis','habis'=>'Habis','nonaktif'=>'Off'] as $k=>$l)
-<a href="/admin/produk?filter={{ $k }}&q={{ $q }}&sort={{ $sort }}&view={{ $view ?? 'tabel' }}" class="px-3 py-1.5 rounded-full whitespace-nowrap {{ ($filter??'semua')===$k?'bg-purple-900 text-white':'bg-slate-100 text-slate-600' }}">{{ $l }}</a>
+@foreach(['semua'=>'Semua','siap_rilis'=>'📦 Rilis ('.($ringkas['siap_rilis_sku'] ?? 0).')','kritis'=>'Kritis','habis'=>'Habis','nonaktif'=>'Off'] as $k=>$l)
+<a href="/admin/produk?filter={{ $k }}&q={{ $q }}&sort={{ $sort }}&view={{ $view ?? 'tabel' }}" class="px-3 py-1.5 rounded-full whitespace-nowrap {{ ($filter??'semua')===$k?($k==='siap_rilis'?'bg-emerald-700 text-white':'bg-purple-900 text-white'):'bg-slate-100 text-slate-600' }}">{{ $l }}</a>
 @endforeach
 <form method="GET" action="/admin/produk" class="ml-auto flex-none">
 <input type="hidden" name="filter" value="{{ $filter }}">
@@ -121,7 +121,10 @@
                         </div>
                     </td>
                     <td class="p-2 text-center">
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full {{ $p->stok<=0?'bg-red-500 text-white':($p->stok<=10?'bg-amber-300 text-amber-900':'bg-emerald-300 text-emerald-950') }}">{{ $p->stok }}</span>
+                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full {{ $p->stok<=0?'bg-red-500 text-white':($p->stok<=10?'bg-amber-300 text-amber-900':'bg-emerald-300 text-emerald-950') }}">K:{{ $p->stok }}</span>
+                        @if(($p->stok_gudang ?? 0) > 0)
+                            <div class="mt-0.5"><span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-700 text-white">G:{{ $p->stok_gudang }}</span></div>
+                        @endif
                     </td>
                     <td class="p-2 text-right font-bold text-slate-900 whitespace-nowrap">
                         Rp {{ number_format($p->harga_reseller) }}
@@ -195,16 +198,35 @@
             @if($p->terjual30>0 && $p->sinyal!=='aman')<span class="text-slate-400"> • laku {{ $p->terjual30 }} pcs/30 hari</span>@endif
         </div>
 
-        {{-- VARIAN --}}
+        {{-- VARIAN & 2-KANTONG STOK --}}
+        @if(($p->stok_gudang ?? 0) > 0)
+        <div class="mt-2 rounded-2xl bg-emerald-50 border border-emerald-200 p-2.5 flex items-center justify-between gap-2">
+            <div class="text-[11px] font-extrabold text-emerald-900">📦 Ready Gudang: {{ $p->stok_gudang }} pcs</div>
+            <form method="POST" action="/admin/produk/{{ $p->id }}/rilis-semua" onsubmit="return confirm('Rilis semua {{ $p->stok_gudang }} pcs ke katalog & ON?')">
+                @csrf
+                <button type="submit" class="px-2.5 py-1 rounded-xl bg-emerald-700 text-white font-extrabold text-[10px]">Rilis Semua →</button>
+            </form>
+        </div>
+        @endif
         <div class="mt-2 rounded-2xl bg-purple-50/70 border border-purple-100 p-2.5">
             <div class="text-[11px] font-extrabold text-purple-900 mb-1.5 flex items-center gap-1.5"><svg class="w-3.5 h-3.5 text-purple-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg><span>VARIAN ({{ $p->variants->count() }})</span></div>
             @foreach($p->variants as $v)
-            <form method="POST" action="/admin/varian/{{ $v->id }}" class="flex items-center gap-1.5 py-1 border-b border-purple-100 last:border-0">
-                @csrf @method('PUT')
-                <span class="text-xs font-bold flex-1">{{ $v->label() }} <span class="text-[10px] text-slate-400">{{ $v->sku }}</span></span>
-                <input name="stok" type="number" min="0" value="{{ $v->stok }}" class="w-16 border rounded-xl px-2 py-1 text-xs font-bold text-center">
-                <button class="text-[11px] bg-purple-900 text-white font-bold px-2.5 py-1 rounded-xl">OK</button>
-            </form>
+            <div class="py-1.5 border-b border-purple-100 last:border-0 space-y-1">
+                <form method="POST" action="/admin/varian/{{ $v->id }}" class="flex items-center gap-1.5">
+                    @csrf @method('PUT')
+                    <span class="text-xs font-bold flex-1">{{ $v->label() }} <span class="text-[10px] px-1 rounded bg-emerald-100 text-emerald-800">G:{{ $v->stok_gudang ?? 0 }}</span></span>
+                    <input name="stok" type="number" min="0" value="{{ $v->stok }}" class="w-16 border rounded-xl px-2 py-1 text-xs font-bold text-center">
+                    <button class="text-[11px] bg-purple-900 text-white font-bold px-2.5 py-1 rounded-xl">OK</button>
+                </form>
+                @if(($v->stok_gudang ?? 0) > 0)
+                <form method="POST" action="/admin/varian/{{ $v->id }}/rilis" class="flex items-center gap-1 bg-emerald-50 rounded-xl px-2 py-1">
+                    @csrf
+                    <input type="number" name="qty" min="1" max="{{ $v->stok_gudang }}" value="{{ $v->stok_gudang }}" class="w-14 border border-emerald-300 rounded-lg px-1 py-0.5 text-[11px] font-bold text-center">
+                    <input type="hidden" name="aktifkan" value="1">
+                    <button type="submit" class="px-2 py-0.5 rounded-lg bg-emerald-700 text-white font-extrabold text-[10px]">Rilis → Kat</button>
+                </form>
+                @endif
+            </div>
             @endforeach
             <form method="POST" action="/admin/produk/{{ $p->id }}/varian" class="flex gap-1 mt-1.5">
                 @csrf

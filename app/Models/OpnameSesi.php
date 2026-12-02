@@ -8,7 +8,7 @@ class OpnameSesi extends Model
 {
     protected $table = 'opname_sesi';
 
-    protected $fillable = ['user_id', 'cakupan', 'status'];
+    protected $fillable = ['user_id', 'cakupan', 'sumber_stok', 'status'];
 
     public function items()
     {

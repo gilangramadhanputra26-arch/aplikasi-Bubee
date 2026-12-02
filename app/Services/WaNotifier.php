@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\NotificationLog;
 use App\Models\Order;
+use App\Models\Penerimaan;
 use App\Models\Retur;
 use App\Models\Setting;
 use App\Models\User;
@@ -145,5 +146,38 @@ class WaNotifier
                 ? "🎉 *Selamat {$user->name}!* Akun reseller Bubee-mu *DISETUJUI*. Harga khusus otomatis aktif. Happy cuan!"
                 : "Maaf {$user->name}, pengajuan reseller Bubee *DITOLAK*.".($alasan ? "\nAlasan: {$alasan}\nPerbaiki datanya lalu ajukan ulang." : ' Hubungi admin untuk info.'),
             'reseller');
+    }
+
+    public static function penerimaanHasilQC(Penerimaan $p): void
+    {
+        $p->loadMissing('items', 'verifier');
+        $lolos = (int) $p->items->sum('qty_lolos');
+        $rusak = (int) $p->items->sum('qty_rusak');
+        $kurang = (int) $p->items->sum('qty_kurang');
+        $salah = (int) $p->items->sum('qty_salah');
+        $lebih = (int) $p->items->sum('qty_lebih');
+        $petugas = $p->verifier->name ?? 'Tim Gudang';
+
+        if ($p->adaMasalah() || $lebih > 0) {
+            $masalah = array_filter([
+                $rusak > 0 ? "Rusak: {$rusak}" : null,
+                $kurang > 0 ? "Kurang: {$kurang}" : null,
+                $salah > 0 ? "Salah varian: {$salah}" : null,
+                $lebih > 0 ? "Lebih: +{$lebih}" : null,
+            ]);
+            self::send(
+                self::adminNumber(),
+                "⚠️ *QC Gudang Bermasalah ({$p->no_surat_jalan})*\nSupplier: ".($p->supplier ?: '-')."\nPetugas: {$petugas}\nLolos ke Stok Gudang: {$lolos} pcs\nTemuan: ".implode(', ', $masalah)."\nSegera cek bukti & tindak lanjuti klaim di Admin → Barang Masuk!",
+                'gudang_klaim'
+            );
+
+            return;
+        }
+
+        self::send(
+            self::adminNumber(),
+            "✅ *QC Gudang Sesuai ({$p->no_surat_jalan})*\nSupplier: ".($p->supplier ?: '-')."\nPetugas: {$petugas}\n{$lolos} pcs masuk ke *Stok Gudang Ready*. Silakan rilis ke katalog saat siap jual!",
+            'gudang_qc'
+        );
     }
 }

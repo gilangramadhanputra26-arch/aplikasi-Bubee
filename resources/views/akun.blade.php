@@ -85,6 +85,12 @@
     <span>Reseller Center</span> <span class="ml-auto text-slate-300">›</span>
 </a>
 @endif
+@if(in_array($user->role,['gudang','admin'],true))
+<a href="/gudang" class="flex items-center gap-3 px-4 py-3 text-emerald-700">
+    <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>
+    <span>Portal Gudang</span> <span class="ml-auto text-slate-300">›</span>
+</a>
+@endif
 @if($user->role==='admin')
 <a href="/admin" class="flex items-center gap-3 px-4 py-3 text-purple-700">
     <svg class="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/></svg>

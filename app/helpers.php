@@ -32,6 +32,7 @@ if (! function_exists('nama_role')) {
     {
         return match ($role) {
             'admin' => 'Admin',
+            'gudang' => 'Gudang',
             'reseller' => 'Reseller',
             default => 'Reguler',
         };

@@ -42,6 +42,33 @@
     @endif
 </div>
 
+{{-- STATUS GUDANG & KLAIM SUPPLIER --}}
+@if(($klaimAktif ?? 0) > 0 || ($stokSiapRilis ?? 0) > 0 || ($penerimaanMenunggu ?? 0) > 0)
+<div class="grid gap-3 mt-4 sm:grid-cols-3">
+    @if(($klaimAktif ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-4 bg-rose-50 border border-rose-200 hover:border-rose-400 transition block" style="text-decoration:none">
+        <div class="text-[10px] font-extrabold uppercase text-rose-600">⚠ Klaim Supplier Aktif</div>
+        <div class="text-xl font-black text-rose-800 mt-0.5">{{ $klaimAktif }} Surat Jalan</div>
+        <div class="text-[11px] text-rose-700 mt-0.5">Ada barang rusak/kurang/salah dari QC Gudang →</div>
+    </a>
+    @endif
+    @if(($stokSiapRilis ?? 0) > 0)
+    <a href="/admin/produk?filter=siap_rilis" class="rounded-2xl p-4 bg-emerald-50 border border-emerald-200 hover:border-emerald-400 transition block" style="text-decoration:none">
+        <div class="text-[10px] font-extrabold uppercase text-emerald-700">📦 Siap Rilis ke Katalog</div>
+        <div class="text-xl font-black text-emerald-900 mt-0.5">{{ $stokSiapRilis }} Produk</div>
+        <div class="text-[11px] text-emerald-700 mt-0.5">Stok sudah lolos QC Gudang, menunggu rilis Admin →</div>
+    </a>
+    @endif
+    @if(($penerimaanMenunggu ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=menunggu" class="rounded-2xl p-4 bg-sky-50 border border-sky-200 hover:border-sky-400 transition block" style="text-decoration:none">
+        <div class="text-[10px] font-extrabold uppercase text-sky-700">🕒 Menunggu Cek QC Gudang</div>
+        <div class="text-xl font-black text-sky-900 mt-0.5">{{ $penerimaanMenunggu }} Surat Jalan</div>
+        <div class="text-[11px] text-sky-700 mt-0.5">Sudah dicatat Admin, antre dicek staff gudang →</div>
+    </a>
+    @endif
+</div>
+@endif
+
 {{-- STATISTIK + PROGRES HARIAN --}}
 <div class="grid gap-4 mt-4 lg:grid-cols-3">
     <div class="bg-white rounded-3xl shadow-card p-5 lg:col-span-2 border border-slate-100">

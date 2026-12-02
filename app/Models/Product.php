@@ -9,7 +9,7 @@ class Product extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = ['nama', 'deskripsi', 'kategori', 'foto', 'berat_gram', 'panjang_cm', 'lebar_cm', 'tinggi_cm', 'stok', 'harga_enduser', 'harga_reseller', 'min_reseller', 'is_active'];
+    protected $fillable = ['nama', 'deskripsi', 'kategori', 'foto', 'berat_gram', 'panjang_cm', 'lebar_cm', 'tinggi_cm', 'stok', 'stok_gudang', 'harga_enduser', 'harga_reseller', 'min_reseller', 'is_active'];
 
     protected $casts = [
         'is_active' => 'boolean',
@@ -131,6 +131,13 @@ class Product extends Model
 
     public function syncStok(): void
     {
-        $this->update(['stok' => (int) $this->variants()->sum('stok')]);
+        $totals = $this->variants()
+            ->selectRaw('COALESCE(SUM(stok), 0) as total_katalog, COALESCE(SUM(stok_gudang), 0) as total_gudang')
+            ->first();
+
+        $this->update([
+            'stok' => (int) ($totals->total_katalog ?? 0),
+            'stok_gudang' => (int) ($totals->total_gudang ?? 0),
+        ]);
     }
 }

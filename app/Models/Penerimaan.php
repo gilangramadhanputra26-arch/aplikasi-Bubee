@@ -8,7 +8,22 @@ class Penerimaan extends Model
 {
     protected $table = 'penerimaan';
 
-    protected $fillable = ['user_id', 'no_surat_jalan', 'supplier', 'status'];
+    protected $fillable = [
+        'user_id',
+        'verified_by',
+        'no_surat_jalan',
+        'supplier',
+        'status',
+        'verified_at',
+        'status_klaim',
+        'catatan_klaim',
+        'tindak_lanjut_at',
+    ];
+
+    protected $casts = [
+        'verified_at' => 'datetime',
+        'tindak_lanjut_at' => 'datetime',
+    ];
 
     public function items()
     {
@@ -18,5 +33,75 @@ class Penerimaan extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function verifier()
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function adaMasalah(): bool
+    {
+        return in_array($this->status, ['bermasalah', 'ditolak'], true);
+    }
+
+    public function klaimAktif(): bool
+    {
+        return in_array($this->status_klaim, ['menunggu_supplier', 'diklaim'], true);
+    }
+
+    public function statusMeta(): array
+    {
+        return match ($this->status) {
+            'diverifikasi' => ['label' => 'SESUAI (LOLOS QC)', 'bg' => 'bg-emerald-100 text-emerald-800 border-emerald-200'],
+            'bermasalah' => ['label' => 'BERMASALAH (SEBAGIAN)', 'bg' => 'bg-amber-100 text-amber-800 border-amber-300'],
+            'ditolak' => ['label' => 'DITOLAK SEMUA', 'bg' => 'bg-rose-100 text-rose-800 border-rose-300'],
+            default => ['label' => 'MENUNGGU CEK GUDANG', 'bg' => 'bg-sky-100 text-sky-800 border-sky-200'],
+        };
+    }
+
+    public function klaimMeta(): array
+    {
+        return match ($this->status_klaim) {
+            'menunggu_supplier' => ['label' => 'Menunggu Respon Supplier', 'bg' => 'bg-rose-100 text-rose-800'],
+            'diklaim' => ['label' => 'Sudah Diklaim ke Supplier', 'bg' => 'bg-amber-100 text-amber-800'],
+            'diganti_barang' => ['label' => 'Selesai — Diganti Barang', 'bg' => 'bg-emerald-100 text-emerald-800'],
+            'refund_potong_tagihan' => ['label' => 'Selesai — Refund / Potong Tagihan', 'bg' => 'bg-emerald-100 text-emerald-800'],
+            'selesai' => ['label' => 'Klaim Ditutup / Selesai', 'bg' => 'bg-slate-200 text-slate-700'],
+            default => ['label' => 'Tidak Ada Klaim', 'bg' => 'bg-slate-100 text-slate-500'],
+        };
+    }
+
+    public function teksBeritaAcaraWa(): string
+    {
+        $this->loadMissing('items.product', 'items.variant', 'verifier');
+        $baris = [];
+        foreach ($this->items as $it) {
+            if ($it->totalBermasalah() > 0 || $it->qty_lebih > 0) {
+                $detail = [];
+                if ($it->qty_rusak > 0) {
+                    $detail[] = "Rusak: {$it->qty_rusak}";
+                }
+                if ($it->qty_kurang > 0) {
+                    $detail[] = "Kurang kirim: {$it->qty_kurang}";
+                }
+                if ($it->qty_salah > 0) {
+                    $detail[] = "Salah varian/barang: {$it->qty_salah}";
+                }
+                if ($it->qty_lebih > 0) {
+                    $detail[] = "Kelebihan: +{$it->qty_lebih}";
+                }
+                $nama = ($it->product->nama ?? 'Barang').($it->variant ? ' ('.$it->variant->label().')' : '');
+                $baris[] = "- {$nama} [Klaim {$it->qty_klaim}, Lolos {$it->qty_lolos}] -> ".implode(', ', $detail).($it->catatan ? " | Catatan: {$it->catatan}" : '');
+            }
+        }
+
+        return "Halo ".($this->supplier ?: 'Supplier').",\n\n"
+            ."Kami dari *Bubee* menyampaikan Berita Acara Ketidaksesuaian QC Gudang:\n"
+            ."No. Surat Jalan: *{$this->no_surat_jalan}*\n"
+            ."Petugas QC: ".($this->verifier->name ?? 'Tim Gudang')."\n"
+            ."Rincian ketidaksesuaian:\n"
+            .implode("\n", $baris)
+            ."\n\nMohon konfirmasi penggantian barang susulan atau potong tagihan/refund. Terima kasih.";
     }
 }

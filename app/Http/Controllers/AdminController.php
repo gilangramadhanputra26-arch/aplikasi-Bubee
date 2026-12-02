@@ -10,6 +10,7 @@ use App\Models\OpnameItem;
 use App\Models\OpnameSesi;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\Penerimaan;
 use App\Models\Product;
 use App\Models\ProductPrice;
 use App\Models\ProductVariant;
@@ -102,14 +103,21 @@ class AdminController extends Controller
         $gagalLogin = ActivityLog::where('aksi', 'login_gagal')
             ->where('created_at', '>=', now()->subDay())->count();
 
-        return web_view('admin-dashboard', compact('totalProduk', 'stokMenipis', 'orderBaru', 'omzet', 'orders', 'orderHariIni', 'omzetHariIni', 'pcsHariIni', 'targetHarian', 'progressPersen', 'grafik', 'maxOmzet', 'selisih', 'gagalLogin'));
+        // Info koordinasi Gudang (Opsi B + 2 Kantong Stok)
+        $penerimaanMenunggu = Penerimaan::where('status', 'dicatat')->count();
+        $klaimAktif = Penerimaan::whereIn('status', ['bermasalah', 'ditolak'])
+            ->whereIn('status_klaim', ['menunggu_supplier', 'diklaim'])
+            ->count();
+        $stokSiapRilis = (int) ProductVariant::sum('stok_gudang');
+
+        return web_view('admin-dashboard', compact('totalProduk', 'stokMenipis', 'orderBaru', 'omzet', 'orders', 'orderHariIni', 'omzetHariIni', 'pcsHariIni', 'targetHarian', 'progressPersen', 'grafik', 'maxOmzet', 'selisih', 'gagalLogin', 'penerimaanMenunggu', 'klaimAktif', 'stokSiapRilis'));
     }
 
     public function products(Request $r)
     {
         $r->validate([
             'q' => 'nullable|string|max:50',
-            'filter' => 'nullable|in:semua,kritis,habis,nonaktif',
+            'filter' => 'nullable|in:semua,siap_rilis,kritis,habis,nonaktif',
             'sort' => 'nullable|in:menipis,terlaris,nama,stok',
             'view' => 'nullable|in:tabel,kartu',
         ]);
@@ -134,12 +142,15 @@ class AdminController extends Controller
         $ringkas = [
             'sku' => $products->where('is_active', true)->count(),
             'pcs' => $products->where('is_active', true)->sum('stok'),
+            'gudang_pcs' => $products->sum('stok_gudang'),
+            'siap_rilis_sku' => $products->where('stok_gudang', '>', 0)->count(),
             'nilai' => $products->where('is_active', true)->sum(fn ($p) => $p->stok * $p->harga_reseller),
             'kritis' => $products->where('is_active', true)->filter(fn ($p) => $p->stok > 0 && $p->stok <= 10)->count(),
             'habis' => $products->where('is_active', true)->where('stok', '<=', 0)->count(),
         ];
         $tampil = $products
             ->when($q, fn ($c) => $c->filter(fn ($p) => stripos($p->nama.' '.($p->variants->pluck('sku')->join(' ')), $q) !== false))
+            ->when($filter === 'siap_rilis', fn ($c) => $c->filter(fn ($p) => (int) $p->stok_gudang > 0))
             ->when($filter === 'kritis', fn ($c) => $c->filter(fn ($p) => $p->is_active && $p->stok > 0 && $p->stok <= 10))
             ->when($filter === 'habis', fn ($c) => $c->filter(fn ($p) => $p->is_active && $p->stok <= 0))
             ->when($filter === 'nonaktif', fn ($c) => $c->filter(fn ($p) => ! $p->is_active));
@@ -259,6 +270,165 @@ class AdminController extends Controller
             }
 
             return back()->with('ok', 'Stok '.$variant->label().': '.$sebelum.' → '.$variant->stok.' ✅');
+        });
+    }
+
+    /**
+     * Pendekatan 2: Admin memerintahkan rilis stok dari kantong Stok Gudang Ready -> Stok Katalog Pembeli.
+     */
+    public function variantRilisKatalog(Request $r, ProductVariant $variant)
+    {
+        $r->validate([
+            'qty' => 'required|integer|min:1|max:100000',
+            'aktifkan' => 'nullable|boolean',
+        ]);
+
+        return DB::transaction(function () use ($r, $variant) {
+            $v = ProductVariant::lockForUpdate()->findOrFail($variant->id);
+            $qty = (int) $r->qty;
+            if ((int) $v->stok_gudang < $qty) {
+                return back()->withErrors(['rilis' => 'Stok gudang ready '.$v->label().' tidak cukup (tersedia '.(int) $v->stok_gudang.' pcs).']);
+            }
+
+            $gudangSebelum = (int) $v->stok_gudang;
+            $katalogSebelum = (int) $v->stok;
+
+            $v->stok_gudang = $gudangSebelum - $qty;
+            $v->stok = $katalogSebelum + $qty;
+            $v->save(); // booted() otomatis syncStok()
+
+            $product = $v->product;
+            if ($product && $r->boolean('aktifkan') && ! $product->is_active) {
+                $product->update(['is_active' => true]);
+            }
+
+            StockMutation::create([
+                'product_id' => $v->product_id,
+                'variant_id' => $v->id,
+                'tipe' => 'keluar',
+                'sumber_stok' => 'gudang',
+                'qty' => $qty,
+                'stok_sebelum' => $gudangSebelum,
+                'stok_sesudah' => $gudangSebelum - $qty,
+                'keterangan' => 'Rilis ke Katalog Pembeli oleh Admin',
+            ]);
+            StockMutation::create([
+                'product_id' => $v->product_id,
+                'variant_id' => $v->id,
+                'tipe' => 'masuk',
+                'sumber_stok' => 'katalog',
+                'qty' => $qty,
+                'stok_sebelum' => $katalogSebelum,
+                'stok_sesudah' => $katalogSebelum + $qty,
+                'keterangan' => 'Rilis dari Stok Gudang Ready oleh Admin',
+            ]);
+
+            ActivityLog::catat('rilis_katalog', $product->nama ?? '', $v->label().' +'.$qty.' pcs ke katalog', 'stok', null, '/admin/produk?view=kartu&q='.urlencode($product->nama ?? ''));
+
+            return back()->with('ok', $qty.' pcs '.$v->label().' berhasil dirilis ke Katalog Pembeli ✅');
+        });
+    }
+
+    /**
+     * Admin menarik kembali stok dari Katalog Pembeli -> Stok Gudang Ready.
+     */
+    public function variantTarikGudang(Request $r, ProductVariant $variant)
+    {
+        $r->validate(['qty' => 'required|integer|min:1|max:100000']);
+
+        return DB::transaction(function () use ($r, $variant) {
+            $v = ProductVariant::lockForUpdate()->findOrFail($variant->id);
+            $qty = (int) $r->qty;
+            if ((int) $v->stok < $qty) {
+                return back()->withErrors(['tarik' => 'Stok katalog '.$v->label().' tidak cukup untuk ditarik (tersedia '.(int) $v->stok.' pcs).']);
+            }
+
+            $katalogSebelum = (int) $v->stok;
+            $gudangSebelum = (int) $v->stok_gudang;
+
+            $v->stok = $katalogSebelum - $qty;
+            $v->stok_gudang = $gudangSebelum + $qty;
+            $v->save();
+
+            StockMutation::create([
+                'product_id' => $v->product_id,
+                'variant_id' => $v->id,
+                'tipe' => 'keluar',
+                'sumber_stok' => 'katalog',
+                'qty' => $qty,
+                'stok_sebelum' => $katalogSebelum,
+                'stok_sesudah' => $katalogSebelum - $qty,
+                'keterangan' => 'Tarik ke Stok Gudang Ready oleh Admin',
+            ]);
+            StockMutation::create([
+                'product_id' => $v->product_id,
+                'variant_id' => $v->id,
+                'tipe' => 'masuk',
+                'sumber_stok' => 'gudang',
+                'qty' => $qty,
+                'stok_sebelum' => $gudangSebelum,
+                'stok_sesudah' => $gudangSebelum + $qty,
+                'keterangan' => 'Tarik dari Katalog Pembeli oleh Admin',
+            ]);
+
+            ActivityLog::catat('tarik_gudang', $v->product->nama ?? '', $v->label().' +'.$qty.' pcs ke gudang', 'stok', null, '/admin/produk');
+
+            return back()->with('ok', $qty.' pcs '.$v->label().' ditarik kembali ke Stok Gudang Ready ✅');
+        });
+    }
+
+    /**
+     * 1-klik Admin: Rilis SEMUA stok gudang ready milik produk ini ke Katalog Pembeli + aktifkan tayang (ON).
+     */
+    public function productRilisSemua(Request $r, Product $product)
+    {
+        return DB::transaction(function () use ($product) {
+            $variants = ProductVariant::where('product_id', $product->id)
+                ->where('stok_gudang', '>', 0)
+                ->lockForUpdate()
+                ->get();
+
+            if ($variants->isEmpty()) {
+                return back()->withErrors(['rilis' => 'Tidak ada stok gudang ready pada produk "'.$product->nama.'".']);
+            }
+
+            $totalDirilis = 0;
+            foreach ($variants as $v) {
+                $qty = (int) $v->stok_gudang;
+                $katalogSebelum = (int) $v->stok;
+                $v->stok_gudang = 0;
+                $v->stok = $katalogSebelum + $qty;
+                $v->save();
+
+                StockMutation::create([
+                    'product_id' => $product->id,
+                    'variant_id' => $v->id,
+                    'tipe' => 'keluar',
+                    'sumber_stok' => 'gudang',
+                    'qty' => $qty,
+                    'stok_sebelum' => $qty,
+                    'stok_sesudah' => 0,
+                    'keterangan' => 'Rilis Massal ke Katalog Pembeli oleh Admin',
+                ]);
+                StockMutation::create([
+                    'product_id' => $product->id,
+                    'variant_id' => $v->id,
+                    'tipe' => 'masuk',
+                    'sumber_stok' => 'katalog',
+                    'qty' => $qty,
+                    'stok_sebelum' => $katalogSebelum,
+                    'stok_sesudah' => $katalogSebelum + $qty,
+                    'keterangan' => 'Rilis Massal dari Stok Gudang Ready',
+                ]);
+                $totalDirilis += $qty;
+            }
+
+            $product->update(['is_active' => true]);
+            $product->syncStok();
+
+            ActivityLog::catat('rilis_katalog_semua', $product->nama, "+{$totalDirilis} pcs dirilis & produk ditayangkan (ON)", 'stok', null, '/admin/produk');
+
+            return back()->with('ok', "Berhasil merilis {$totalDirilis} pcs \"{$product->nama}\" ke Katalog Pembeli & produk aktif (ON) ✅");
         });
     }
 
@@ -848,7 +1018,7 @@ class AdminController extends Controller
 
     public function userRole(Request $r, User $user)
     {
-        $r->validate(['role' => 'required|in:admin,reseller,enduser']);
+        $r->validate(['role' => 'required|in:admin,gudang,reseller,enduser']);
         if ($user->id === auth()->id() && $r->role !== 'admin') {
             return back()->withErrors(['role' => 'Tidak bisa menurunkan role diri sendiri!']);
         }
@@ -925,13 +1095,21 @@ class AdminController extends Controller
     // ===== KHUSUS ADMIN: Riwayat Mutasi Stok =====
     public function mutasi(Request $r)
     {
-        $r->validate(['q' => 'nullable|string|max:50']);
+        $r->validate([
+            'q' => 'nullable|string|max:50',
+            'sumber' => 'nullable|in:semua,gudang,katalog',
+        ]);
         $q = $r->get('q');
+        $sumber = $r->get('sumber', 'semua');
         $mutasi = StockMutation::with('product', 'variant')
-            ->when($q, fn ($x) => $x->where('keterangan', 'like', "%$q%"))
+            ->when($sumber !== 'semua', fn ($x) => $x->where('sumber_stok', $sumber))
+            ->when($q, fn ($x) => $x->where(function ($w) use ($q) {
+                $w->where('keterangan', 'like', "%$q%")
+                    ->orWhereHas('product', fn ($p) => $p->where('nama', 'like', "%$q%"));
+            }))
             ->latest()->paginate(25)->withQueryString();
 
-        return web_view('admin-mutasi', compact('mutasi', 'q'));
+        return web_view('admin-mutasi', compact('mutasi', 'q', 'sumber'));
     }
 
     // ===== KHUSUS ADMIN: Kelola FAQ Bantuan =====
@@ -1036,7 +1214,7 @@ class AdminController extends Controller
     {
         $products = Product::with(['variants' => fn ($q) => $q->orderBy('ukuran')])->orderBy('nama')->get();
         $kategoris = Product::where('is_active', true)->distinct()->pluck('kategori');
-        $sesiJalan = OpnameSesi::withCount('items')->where('status', 'jalan')->latest()->first();
+        $sesiJalan = OpnameSesi::withCount('items')->where('sumber_stok', 'katalog')->where('status', 'jalan')->latest()->first();
         $riwayat = OpnameSesi::with('user')->where('status', '!=', 'jalan')->latest()->take(10)->get();
 
         return web_view('admin-opname', compact('products', 'kategoris', 'sesiJalan', 'riwayat'));
@@ -1046,7 +1224,7 @@ class AdminController extends Controller
     {
         $r->validate(['cakupan' => 'nullable|string|max:50']);
         $cakupan = $r->get('cakupan', 'semua');
-        if ($jalan = OpnameSesi::where('status', 'jalan')->latest()->first()) {
+        if ($jalan = OpnameSesi::where('sumber_stok', 'katalog')->where('status', 'jalan')->latest()->first()) {
             return redirect('/admin/opname/'.$jalan->id)->with('ok', 'Sesi #'.$jalan->id.' masih jalan, lanjutkan.');
         }
         $varian = ProductVariant::whereHas('product', fn ($q) => $q
@@ -1055,7 +1233,7 @@ class AdminController extends Controller
         if ($varian->isEmpty()) {
             return back()->withErrors(['cakupan' => 'Tidak ada varian pada cakupan ini.']);
         }
-        $sesi = OpnameSesi::create(['user_id' => auth()->id(), 'cakupan' => $cakupan, 'status' => 'jalan']);
+        $sesi = OpnameSesi::create(['user_id' => auth()->id(), 'cakupan' => $cakupan, 'sumber_stok' => 'katalog', 'status' => 'jalan']);
         foreach ($varian as $v) {
             OpnameItem::create(['sesi_id' => $sesi->id, 'variant_id' => $v->id, 'snapshot' => $v->stok]);
         }
@@ -1066,7 +1244,7 @@ class AdminController extends Controller
 
     protected function sesiJalan(OpnameSesi $sesi): OpnameSesi
     {
-        abort_unless($sesi->status === 'jalan', 404);
+        abort_unless($sesi->status === 'jalan' && ($sesi->sumber_stok ?? 'katalog') === 'katalog', 404);
 
         return $sesi->load(['items.variant.product']);
     }
@@ -1175,7 +1353,7 @@ class AdminController extends Controller
 
     public function opnameBatal(OpnameSesi $sesi)
     {
-        abort_unless($sesi->status === 'jalan', 404);
+        abort_unless($sesi->status === 'jalan' && ($sesi->sumber_stok ?? 'katalog') === 'katalog', 404);
         $sesi->items()->delete();
         $sesi->delete();
         ActivityLog::catat('opname_batal', 'Sesi #'.$sesi->id, null, 'stok', null, '/admin/opname');

@@ -60,6 +60,30 @@
 @endif
 </div>
 
+{{-- ALERT GUDANG & KLAIM --}}
+@if(($klaimAktif ?? 0) > 0 || ($stokSiapRilis ?? 0) > 0 || ($penerimaanMenunggu ?? 0) > 0)
+<div class="grid gap-2 mt-3">
+    @if(($klaimAktif ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-3 bg-rose-50 border border-rose-200 text-xs flex items-center justify-between" style="text-decoration:none">
+        <span class="font-extrabold text-rose-800">⚠ {{ $klaimAktif }} Klaim Supplier Aktif (QC Bermasalah)</span>
+        <span class="font-bold text-rose-600">Cek →</span>
+    </a>
+    @endif
+    @if(($stokSiapRilis ?? 0) > 0)
+    <a href="/admin/produk?filter=siap_rilis" class="rounded-2xl p-3 bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between" style="text-decoration:none">
+        <span class="font-extrabold text-emerald-800">📦 {{ $stokSiapRilis }} Produk Ready Gudang Siap Rilis</span>
+        <span class="font-bold text-emerald-700">Rilis →</span>
+    </a>
+    @endif
+    @if(($penerimaanMenunggu ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=menunggu" class="rounded-2xl p-3 bg-sky-50 border border-sky-200 text-xs flex items-center justify-between" style="text-decoration:none">
+        <span class="font-extrabold text-sky-800">🕒 {{ $penerimaanMenunggu }} Surat Jalan Menunggu Cek Gudang</span>
+        <span class="font-bold text-sky-700">Lihat →</span>
+    </a>
+    @endif
+</div>
+@endif
+
 {{-- PROGRES HARIAN --}}
 <div class="glass rounded-[1.75rem] shadow-card p-4 mt-3">
 <div class="flex justify-between items-center">

@@ -6,6 +6,7 @@ use App\Http\Controllers\BantuanController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\GoogleAuthController;
+use App\Http\Controllers\GudangController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\MidtransController;
@@ -81,6 +82,24 @@ Route::middleware('auth')->group(function () {
         Route::get('/hemat', [ResellerController::class, 'hemat']);
     });
 
+    Route::prefix('gudang')->middleware('gudang')->group(function () {
+        Route::get('/', [GudangController::class, 'dashboard']);
+        Route::get('/penerimaan', [GudangController::class, 'penerimaanIndex']);
+        Route::get('/penerimaan/{penerimaan}', [GudangController::class, 'penerimaanShow']);
+        Route::post('/penerimaan/{penerimaan}/verifikasi', [GudangController::class, 'penerimaanVerify']);
+        Route::get('/stok', [GudangController::class, 'stok']);
+        Route::get('/opname', [GudangController::class, 'opname']);
+        Route::post('/opname/mulai', [GudangController::class, 'opnameMulai']);
+        Route::get('/opname/{sesi}', [GudangController::class, 'opnameHitung']);
+        Route::post('/opname/{sesi}/hitung', [GudangController::class, 'opnameHitungSimpan']);
+        Route::get('/opname/{sesi}/review', [GudangController::class, 'opnameReview']);
+        Route::post('/opname/{sesi}/sahkan', [GudangController::class, 'opnameSahkan']);
+        Route::post('/opname/{sesi}/batal', [GudangController::class, 'opnameBatal']);
+        Route::get('/stok-keluar', [GudangController::class, 'stokKeluarForm']);
+        Route::post('/stok-keluar', [GudangController::class, 'stokKeluarStore']);
+        Route::get('/mutasi', [GudangController::class, 'mutasi']);
+    });
+
     Route::prefix('admin')->middleware('admin')->group(function () {
         Route::get('/', [AdminController::class, 'index']);
         Route::get('/produk', [AdminController::class, 'products']);
@@ -90,8 +109,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/produk/{product}', [AdminController::class, 'productUpdate']);
         Route::delete('/produk/{product}', [AdminController::class, 'productDestroy']);
         Route::post('/produk/{product}/duplikat', [AdminController::class, 'productDuplicate']);
+        Route::post('/produk/{product}/rilis-semua', [AdminController::class, 'productRilisSemua']);
         Route::post('/produk/{product}/varian', [AdminController::class, 'variantStore']);
         Route::put('/varian/{variant}', [AdminController::class, 'variantUpdate']);
+        Route::post('/varian/{variant}/rilis', [AdminController::class, 'variantRilisKatalog']);
+        Route::post('/varian/{variant}/tarik', [AdminController::class, 'variantTarikGudang']);
         Route::delete('/varian/{variant}', [AdminController::class, 'variantDestroy']);
         Route::post('/produk/{product}/tier', [AdminController::class, 'tierStore']);
         Route::delete('/tier/{tier}', [AdminController::class, 'tierDestroy']);
@@ -135,6 +157,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/penerimaan', [PenerimaanController::class, 'store']);
         Route::get('/penerimaan/{penerimaan}', [PenerimaanController::class, 'show']);
         Route::post('/penerimaan/{penerimaan}/verifikasi', [PenerimaanController::class, 'verify']);
+        Route::put('/penerimaan/{penerimaan}/klaim', [PenerimaanController::class, 'updateKlaim']);
         Route::delete('/penerimaan/{penerimaan}', [PenerimaanController::class, 'destroy']);
         Route::post('/opname', [AdminController::class, 'opnameStore']);
         Route::post('/opname/mulai', [AdminController::class, 'opnameMulai']);

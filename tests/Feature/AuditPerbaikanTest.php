@@ -78,10 +78,19 @@ class AuditPerbaikanTest extends TestCase
 
         $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', [
             'hasil' => [$item->id => ['lolos' => 3, 'rusak' => 1]],
-        ])->assertRedirect('/admin/penerimaan');
+        ])->assertRedirect('/admin/penerimaan/'.$p->id);
 
+        // Pendekatan 2: lolos masuk stok_gudang (bukan langsung katalog), produk tetap draft sampai Admin rilis
+        $this->assertEquals(3, $variant->fresh()->stok_gudang);
+        $this->assertEquals(3, $produk->fresh()->stok_gudang);
+        $this->assertEquals(0, $variant->fresh()->stok);
+        $this->assertFalse((bool) $produk->fresh()->is_active);
+
+        // Admin rilis ke katalog & aktifkan -> pembeli baru bisa beli
+        $this->actingAs($admin)->post('/admin/produk/'.$produk->id.'/rilis-semua')->assertRedirect();
         $this->assertEquals(3, $variant->fresh()->stok);
         $this->assertEquals(3, $produk->fresh()->stok);
+        $this->assertTrue((bool) $produk->fresh()->is_active);
 
         $this->actingAs($user)->post('/keranjang/'.$produk->id, [
             'variant_id' => $variant->id, 'qty' => 2,

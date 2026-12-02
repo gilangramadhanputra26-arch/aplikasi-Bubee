@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureGudang;
 use App\Http\Middleware\EnsureReseller;
 use App\Http\Middleware\PilihTampilan;
 use App\Http\Middleware\SecurityHeaders;
@@ -16,7 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
-        $middleware->alias(['admin' => EnsureAdmin::class, 'reseller' => EnsureReseller::class]);
+        $middleware->alias([
+            'admin' => EnsureAdmin::class,
+            'gudang' => EnsureGudang::class,
+            'reseller' => EnsureReseller::class,
+        ]);
         $middleware->validateCsrfTokens(except: ['midtrans/notify']);
         $middleware->web(append: [PilihTampilan::class, SecurityHeaders::class]);
     })

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockMutation extends Model
 {
-    protected $fillable = ['product_id', 'variant_id', 'tipe', 'qty', 'stok_sebelum', 'stok_sesudah', 'keterangan'];
+    protected $fillable = ['product_id', 'variant_id', 'tipe', 'sumber_stok', 'qty', 'stok_sebelum', 'stok_sesudah', 'keterangan'];
 
     public function product()
     {
