@@ -161,6 +161,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/penerimaan', [PenerimaanController::class, 'store']);
         Route::get('/penerimaan/{penerimaan}', [PenerimaanController::class, 'show']);
         Route::post('/penerimaan/{penerimaan}/verifikasi', [PenerimaanController::class, 'verify']);
+        Route::post('/penerimaan/{penerimaan}/acc', [PenerimaanController::class, 'accAdmin']);
+        Route::post('/penerimaan/{penerimaan}/hitung-ulang', [PenerimaanController::class, 'mintaHitungUlang']);
         Route::put('/penerimaan/{penerimaan}/klaim', [PenerimaanController::class, 'updateKlaim']);
         Route::delete('/penerimaan/{penerimaan}', [PenerimaanController::class, 'destroy']);
         Route::post('/opname', [AdminController::class, 'opnameStore']);

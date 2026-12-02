@@ -12,13 +12,16 @@ class Penerimaan extends Model
         'user_id',
         'assigned_to',
         'verified_by',
+        'approved_by',
         'no_surat_jalan',
         'supplier',
         'catatan_admin',
+        'catatan_acc',
         'foto_surat_jalan',
         'status',
         'blind_count',
         'verified_at',
+        'approved_at',
         'status_klaim',
         'catatan_klaim',
         'tindak_lanjut_at',
@@ -27,6 +30,7 @@ class Penerimaan extends Model
     protected $casts = [
         'blind_count' => 'boolean',
         'verified_at' => 'datetime',
+        'approved_at' => 'datetime',
         'tindak_lanjut_at' => 'datetime',
     ];
 
@@ -50,6 +54,28 @@ class Penerimaan extends Model
         return $this->belongsTo(User::class, 'verified_by');
     }
 
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function bisaDicekGudang(): bool
+    {
+        return in_array($this->status, ['dicatat', 'hitung_ulang'], true);
+    }
+
+    public function menungguAcc(): bool
+    {
+        return $this->status === 'menunggu_acc';
+    }
+
+    public function hasilQcAdaSelisih(): bool
+    {
+        $this->loadMissing('items');
+
+        return $this->items->contains(fn (PenerimaanItem $it) => $it->totalBermasalah() > 0 || (int) $it->qty_lebih > 0);
+    }
+
     public function bolehDiaksesGudang(?User $user): bool
     {
         if (! $user) {
@@ -63,6 +89,40 @@ class Penerimaan extends Model
         }
 
         return $this->assigned_to === null || (int) $this->assigned_to === (int) $user->id;
+    }
+
+    public function adaMasalah(): bool
+    {
+        return in_array($this->status, ['bermasalah', 'ditolak'], true);
+    }
+
+    public function klaimAktif(): bool
+    {
+        return in_array($this->status_klaim, ['menunggu_supplier', 'diklaim'], true);
+    }
+
+    public function statusMeta(): array
+    {
+        return match ($this->status) {
+            'diverifikasi' => ['label' => 'DISETUJUI ADMIN (AMAN)', 'bg' => 'bg-emerald-100 text-emerald-800 border-emerald-200'],
+            'bermasalah' => ['label' => 'DISETUJUI (ADA SELISIH)', 'bg' => 'bg-amber-100 text-amber-800 border-amber-300'],
+            'ditolak' => ['label' => 'DITOLAK (0 LOLOS)', 'bg' => 'bg-rose-100 text-rose-800 border-rose-300'],
+            'menunggu_acc' => ['label' => 'MENUNGGU ACC ADMIN', 'bg' => 'bg-amber-100 text-amber-900 border-amber-300'],
+            'hitung_ulang' => ['label' => 'PERLU HITUNG ULANG', 'bg' => 'bg-rose-100 text-rose-800 border-rose-300'],
+            default => ['label' => 'MENUNGGU CEK GUDANG', 'bg' => 'bg-sky-100 text-sky-800 border-sky-200'],
+        };
+    }
+
+    public function klaimMeta(): array
+    {
+        return match ($this->status_klaim) {
+            'menunggu_supplier' => ['label' => 'Belum Ditindaklanjuti', 'bg' => 'bg-rose-100 text-rose-800'],
+            'diklaim' => ['label' => 'Sudah Dikomplain / Diproses', 'bg' => 'bg-amber-100 text-amber-800'],
+            'diganti_barang' => ['label' => 'Selesai — Diganti Barang', 'bg' => 'bg-emerald-100 text-emerald-800'],
+            'refund_potong_tagihan' => ['label' => 'Selesai — Refund / Potong Tagihan', 'bg' => 'bg-emerald-100 text-emerald-800'],
+            'selesai' => ['label' => 'Tindak Lanjut Selesai', 'bg' => 'bg-slate-200 text-slate-700'],
+            default => ['label' => 'Tidak Ada Catatan', 'bg' => 'bg-slate-100 text-slate-500'],
+        };
     }
 
     public function teksTugasWa(): string
@@ -86,38 +146,6 @@ class Penerimaan extends Model
             .($this->catatan_admin ? "Instruksi Admin: {$this->catatan_admin}\n" : '')
             ."Daftar barang:\n".implode("\n", $baris)
             ."\n\nSilakan cek fisik di Portal Gudang (/gudang/penerimaan/{$this->id}).";
-    }
-
-    public function adaMasalah(): bool
-    {
-        return in_array($this->status, ['bermasalah', 'ditolak'], true);
-    }
-
-    public function klaimAktif(): bool
-    {
-        return in_array($this->status_klaim, ['menunggu_supplier', 'diklaim'], true);
-    }
-
-    public function statusMeta(): array
-    {
-        return match ($this->status) {
-            'diverifikasi' => ['label' => 'SESUAI (LOLOS QC)', 'bg' => 'bg-emerald-100 text-emerald-800 border-emerald-200'],
-            'bermasalah' => ['label' => 'BERMASALAH (SEBAGIAN)', 'bg' => 'bg-amber-100 text-amber-800 border-amber-300'],
-            'ditolak' => ['label' => 'DITOLAK SEMUA', 'bg' => 'bg-rose-100 text-rose-800 border-rose-300'],
-            default => ['label' => 'MENUNGGU CEK GUDANG', 'bg' => 'bg-sky-100 text-sky-800 border-sky-200'],
-        };
-    }
-
-    public function klaimMeta(): array
-    {
-        return match ($this->status_klaim) {
-            'menunggu_supplier' => ['label' => 'Menunggu Respon Supplier', 'bg' => 'bg-rose-100 text-rose-800'],
-            'diklaim' => ['label' => 'Sudah Diklaim ke Supplier', 'bg' => 'bg-amber-100 text-amber-800'],
-            'diganti_barang' => ['label' => 'Selesai — Diganti Barang', 'bg' => 'bg-emerald-100 text-emerald-800'],
-            'refund_potong_tagihan' => ['label' => 'Selesai — Refund / Potong Tagihan', 'bg' => 'bg-emerald-100 text-emerald-800'],
-            'selesai' => ['label' => 'Klaim Ditutup / Selesai', 'bg' => 'bg-slate-200 text-slate-700'],
-            default => ['label' => 'Tidak Ada Klaim', 'bg' => 'bg-slate-100 text-slate-500'],
-        };
     }
 
     public function teksBeritaAcaraWa(): string
@@ -144,10 +172,10 @@ class Penerimaan extends Model
             }
         }
 
-        return "Halo ".($this->supplier ?: 'Supplier').",\n\n"
+        return 'Halo '.($this->supplier ?: 'Supplier').",\n\n"
             ."Kami dari *Bubee* menyampaikan Berita Acara Ketidaksesuaian QC Gudang:\n"
             ."No. Surat Jalan: *{$this->no_surat_jalan}*\n"
-            ."Petugas QC: ".($this->verifier->name ?? 'Tim Gudang')."\n"
+            .'Petugas QC: '.($this->verifier->name ?? 'Tim Gudang')."\n"
             ."Rincian ketidaksesuaian:\n"
             .implode("\n", $baris)
             ."\n\nMohon konfirmasi penggantian barang susulan atau potong tagihan/refund. Terima kasih.";

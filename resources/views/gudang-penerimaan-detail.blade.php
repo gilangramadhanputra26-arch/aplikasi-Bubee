@@ -3,7 +3,7 @@
 @section('back','/gudang/penerimaan')
 @section('content')
 
-@php $sm = $penerimaan->statusMeta(); $km = $penerimaan->klaimMeta(); $isBlind = (bool) $penerimaan->blind_count; @endphp
+@php $sm = $penerimaan->statusMeta(); $isBlind = (bool) $penerimaan->blind_count; @endphp
 
 <div class="bg-white rounded-2xl shadow-card p-3.5 border border-slate-100 mb-3">
     <div class="flex items-start justify-between gap-2">
@@ -11,12 +11,13 @@
             <div class="font-extrabold text-base text-slate-900">{{ $penerimaan->no_surat_jalan }}</div>
             <div class="text-xs text-slate-500">Supplier: <b>{{ $penerimaan->supplier ?: '-' }}</b> • PIC: <b>{{ $penerimaan->assignee->name ?? 'Semua' }}</b></div>
         </div>
-        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
+        <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border shrink-0 {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
     </div>
     @if($isBlind)<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-900"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>BLIND COUNT</span></span></div>@endif
     <div class="text-[11px] text-slate-400 mt-1 space-y-0.5">
         <div class="flex items-center gap-1"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Dicatat: {{ $penerimaan->created_at->format('d M Y, H:i') }} WIB ({{ $penerimaan->user->name ?? '-' }})</span></div>
         @if($penerimaan->verifier)<div class="flex items-center gap-1 text-emerald-700"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>QC: {{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB ({{ $penerimaan->verifier->name }})</span></div>@endif
+        @if($penerimaan->approver && !$penerimaan->bisaDicekGudang())<div class="flex items-center gap-1 text-purple-700"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg><span>ACC Admin: {{ optional($penerimaan->approved_at)->format('d M Y, H:i') }} WIB ({{ $penerimaan->approver->name }})</span></div>@endif
     </div>
 </div>
 
@@ -27,7 +28,17 @@
 </div>
 @endif
 
-@if($penerimaan->status === 'dicatat')
+@if($penerimaan->status === 'hitung_ulang')
+<div class="rounded-2xl bg-rose-50 border-2 border-rose-300 p-3 mb-3 text-xs text-rose-950">
+    <div class="font-extrabold text-rose-800 inline-flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <span>Diminta Hitung Ulang oleh Admin</span>
+    </div>
+    @if($penerimaan->catatan_acc)<div class="mt-1 font-semibold text-rose-900">{{ $penerimaan->catatan_acc }}</div>@endif
+</div>
+@endif
+
+@if($penerimaan->bisaDicekGudang())
     @if($isBlind)
     <div class="rounded-2xl bg-emerald-50 border border-emerald-300 p-3 mb-3 text-[11px] text-emerald-950 flex items-start gap-1.5">
         <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -64,7 +75,7 @@
         @endforeach
 
         <button type="submit" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-md" style="background:linear-gradient(90deg,#059669,#0d9488)">
-            Simpan Hitungan Fisik & Cocokkan →
+            Kirim Laporan QC ke Admin →
         </button>
     </form>
 
@@ -78,7 +89,7 @@
             });
         }
         document.querySelectorAll('.qbm-in').forEach(i => i.addEventListener('input', syncM));
-        document.getElementById('form-qc-bm')?.addEventListener('submit', e => { if (!confirm('Simpan hasil hitungan fisik QC?')) e.preventDefault(); });
+        document.getElementById('form-qc-bm')?.addEventListener('submit', e => { if (!confirm('Kirim laporan QC ke Admin? Stok baru masuk ke gudang setelah di-ACC Admin.')) e.preventDefault(); });
         syncM();
     })();
     </script>
@@ -114,7 +125,7 @@
             </div>
         </div>
         @endforeach
-        <button type="submit" id="btn-submit-qcm" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-md" style="background:linear-gradient(90deg,#059669,#0d9488)">Simpan Hasil QC → Stok Gudang Ready</button>
+        <button type="submit" id="btn-submit-qcm" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-md" style="background:linear-gradient(90deg,#059669,#0d9488)">Kirim Laporan QC ke Admin →</button>
     </form>
 
     <script>
@@ -151,16 +162,28 @@
             rows.forEach(r => { r.querySelector('.qm-lolos').value = r.dataset.klaim; r.querySelector('.qm-rusak').value = 0; r.querySelector('.qm-kurang').value = 0; r.querySelector('.qm-salah').value = 0; r.querySelector('.qm-lebih').value = 0; });
             recalcM();
         });
-        document.getElementById('form-qc-m')?.addEventListener('submit', e => { if (!confirm('Simpan hasil QC ke Stok Gudang Ready?')) e.preventDefault(); });
+        document.getElementById('form-qc-m')?.addEventListener('submit', e => { if (!confirm('Kirim laporan QC ke Admin? Stok baru masuk ke gudang setelah di-ACC Admin.')) e.preventDefault(); });
         recalcM();
     })();
     </script>
     @endif
 @else
-@if($penerimaan->adaMasalah())
-<div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 mb-3 text-xs">
-    <div class="font-extrabold text-amber-900">Klaim Supplier: <span class="px-2 py-0.5 rounded-lg {{ $km['bg'] }}">{{ $km['label'] }}</span></div>
-    @if($penerimaan->catatan_klaim)<div class="mt-1 text-slate-700">{{ $penerimaan->catatan_klaim }}</div>@endif
+@if($penerimaan->menungguAcc())
+<div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3 mb-3 text-xs text-amber-950">
+    <div class="font-extrabold text-amber-900 inline-flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Menunggu ACC Admin</span>
+    </div>
+    <div class="mt-1 text-[11px] text-amber-800">Laporan QC sudah dikirim ke Admin. Barang lolos ({{ $penerimaan->items->sum('qty_lolos') }} pcs) akan masuk Stok Gudang Ready setelah disetujui Admin.</div>
+</div>
+@else
+<div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 mb-3 text-xs text-emerald-950">
+    <div class="font-extrabold text-emerald-900 inline-flex items-center gap-1">
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span>Disetujui Admin ({{ $penerimaan->approver->name ?? 'Admin' }})</span>
+    </div>
+    <div class="mt-0.5 text-[11px] text-emerald-800">{{ $penerimaan->items->sum('qty_lolos') }} pcs telah masuk ke Stok Gudang Ready.</div>
+    @if($penerimaan->catatan_acc)<div class="mt-1 text-[11px] font-semibold text-slate-700">Catatan ACC: {{ $penerimaan->catatan_acc }}</div>@endif
 </div>
 @endif
 <div class="space-y-2.5">

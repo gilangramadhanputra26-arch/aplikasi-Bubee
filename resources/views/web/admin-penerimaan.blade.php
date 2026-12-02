@@ -7,9 +7,9 @@
         <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center shrink-0">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><circle cx="7" cy="18" r="2"/><path d="M15 18H9"/><circle cx="17" cy="18" r="2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/></svg>
         </span>
-        <span>Barang Masuk & Klaim Supplier</span>
+        <span>Barang Masuk & ACC Kedatangan</span>
     </h1>
-    <div class="text-xs text-slate-500 mt-0.5">Tahap 1: Admin catat surat jalan → Notif real-time ke Gudang → Tahap 2: QC fisik (Blind Count) → Lolos masuk <b>Stok Gudang Ready</b></div>
+    <div class="text-xs text-slate-500 mt-0.5">Alur: Admin catat surat jalan → Gudang cek fisik (Blind Count) → Admin review & ACC → Masuk <b>Stok Gudang Ready</b> → Rilis katalog</div>
 </div>
 <a href="/admin/penerimaan/baru" class="bg-purple-900 hover:bg-purple-800 text-white font-bold py-2.5 px-5 rounded-2xl text-sm inline-flex items-center gap-1.5 transition" style="text-decoration:none">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
@@ -58,27 +58,28 @@
     @php
         $tabs = [
             'semua' => ['Semua', $counts['semua'] ?? 0],
-            'menunggu' => ['Menunggu Cek Gudang', $counts['menunggu'] ?? 0],
-            'klaim' => ['Bermasalah / Klaim', $counts['klaim'] ?? 0],
-            'sesuai' => ['Sesuai (Lolos)', $counts['sesuai'] ?? 0],
+            'acc' => ['Menunggu ACC', $counts['acc'] ?? 0],
+            'menunggu' => ['Antre Gudang', $counts['menunggu'] ?? 0],
+            'klaim' => ['Ada Selisih', $counts['klaim'] ?? 0],
+            'sesuai' => ['Selesai Aman', $counts['sesuai'] ?? 0],
         ];
     @endphp
     @foreach($tabs as $tk => [$tl, $tc])
     <a href="/admin/penerimaan?tab={{ $tk }}&q={{ urlencode($q ?? '') }}&dari={{ $dari ?? '' }}&sampai={{ $sampai ?? '' }}"
-       class="px-4 py-2 rounded-2xl text-xs font-extrabold border transition {{ ($tab ?? 'semua') === $tk ? 'bg-purple-900 text-white border-purple-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-purple-50' }}"
+       class="px-4 py-2 rounded-2xl text-xs font-extrabold border transition {{ ($tab ?? 'semua') === $tk ? 'bg-purple-900 text-white border-purple-900 shadow-sm' : ($tk === 'acc' && $tc > 0 ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100' : 'bg-white text-slate-600 border-slate-200 hover:bg-purple-50') }}"
        style="text-decoration:none">
-        {{ $tl }} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] {{ ($tab ?? 'semua') === $tk ? 'bg-white/20 text-white' : ($tk === 'klaim' && $tc > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700') }}">{{ $tc }}</span>
+        {{ $tl }} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] {{ ($tab ?? 'semua') === $tk ? 'bg-white/20 text-white' : ($tk === 'acc' && $tc > 0 ? 'bg-amber-400 text-slate-950' : ($tk === 'klaim' && $tc > 0 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-700')) }}">{{ $tc }}</span>
     </a>
     @endforeach
 </div>
 
 <div class="hidden lg:block bg-white rounded-3xl shadow-card overflow-x-auto mt-3 border border-slate-100">
 <table class="w-full text-sm lg:table">
-<thead><tr class="text-left text-[11px] text-slate-400"><th class="px-4 py-3">Surat Jalan & Mode</th><th class="px-4 py-3">Supplier & PIC</th><th class="px-3 py-3 text-center">Item</th><th class="px-4 py-3">Tanggal & Jam (WIB)</th><th class="px-4 py-3">Status QC</th><th class="px-4 py-3">Status Klaim</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead>
+<thead><tr class="text-left text-[11px] text-slate-400"><th class="px-4 py-3">Surat Jalan & Mode</th><th class="px-4 py-3">Supplier & PIC</th><th class="px-3 py-3 text-center">Item</th><th class="px-4 py-3">Tanggal & Jam (WIB)</th><th class="px-4 py-3">Status Kedatangan</th><th class="px-4 py-3">Hasil / Catatan</th><th class="px-4 py-3 text-right">Aksi</th></tr></thead>
 <tbody>
 @foreach($list as $p)
 @php $sm = $p->statusMeta(); $km = $p->klaimMeta(); @endphp
-<tr class="border-t border-slate-100">
+<tr class="border-t border-slate-100 {{ $p->menungguAcc() ? 'bg-amber-50/40' : '' }}">
 <td class="px-4 py-3">
     <a href="/admin/penerimaan/{{ $p->id }}" class="font-extrabold text-purple-800 hover:underline block" style="text-decoration:none">{{ $p->no_surat_jalan }}</a>
     @if($p->blind_count)
@@ -96,18 +97,29 @@
     @if($p->verifier)
         <div class="text-emerald-700 mt-0.5">QC: <b>{{ optional($p->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $p->verifier->name }})</div>
     @endif
+    @if($p->approver && !$p->bisaDicekGudang())
+        <div class="text-purple-700 mt-0.5">ACC: <b>{{ optional($p->approved_at)->format('d M Y, H:i') }} WIB</b> ({{ $p->approver->name }})</div>
+    @endif
 </td>
 <td class="px-4 py-3"><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full border {{ $sm['bg'] }}">{{ $sm['label'] }}</span></td>
 <td class="px-4 py-3">
-    @if($p->adaMasalah())
+    @if($p->menungguAcc())
+        @if($p->hasilQcAdaSelisih())
+            <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">QC: Ada Selisih / Rusak</span>
+        @else
+            <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">QC: Cocok 100%</span>
+        @endif
+    @elseif($p->adaMasalah())
         <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full {{ $km['bg'] }}">{{ $km['label'] }}</span>
+    @elseif($p->status === 'hitung_ulang' && $p->catatan_acc)
+        <span class="text-[11px] text-rose-700 font-semibold">{{ \Illuminate\Support\Str::limit($p->catatan_acc, 45) }}</span>
     @else
         <span class="text-xs text-slate-300">—</span>
     @endif
 </td>
 <td class="px-4 py-3 text-right">
-    <a href="/admin/penerimaan/{{ $p->id }}" class="inline-block px-3 py-1.5 rounded-xl text-xs font-extrabold {{ $p->adaMasalah() && $p->klaimAktif() ? 'bg-rose-600 text-white' : 'bg-purple-50 text-purple-800 hover:bg-purple-100' }}" style="text-decoration:none">
-        {{ $p->adaMasalah() && $p->klaimAktif() ? 'Tindak Lanjut Klaim' : 'Detail' }}
+    <a href="/admin/penerimaan/{{ $p->id }}" class="inline-block px-3 py-1.5 rounded-xl text-xs font-extrabold {{ $p->menungguAcc() ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm' : ($p->adaMasalah() && $p->klaimAktif() ? 'bg-rose-600 text-white' : 'bg-purple-50 text-purple-800 hover:bg-purple-100') }}" style="text-decoration:none">
+        {{ $p->menungguAcc() ? 'Periksa & ACC →' : ($p->adaMasalah() && $p->klaimAktif() ? 'Tindak Lanjut' : 'Detail') }}
     </a>
 </td>
 </tr>
@@ -119,7 +131,7 @@
 <div class="lg:hidden mt-3 space-y-2">
 @foreach($list as $p)
 @php $sm = $p->statusMeta(); $km = $p->klaimMeta(); @endphp
-<a href="/admin/penerimaan/{{ $p->id }}" class="block bg-white rounded-3xl shadow-card p-4 text-sm border border-slate-100" style="text-decoration:none">
+<a href="/admin/penerimaan/{{ $p->id }}" class="block bg-white rounded-3xl shadow-card p-4 text-sm border {{ $p->menungguAcc() ? 'border-amber-300 bg-amber-50/30' : 'border-slate-100' }}" style="text-decoration:none">
 <div class="flex justify-between items-start gap-2">
     <div>
         <b class="text-slate-900">{{ $p->no_surat_jalan }}</b>
@@ -130,8 +142,13 @@
 <div class="text-xs text-slate-500 mt-1">{{ $p->supplier ?: '-' }} • {{ $p->items_count }} item • PIC: {{ $p->assignee->name ?? 'Semua' }}</div>
 <div class="text-[11px] text-slate-500 mt-0.5">Dicatat: <b>{{ $p->created_at->format('d M Y, H:i') }} WIB</b></div>
 @if($p->verifier)<div class="text-[11px] text-emerald-700">QC: <b>{{ optional($p->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $p->verifier->name }})</div>@endif
-@if($p->adaMasalah())
-<div class="mt-1.5"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg {{ $km['bg'] }}">Klaim: {{ $km['label'] }}</span></div>
+@if($p->menungguAcc())
+<div class="mt-2 flex items-center justify-between gap-2">
+    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg {{ $p->hasilQcAdaSelisih() ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800' }}">{{ $p->hasilQcAdaSelisih() ? 'QC: Ada Selisih/Rusak' : 'QC: Cocok 100%' }}</span>
+    <span class="text-xs font-extrabold text-amber-800">Periksa & ACC →</span>
+</div>
+@elseif($p->adaMasalah())
+<div class="mt-1.5"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg {{ $km['bg'] }}">{{ $km['label'] }}</span></div>
 @endif
 </a>
 @endforeach

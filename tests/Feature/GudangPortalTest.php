@@ -172,7 +172,7 @@ class GudangPortalTest extends TestCase
         ])->assertSessionHasErrors('foto_bukti');
         $this->assertSame('dicatat', $p->fresh()->status);
 
-        // Case 2: Shortage + Defect WITH photo -> server auto-calculates Kurang = 77 - (70+2) = 5!
+        // Case 2: Shortage + Defect WITH photo -> server auto-calculates Kurang = 77 - (70+2) = 5, enters MENUNGGU ACC ADMIN (stock STILL 0!)
         $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$p->id.'/verifikasi', [
             'hasil' => [$item->id => ['lolos' => 70, 'rusak' => 2, 'salah' => 0, 'catatan' => '2 penyok']],
             'foto_bukti' => [$item->id => $this->fakePhoto('rusak.png')],
@@ -182,20 +182,94 @@ class GudangPortalTest extends TestCase
         $item->refresh();
         $variant->refresh();
 
-        $this->assertSame('bermasalah', $p->status);
-        $this->assertSame('menunggu_supplier', $p->status_klaim);
+        $this->assertSame('menunggu_acc', $p->status);
         $this->assertSame(70, (int) $item->qty_lolos);
         $this->assertSame(2, (int) $item->qty_rusak);
         $this->assertSame(5, (int) $item->qty_kurang);
         $this->assertSame(0, (int) $item->qty_lebih);
         $this->assertNotNull($item->foto_bukti);
-        $this->assertSame(70, (int) $variant->stok_gudang);
+        $this->assertSame(0, (int) $variant->stok_gudang); // NOT added before Admin ACC!
         $this->assertSame(5, (int) $variant->stok); // catalog untouched!
 
-        // Admin received real-time in-app bahaya alert
-        $this->assertTrue(AppNotification::where('user_id', $this->admin->id)->where('tipe', 'qc_bermasalah')->where('level', 'bahaya')->exists());
+        // Admin received real-time in-app bahaya alert waiting for ACC
+        $this->assertTrue(AppNotification::where('user_id', $this->admin->id)->where('tipe', 'qc_menunggu_acc')->where('level', 'bahaya')->exists());
 
-        // Case 3: Anti-inflation overage test (klaim 10, staff enters 15 bagus -> stok_gudang capped at 10, lebih = 5!)
+        // Portal Gudang renders MENUNGGU ACC ADMIN cleanly on Web & HP and NEVER shows "Menunggu Respon Supplier"
+        foreach (['web', 'hp'] as $mode) {
+            $this->actingAs($this->gudang)->withSession(['tampilan' => $mode])
+                ->get('/gudang/penerimaan?tab=menunggu_acc')
+                ->assertOk()
+                ->assertSee('MENUNGGU ACC ADMIN')
+                ->assertDontSee('Menunggu Respon Supplier');
+            $this->actingAs($this->gudang)->withSession(['tampilan' => $mode])
+                ->get('/gudang/penerimaan/'.$p->id)
+                ->assertOk()
+                ->assertSee('Menunggu ACC Admin')
+                ->assertDontSee('Menunggu Respon Supplier');
+            $this->actingAs($this->admin)->withSession(['tampilan' => $mode])
+                ->get('/admin/penerimaan/'.$p->id)
+                ->assertOk()
+                ->assertSee('Minta Staff Gudang Hitung Ulang');
+        }
+
+        // Staff Gudang cannot call Admin ACC or Recount endpoints
+        $this->actingAs($this->gudang)->post('/admin/penerimaan/'.$p->id.'/acc')->assertRedirect('/gudang');
+        $this->actingAs($this->gudang)->post('/admin/penerimaan/'.$p->id.'/hitung-ulang', ['catatan_acc' => 'coba curang'])->assertRedirect('/gudang');
+
+        // Case 2B: Admin requests RECOUNT (short reason rejected, valid reason succeeds & notifies Staff A)
+        $this->actingAs($this->admin)->post('/admin/penerimaan/'.$p->id.'/hitung-ulang', [
+            'catatan_acc' => 'cek',
+        ])->assertSessionHasErrors('catatan_acc');
+
+        $this->actingAs($this->admin)->post('/admin/penerimaan/'.$p->id.'/hitung-ulang', [
+            'catatan_acc' => 'Tolong cek ulang dus belakang, selisih 5 pcs terlalu besar',
+        ])->assertRedirect('/admin/penerimaan/'.$p->id);
+
+        $p->refresh();
+        $variant->refresh();
+        $this->assertSame('hitung_ulang', $p->status);
+        $this->assertSame(0, (int) $variant->stok_gudang);
+        $this->assertTrue(AppNotification::where('user_id', $this->gudang->id)->where('tipe', 'qc_hitung_ulang')->where('level', 'bahaya')->exists());
+
+        // Staff Gudang A sees Admin's recount note & re-submits QC (existing foto_bukti retained)
+        $this->actingAs($this->gudang)->withSession(['tampilan' => 'web'])
+            ->get('/gudang/penerimaan/'.$p->id)
+            ->assertOk()
+            ->assertSee('Tolong cek ulang dus belakang');
+
+        $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$p->id.'/verifikasi', [
+            'hasil' => [$item->id => ['lolos' => 70, 'rusak' => 2, 'salah' => 0, 'catatan' => 'Sudah hitung ulang, tetap 2 penyok & 5 kurang']],
+        ])->assertRedirect('/gudang/penerimaan/'.$p->id);
+        $this->assertSame('menunggu_acc', $p->fresh()->status);
+        $this->assertSame(0, (int) $variant->fresh()->stok_gudang);
+
+        // Case 2C: Admin ACCs -> stock atomically enters stok_gudang, Staff Gudang notified, double-ACC blocked!
+        $this->actingAs($this->admin)->post('/admin/penerimaan/'.$p->id.'/acc', [
+            'catatan_acc' => 'Disetujui setelah hitung ulang',
+        ])->assertRedirect('/admin/penerimaan/'.$p->id);
+
+        $p->refresh();
+        $variant->refresh();
+        $this->assertSame('bermasalah', $p->status);
+        $this->assertSame($this->admin->id, $p->approved_by);
+        $this->assertNotNull($p->approved_at);
+        $this->assertSame('Disetujui setelah hitung ulang', $p->catatan_acc);
+        $this->assertSame(70, (int) $variant->stok_gudang);
+        $this->assertSame(5, (int) $variant->stok);
+        $this->assertTrue(AppNotification::where('user_id', $this->gudang->id)->where('tipe', 'qc_disetujui')->exists());
+
+        // Double-ACC protection: calling ACC again MUST NOT double stock!
+        $this->actingAs($this->admin)->post('/admin/penerimaan/'.$p->id.'/acc')->assertSessionHasErrors('acc');
+        $this->assertSame(70, (int) $variant->fresh()->stok_gudang);
+
+        // Portal Gudang after ACC still NEVER shows "Menunggu Respon Supplier"
+        $this->actingAs($this->gudang)->withSession(['tampilan' => 'web'])
+            ->get('/gudang/penerimaan?tab=selesai')
+            ->assertOk()
+            ->assertSee('DISETUJUI (ADA SELISIH)')
+            ->assertDontSee('Menunggu Respon Supplier');
+
+        // Case 3: Anti-inflation overage test (klaim 10, staff enters 15 bagus -> capped at 10, lebih = 5, stock enters only after Admin ACC!)
         $this->actingAs($this->admin)->post('/admin/penerimaan', [
             'no_surat_jalan' => 'SJ-BLIND-OVER',
             'supplier' => 'PT Over',
@@ -213,6 +287,11 @@ class GudangPortalTest extends TestCase
         $variant->refresh();
         $this->assertSame(10, (int) $itOver->qty_lolos);
         $this->assertSame(5, (int) $itOver->qty_lebih);
+        $this->assertSame('menunggu_acc', $pOver->fresh()->status);
+        $this->assertSame(70, (int) $variant->stok_gudang); // Still 70 before Admin ACC
+
+        $this->actingAs($this->admin)->post('/admin/penerimaan/'.$pOver->id.'/acc')->assertRedirect('/admin/penerimaan/'.$pOver->id);
+        $variant->refresh();
         $this->assertSame('bermasalah', $pOver->fresh()->status);
         $this->assertSame(80, (int) $variant->stok_gudang); // 70 + 10 (NOT 85!)
     }
@@ -294,6 +373,18 @@ class GudangPortalTest extends TestCase
                 $item->id => ['lolos' => 20, 'rusak' => 0, 'salah' => 0, 'catatan' => 'Sesuai semua'],
             ],
         ])->assertRedirect('/gudang/penerimaan/'.$penerimaan->id);
+
+        $penerimaan->refresh();
+        $product->refresh();
+        $variant->refresh();
+
+        $this->assertSame('menunggu_acc', $penerimaan->status);
+        $this->assertSame(0, (int) $variant->stok_gudang);
+        $this->assertSame(0, (int) $variant->stok);
+        $this->assertFalse((bool) $product->is_active);
+
+        // Admin ACCs -> 20 pcs enters Stok Gudang Ready, still unpublished until Admin releases
+        $this->actingAs($this->admin)->post('/admin/penerimaan/'.$penerimaan->id.'/acc')->assertRedirect('/admin/penerimaan/'.$penerimaan->id);
 
         $penerimaan->refresh();
         $product->refresh();

@@ -45,7 +45,7 @@ main input[type=file]{cursor:pointer}
 @php
     $seg2 = request()->segment(2) ?? '';
     $gUser = auth()->user();
-    $menungguCekBadge = \App\Models\Penerimaan::where('status', 'dicatat')
+    $menungguCekBadge = \App\Models\Penerimaan::whereIn('status', ['dicatat', 'hitung_ulang'])
         ->when($gUser && $gUser->role === 'gudang', fn ($q) => $q->where(fn ($w) => $w->whereNull('assigned_to')->orWhere('assigned_to', $gUser->id)))
         ->count();
 @endphp

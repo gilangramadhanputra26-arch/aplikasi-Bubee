@@ -4,7 +4,6 @@
 
 @php
     $sm = $penerimaan->statusMeta();
-    $km = $penerimaan->klaimMeta();
     $isBlind = (bool) $penerimaan->blind_count;
 @endphp
 
@@ -23,10 +22,13 @@
                 Supplier: <b class="text-slate-800">{{ $penerimaan->supplier ?: '-' }}</b>
                 • PIC: <b class="text-slate-800">{{ $penerimaan->assignee->name ?? 'Semua Staff Gudang' }}</b>
             </div>
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-3 flex-wrap">
                 <span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Dicatat Admin: <b class="text-slate-800">{{ $penerimaan->created_at->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->user->name ?? '-' }})</span>
                 @if($penerimaan->verifier)
-                    <span class="inline-flex items-center gap-1 text-emerald-700"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Selesai QC: <b>{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})</span>
+                    <span class="inline-flex items-center gap-1 text-emerald-700"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Dicek Gudang: <b>{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})</span>
+                @endif
+                @if($penerimaan->approver && !$penerimaan->bisaDicekGudang())
+                    <span class="inline-flex items-center gap-1 text-purple-700"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Disetujui Admin: <b>{{ optional($penerimaan->approved_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->approver->name }})</span>
                 @endif
             </div>
         </div>
@@ -40,7 +42,20 @@
 </div>
 @endif
 
-@if($penerimaan->status === 'dicatat')
+@if($penerimaan->status === 'hitung_ulang')
+<div class="rounded-2xl bg-rose-50 border-2 border-rose-300 p-4 mb-4 text-xs text-rose-950">
+    <div class="font-extrabold text-sm text-rose-800 inline-flex items-center gap-1.5">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        <span>Permintaan Hitung Ulang dari Admin ({{ $penerimaan->approver->name ?? 'Admin' }})</span>
+    </div>
+    @if($penerimaan->catatan_acc)
+        <div class="mt-1.5 font-semibold text-sm text-rose-900">{{ $penerimaan->catatan_acc }}</div>
+    @endif
+    <div class="mt-1 text-rose-700">Silakan periksa dan hitung ulang fisik barang dengan teliti, lalu kirim kembali laporan QC ke Admin untuk di-ACC.</div>
+</div>
+@endif
+
+@if($penerimaan->bisaDicekGudang())
     @if($isBlind)
     {{-- MODE BLIND COUNT (ANTI-CURANG): ANGKA KLAIM TIDAK DIKIRIM KE HTML BROWSER --}}
     <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4 mb-4 text-xs text-emerald-950">
@@ -113,10 +128,10 @@
 
         <div class="mt-5 bg-white rounded-3xl shadow-card p-5 border border-emerald-200 flex items-center justify-between flex-wrap gap-4">
             <div class="text-xs text-slate-600">
-                <b>Catatan:</b> Setelah disahkan, hasil QC langsung dikunci permanen, dicocokkan dengan surat jalan Admin, dan dilaporkan otomatis.
+                <b>Catatan:</b> Setelah dikirim, laporan QC akan dicocokkan otomatis dengan surat jalan Admin dan masuk tahap <b>Menunggu ACC Admin</b>. Stok baru bertambah ke <b>Stok Gudang Ready</b> setelah Admin ACC.
             </div>
             <button type="submit" class="px-6 py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-md hover:opacity-95 cursor-pointer" style="background:linear-gradient(90deg,#059669,#0d9488)">
-                Simpan Hitungan Fisik & Cocokkan Otomatis →
+                Kirim Laporan QC ke Admin (Menunggu ACC) →
             </button>
         </div>
     </form>
@@ -142,7 +157,7 @@
         }
         document.querySelectorAll('.qcb-in').forEach(i => i.addEventListener('input', syncPhotoReq));
         document.getElementById('form-qc-blind')?.addEventListener('submit', e => {
-            if (!confirm('Kirim hitungan fisik QC ini? Hasil tidak bisa diubah lagi setelah disimpan.')) e.preventDefault();
+            if (!confirm('Kirim laporan hitungan fisik QC ini ke Admin? Stok akan masuk ke Stok Gudang Ready setelah disetujui (ACC) Admin.')) e.preventDefault();
         });
         syncPhotoReq();
     })();
@@ -218,12 +233,12 @@
 
         <div class="mt-5 bg-white rounded-3xl shadow-card p-5 border border-emerald-200 flex items-center justify-between flex-wrap gap-4">
             <div class="flex items-center gap-5 flex-wrap text-xs">
-                <div><div class="text-slate-400 font-bold uppercase text-[10px]">Total Lolos → Gudang</div><div class="text-xl font-black text-emerald-700"><span id="sum-lolos">0</span> pcs</div></div>
-                <div><div class="text-slate-400 font-bold uppercase text-[10px]">Total Bermasalah → Klaim</div><div class="text-xl font-black text-rose-600"><span id="sum-masalah">0</span> pcs</div></div>
+                <div><div class="text-slate-400 font-bold uppercase text-[10px]">Total Lolos (Usulan)</div><div class="text-xl font-black text-emerald-700"><span id="sum-lolos">0</span> pcs</div></div>
+                <div><div class="text-slate-400 font-bold uppercase text-[10px]">Total Bermasalah / Selisih</div><div class="text-xl font-black text-rose-600"><span id="sum-masalah">0</span> pcs</div></div>
                 <div><div class="text-slate-400 font-bold uppercase text-[10px]">Kelebihan Kirim</div><div class="text-xl font-black text-sky-700">+<span id="sum-lebih">0</span> pcs</div></div>
             </div>
             <button type="submit" id="btn-submit-qc" class="px-6 py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-md hover:opacity-95 cursor-pointer" style="background:linear-gradient(90deg,#059669,#0d9488)">
-                Simpan Hasil QC & Masukkan ke Stok Gudang Ready →
+                Kirim Laporan QC ke Admin (Menunggu ACC) →
             </button>
         </div>
     </form>
@@ -278,7 +293,7 @@
             recalc();
         });
         document.getElementById('form-qc-gudang')?.addEventListener('submit', e => {
-            if (!confirm('Simpan hasil QC ini? Barang lolos langsung masuk ke Stok Gudang Ready.')) e.preventDefault();
+            if (!confirm('Kirim laporan hasil QC ini ke Admin? Stok baru masuk ke Stok Gudang Ready setelah disetujui (ACC) Admin.')) e.preventDefault();
         });
         recalc();
     })();
@@ -286,19 +301,33 @@
     @endif
 
 @else
-{{-- RINGKASAN HASIL QC (READ-ONLY, TERKUNCI PERMANEN) --}}
-@if($penerimaan->adaMasalah())
-<div class="rounded-2xl bg-amber-50 border border-amber-300 p-4 mb-4 flex items-center justify-between flex-wrap gap-3">
+{{-- RINGKASAN HASIL QC (MENUNGGU ACC / SUDAH DI-ACC ADMIN) --}}
+@if($penerimaan->menungguAcc())
+<div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 mb-4 text-xs text-amber-950 flex items-start gap-3">
+    <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </span>
     <div>
-        <div class="text-xs font-extrabold text-amber-900">Status Tindak Lanjut Klaim Supplier (Ditangani Admin)</div>
-        <div class="mt-1 flex items-center gap-2 flex-wrap">
-            <span class="px-3 py-1 rounded-full text-xs font-extrabold {{ $km['bg'] }}">{{ $km['label'] }}</span>
-            @if($penerimaan->tindak_lanjut_at)
-                <span class="text-xs text-amber-700">Update: {{ $penerimaan->tindak_lanjut_at->format('d M Y, H:i') }} WIB</span>
-            @endif
+        <div class="font-extrabold text-sm text-amber-900">Laporan QC Terkirim — Menunggu ACC Admin</div>
+        <div class="mt-0.5 text-amber-800 leading-relaxed">
+            Hasil pengecekan fisik sudah dikirim ke Admin. Barang lolos (<b>{{ $penerimaan->items->sum('qty_lolos') }} pcs</b>) <b>belum masuk</b> ke Stok Gudang Ready sampai Admin menekan tombol <b>ACC</b>. Bila Admin meminta hitung ulang, surat jalan ini akan muncul kembali di antrean Anda.
         </div>
-        @if($penerimaan->catatan_klaim)
-            <div class="text-xs text-slate-700 mt-1.5">Catatan Admin: <b>{{ $penerimaan->catatan_klaim }}</b></div>
+    </div>
+</div>
+@else
+<div class="rounded-2xl {{ $penerimaan->status === 'diverifikasi' ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : ($penerimaan->status === 'ditolak' ? 'bg-rose-50 border-rose-200 text-rose-950' : 'bg-amber-50 border-amber-200 text-amber-950') }} border p-4 mb-4 text-xs flex items-start gap-3">
+    <span class="w-9 h-9 rounded-xl {{ $penerimaan->status === 'diverifikasi' ? 'bg-emerald-100 text-emerald-800' : ($penerimaan->status === 'ditolak' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }} flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+    </span>
+    <div>
+        <div class="font-extrabold text-sm">Laporan QC Telah Disetujui (ACC) Admin</div>
+        <div class="mt-0.5 leading-relaxed">
+            Disahkan oleh <b>{{ $penerimaan->approver->name ?? 'Admin' }}</b>
+            @if($penerimaan->approved_at) pada <b>{{ $penerimaan->approved_at->format('d M Y, H:i') }} WIB</b>@endif.
+            Sebanyak <b>{{ $penerimaan->items->sum('qty_lolos') }} pcs</b> telah resmi masuk ke <b>Stok Gudang Ready</b> dan siap dirilis Admin ke katalog pembeli.
+        </div>
+        @if($penerimaan->catatan_acc)
+            <div class="mt-1.5 font-semibold">Catatan ACC Admin: {{ $penerimaan->catatan_acc }}</div>
         @endif
     </div>
 </div>

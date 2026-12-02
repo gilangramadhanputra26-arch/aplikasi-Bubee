@@ -103,14 +103,15 @@ class AdminController extends Controller
         $gagalLogin = ActivityLog::where('aksi', 'login_gagal')
             ->where('created_at', '>=', now()->subDay())->count();
 
-        // Info koordinasi Gudang (Opsi B + 2 Kantong Stok)
-        $penerimaanMenunggu = Penerimaan::where('status', 'dicatat')->count();
+        // Info koordinasi Gudang (Opsi B + Solusi B ACC Admin + 2 Kantong Stok)
+        $menungguAcc = Penerimaan::where('status', 'menunggu_acc')->count();
+        $penerimaanMenunggu = Penerimaan::whereIn('status', ['dicatat', 'hitung_ulang'])->count();
         $klaimAktif = Penerimaan::whereIn('status', ['bermasalah', 'ditolak'])
             ->whereIn('status_klaim', ['menunggu_supplier', 'diklaim'])
             ->count();
-        $stokSiapRilis = (int) ProductVariant::sum('stok_gudang');
+        $stokSiapRilis = Product::where('stok_gudang', '>', 0)->count();
 
-        return web_view('admin-dashboard', compact('totalProduk', 'stokMenipis', 'orderBaru', 'omzet', 'orders', 'orderHariIni', 'omzetHariIni', 'pcsHariIni', 'targetHarian', 'progressPersen', 'grafik', 'maxOmzet', 'selisih', 'gagalLogin', 'penerimaanMenunggu', 'klaimAktif', 'stokSiapRilis'));
+        return web_view('admin-dashboard', compact('totalProduk', 'stokMenipis', 'orderBaru', 'omzet', 'orders', 'orderHariIni', 'omzetHariIni', 'pcsHariIni', 'targetHarian', 'progressPersen', 'grafik', 'maxOmzet', 'selisih', 'gagalLogin', 'menungguAcc', 'penerimaanMenunggu', 'klaimAktif', 'stokSiapRilis'));
     }
 
     public function products(Request $r)

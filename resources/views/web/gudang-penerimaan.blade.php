@@ -10,7 +10,7 @@
             </span>
             <span>Cek Kedatangan Barang (QC Gudang)</span>
         </h1>
-        <p class="text-xs text-slate-500 mt-1">Surat jalan dicatat oleh Admin. Hitung fisik dengan teliti, wajib lampirkan foto bukti bila ada barang rusak/salah.</p>
+        <p class="text-xs text-slate-500 mt-1">Surat jalan dicatat Admin. Hitung fisik dengan teliti, wajib lampirkan foto bukti bila ada rusak/salah. Hasil QC dikirim ke Admin untuk di-ACC sebelum masuk Stok Gudang Ready.</p>
     </div>
 </div>
 
@@ -54,9 +54,9 @@
 <div class="flex gap-2 flex-wrap mb-4">
     @php
         $tabs = [
-            'menunggu' => ['Menunggu Cek QC', $counts['menunggu']],
-            'bermasalah' => ['Bermasalah / Klaim', $counts['bermasalah']],
-            'sesuai' => ['Sesuai (Lolos)', $counts['sesuai']],
+            'menunggu' => ['Perlu Dicek', $counts['menunggu']],
+            'menunggu_acc' => ['Menunggu ACC Admin', $counts['menunggu_acc']],
+            'selesai' => ['Disetujui Admin', $counts['selesai']],
             'semua' => ['Semua', $counts['semua']],
         ];
     @endphp
@@ -64,7 +64,7 @@
     <a href="/gudang/penerimaan?tab={{ $key }}&q={{ urlencode($q ?? '') }}&dari={{ $dari ?? '' }}&sampai={{ $sampai ?? '' }}"
        class="px-4 py-2 rounded-2xl text-xs font-extrabold transition border {{ $tab === $key ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50' }}"
        style="text-decoration:none">
-        {{ $label }} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === $key ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700' }}">{{ $cnt }}</span>
+        {{ $label }} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === $key ? 'bg-white/20 text-white' : ($key === 'menunggu_acc' && $cnt > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700') }}">{{ $cnt }}</span>
     </a>
     @endforeach
 </div>
@@ -85,9 +85,9 @@
             @forelse($list as $p)
             @php
                 $sm = $p->statusMeta();
-                $km = $p->klaimMeta();
+                $isRecount = $p->status === 'hitung_ulang';
             @endphp
-            <tr>
+            <tr class="{{ $isRecount ? 'bg-rose-50/40' : '' }}">
                 <td class="px-4 py-3">
                     <div class="font-extrabold text-slate-900">{{ $p->no_surat_jalan }}</div>
                     @if($p->blind_count)
@@ -101,8 +101,14 @@
                 <td class="px-3 py-3 text-center font-bold text-xs">{{ $p->items_count }} jenis</td>
                 <td class="px-4 py-3">
                     <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
-                    @if($p->adaMasalah())
-                        <div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold {{ $km['bg'] }}">{{ $km['label'] }}</span></div>
+                    @if($p->menungguAcc())
+                        @if($p->hasilQcAdaSelisih())
+                            <div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200">Hasil QC: Ada Selisih / Rusak</span></div>
+                        @else
+                            <div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">Hasil QC: Cocok 100%</span></div>
+                        @endif
+                    @elseif($isRecount && $p->catatan_acc)
+                        <div class="mt-1 text-[11px] text-rose-700 font-semibold max-w-xs truncate" title="{{ $p->catatan_acc }}">Admin: {{ $p->catatan_acc }}</div>
                     @endif
                 </td>
                 <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">
@@ -111,12 +117,15 @@
                     @if($p->verifier)
                         <div class="text-emerald-700 mt-0.5">QC: <b>{{ optional($p->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $p->verifier->name }})</div>
                     @endif
+                    @if($p->approver && !$p->bisaDicekGudang())
+                        <div class="text-purple-700 mt-0.5">ACC: <b>{{ optional($p->approved_at)->format('d M Y, H:i') }} WIB</b> ({{ $p->approver->name }})</div>
+                    @endif
                 </td>
                 <td class="px-4 py-3 text-right">
                     <a href="/gudang/penerimaan/{{ $p->id }}"
-                       class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-extrabold {{ $p->status === 'dicatat' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}"
+                       class="inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-extrabold {{ $isRecount ? 'bg-rose-600 text-white hover:bg-rose-700' : ($p->status === 'dicatat' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200') }}"
                        style="text-decoration:none">
-                        {{ $p->status === 'dicatat' ? 'Periksa Fisik (QC) →' : 'Lihat Detail' }}
+                        {{ $isRecount ? 'Hitung Ulang →' : ($p->status === 'dicatat' ? 'Periksa Fisik (QC) →' : 'Lihat Detail') }}
                     </a>
                 </td>
             </tr>

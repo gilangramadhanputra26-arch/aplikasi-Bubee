@@ -5,7 +5,7 @@
 <div class="rounded-3xl p-4 text-white shadow-card mb-3" style="background:linear-gradient(135deg,#064e3b,#059669 65%,#0d9488)">
     <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">Portal Staff Gudang</div>
     <div class="font-extrabold text-lg mt-0.5">Halo, {{ auth()->user()->name }}</div>
-    <div class="text-xs text-emerald-100 mt-1">Barang lolos QC masuk ke <b>Stok Gudang Ready</b>. Admin yang memutuskan kapan rilis ke katalog pembeli.</div>
+    <div class="text-xs text-emerald-100 mt-1">Hasil QC dikirim ke Admin. Setelah di-ACC Admin, barang bagus masuk ke <b>Stok Gudang Ready</b> dan siap dirilis Admin ke katalog.</div>
 </div>
 
 @if($sesiOpnameAktif)
@@ -17,19 +17,19 @@
 
 <div class="grid grid-cols-2 gap-2.5 mb-3">
     <a href="/gudang/penerimaan?tab=menunggu" class="bg-white rounded-2xl shadow-card p-3.5 border border-slate-100 block" style="text-decoration:none">
-        <div class="text-[10px] font-extrabold uppercase text-slate-400">Antrean QC</div>
+        <div class="text-[10px] font-extrabold uppercase text-slate-400">Perlu Cek QC</div>
         <div class="text-2xl font-black mt-0.5 {{ $menungguQC > 0 ? 'text-rose-600' : 'text-emerald-700' }}">{{ $menungguQC }}</div>
-        <div class="text-[10px] text-slate-500">Surat jalan baru</div>
+        <div class="text-[10px] text-slate-500">Baru & hitung ulang</div>
     </a>
     <a href="/gudang/stok?filter=ready_gudang" class="bg-emerald-50 rounded-2xl shadow-card p-3.5 border border-emerald-200 block" style="text-decoration:none">
         <div class="text-[10px] font-extrabold uppercase text-emerald-700">Ready Gudang</div>
         <div class="text-2xl font-black mt-0.5 text-emerald-800">{{ number_format($totalReadyGudang) }}</div>
         <div class="text-[10px] text-emerald-700">{{ $skuSiapRilis }} produk siap rilis</div>
     </a>
-    <a href="/gudang/penerimaan?tab=bermasalah" class="bg-white rounded-2xl shadow-card p-3.5 border border-slate-100 block" style="text-decoration:none">
-        <div class="text-[10px] font-extrabold uppercase text-slate-400">Klaim Aktif</div>
-        <div class="text-2xl font-black mt-0.5 {{ $bermasalah > 0 ? 'text-amber-600' : 'text-slate-700' }}">{{ $bermasalah }}</div>
-        <div class="text-[10px] text-slate-500">Barang bermasalah</div>
+    <a href="/gudang/penerimaan?tab=menunggu_acc" class="bg-white rounded-2xl shadow-card p-3.5 border border-slate-100 block" style="text-decoration:none">
+        <div class="text-[10px] font-extrabold uppercase text-slate-400">Menunggu ACC</div>
+        <div class="text-2xl font-black mt-0.5 {{ $menungguAcc > 0 ? 'text-amber-600' : 'text-slate-700' }}">{{ $menungguAcc }}</div>
+        <div class="text-[10px] text-slate-500">Persetujuan Admin</div>
     </a>
     <a href="/gudang/stok?filter=kritis_katalog" class="bg-white rounded-2xl shadow-card p-3.5 border border-slate-100 block" style="text-decoration:none">
         <div class="text-[10px] font-extrabold uppercase text-slate-400">Katalog Menipis</div>
@@ -49,12 +49,14 @@
         <a href="/gudang/penerimaan" class="text-[11px] font-extrabold text-emerald-700" style="text-decoration:none">Semua →</a>
     </div>
     @forelse($antrean as $p)
-    <a href="/gudang/penerimaan/{{ $p->id }}" class="block p-3 rounded-2xl bg-slate-50 border border-slate-100 mb-2" style="text-decoration:none">
+    @php $isRecount = $p->status === 'hitung_ulang'; @endphp
+    <a href="/gudang/penerimaan/{{ $p->id }}" class="block p-3 rounded-2xl {{ $isRecount ? 'bg-rose-50 border-rose-300' : 'bg-slate-50 border-slate-100' }} border mb-2" style="text-decoration:none">
         <div class="flex items-center justify-between gap-2">
-            <b class="text-xs text-slate-900 truncate inline-flex items-center gap-1">{{ $p->no_surat_jalan }} @if($p->blind_count)<span class="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px]"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>BLIND</span>@endif</b>
-            <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">Cek QC</span>
+            <b class="text-xs text-slate-900 truncate inline-flex items-center gap-1 flex-wrap"><span>{{ $p->no_surat_jalan }}</span> @if($isRecount)<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9px] border border-rose-200">HITUNG ULANG</span>@endif @if($p->blind_count)<span class="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px]"><svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>BLIND</span>@endif</b>
+            <span class="px-2 py-0.5 rounded-lg {{ $isRecount ? 'bg-rose-600' : 'bg-emerald-600' }} text-white text-[10px] font-extrabold shrink-0">{{ $isRecount ? 'Hitung Ulang' : 'Cek QC' }}</span>
         </div>
         <div class="text-[11px] text-slate-500 mt-0.5">{{ $p->supplier ?: 'Tanpa supplier' }} • @if($p->blind_count){{ $p->items_count }} jenis barang (Hitung Fisik)@else{{ $p->items_count }} item ({{ $p->items->sum('qty_klaim') }} pcs)@endif</div>
+        @if($isRecount && $p->catatan_acc)<div class="text-[10px] text-rose-700 font-semibold mt-0.5">Admin: {{ $p->catatan_acc }}</div>@endif
         <div class="text-[10px] text-slate-400 mt-0.5">Dicatat: {{ $p->created_at->format('d M Y, H:i') }} WIB</div>
     </a>
     @empty

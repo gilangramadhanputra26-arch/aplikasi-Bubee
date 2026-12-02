@@ -23,11 +23,11 @@ class PenerimaanController extends Controller
             'q' => 'nullable|string|max:80',
             'dari' => 'nullable|date',
             'sampai' => 'nullable|date',
-            'tab' => 'nullable|in:semua,menunggu,klaim,sesuai',
+            'tab' => 'nullable|in:semua,acc,menunggu,klaim,sesuai',
         ]);
 
         $tab = $r->get('tab', 'semua');
-        if (! in_array($tab, ['semua', 'menunggu', 'klaim', 'sesuai'], true)) {
+        if (! in_array($tab, ['semua', 'acc', 'menunggu', 'klaim', 'sesuai'], true)) {
             $tab = 'semua';
         }
         $q = trim((string) $r->get('q', ''));
@@ -48,17 +48,20 @@ class PenerimaanController extends Controller
 
         $counts = [
             'semua' => $baseQuery()->count(),
-            'menunggu' => $baseQuery()->where('status', 'dicatat')->count(),
+            'acc' => $baseQuery()->where('status', 'menunggu_acc')->count(),
+            'menunggu' => $baseQuery()->whereIn('status', ['dicatat', 'hitung_ulang'])->count(),
             'klaim' => $baseQuery()->whereIn('status', ['bermasalah', 'ditolak'])->count(),
             'sesuai' => $baseQuery()->where('status', 'diverifikasi')->count(),
         ];
 
         $list = $baseQuery()
-            ->with(['user', 'assignee', 'verifier'])
+            ->with(['user', 'assignee', 'verifier', 'approver', 'items'])
             ->withCount('items')
-            ->when($tab === 'menunggu', fn ($x) => $x->where('status', 'dicatat'))
+            ->when($tab === 'acc', fn ($x) => $x->where('status', 'menunggu_acc'))
+            ->when($tab === 'menunggu', fn ($x) => $x->whereIn('status', ['dicatat', 'hitung_ulang']))
             ->when($tab === 'klaim', fn ($x) => $x->whereIn('status', ['bermasalah', 'ditolak']))
             ->when($tab === 'sesuai', fn ($x) => $x->where('status', 'diverifikasi'))
+            ->orderByRaw("CASE WHEN status = 'menunggu_acc' THEN 0 ELSE 1 END")
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -140,7 +143,6 @@ class PenerimaanController extends Controller
                 $productId = $it['product_id'] ?? null;
                 $variantId = $it['variant_id'] ?? null;
                 if (! empty($it['_is_baru'])) {
-                    // Barang baru: otomatis DRAFT (is_active = false), stok katalog = 0, stok gudang = 0.
                     $produk = Product::create([
                         'nama' => trim($it['nama_baru']),
                         'deskripsi' => 'Dibuat dari catat kedatangan '.$r->no_surat_jalan,
@@ -173,9 +175,8 @@ class PenerimaanController extends Controller
             return $p;
         });
 
-        // Kirim Notifikasi Real-Time Langsung di Aplikasi ke Staff Gudang (100% gratis, tanpa bocorkan qty saat Blind Count!)
         $modeLabel = $p->blind_count ? 'Mode Blind Count' : 'Mode Normal';
-        $pesanNotif = "Surat jalan {$p->no_surat_jalan} (".($p->supplier ?: 'Supplier').") • ".count($bersih)." jenis barang ({$modeLabel})."
+        $pesanNotif = "Surat jalan {$p->no_surat_jalan} (".($p->supplier ?: 'Supplier').') • '.count($bersih)." jenis barang ({$modeLabel})."
             .($p->catatan_admin ? " Instruksi: {$p->catatan_admin}" : ' Silakan lakukan pengecekan fisik sekarang.');
 
         if ($p->assigned_to) {
@@ -200,35 +201,35 @@ class PenerimaanController extends Controller
 
         ActivityLog::catat('terima_catat', $p->no_surat_jalan, count($bersih).' item ('.$modeLabel.', menunggu cek QC gudang)', 'stok', null, '/admin/penerimaan/'.$p->id);
 
-        return redirect('/admin/penerimaan/'.$p->id)->with('ok', 'Kedatangan dicatat & notifikasi langsung dikirim ke Portal Gudang! Stok katalog belum berubah.');
+        return redirect('/admin/penerimaan/'.$p->id)->with('ok', 'Kedatangan dicatat & notifikasi langsung dikirim ke Portal Gudang! Stok belum bertambah sampai QC & ACC Admin.');
     }
 
     public function show(Penerimaan $penerimaan)
     {
-        $penerimaan->load(['items.product', 'items.variant', 'user', 'assignee', 'verifier']);
+        $penerimaan->load(['items.product', 'items.variant', 'user', 'assignee', 'verifier', 'approver']);
 
         return web_view('penerimaan-verifikasi', compact('penerimaan'));
     }
 
     public function verify(Request $r, Penerimaan $penerimaan)
     {
-        return self::prosesVerifikasiQC($r, $penerimaan, '/admin/penerimaan/'.$penerimaan->id);
+        // Form QC Darurat oleh Admin langsung menyetujui (auto-ACC) ke Stok Gudang Ready
+        return self::prosesVerifikasiQC($r, $penerimaan, '/admin/penerimaan/'.$penerimaan->id, true);
     }
 
     /**
-     * Mesin QC Bersama (dipanggil dari Portal Gudang maupun Admin).
-     * Opsi 3+ Anti-Curang:
-     * - Proteksi PIC (assigned_to)
-     * - Mode Blind Count (server menghitung Kurang/Lebih otomatis & stok masuk dibatasi maks klaim agar tidak bisa di-markup)
-     * - Foto Bukti WAJIB bila ada Rusak > 0 atau Salah > 0
-     * - Notifikasi In-App Real-Time ke Admin + WA opsional
+     * Mesin QC Bersama (dipanggil dari Portal Gudang maupun Form Darurat Admin).
+     * Solusi B:
+     * - Dari Portal Gudang ($autoAcc = false): hasil QC disimpan -> status `menunggu_acc` (STOK BELUM MASUK),
+     *   lalu Admin wajib memeriksa & klik ACC atau Minta Hitung Ulang.
+     * - Dari Form QC Darurat Admin ($autoAcc = true): langsung masuk Stok Gudang Ready (auto-ACC).
      */
-    public static function prosesVerifikasiQC(Request $r, Penerimaan $penerimaan, string $redirectUrl)
+    public static function prosesVerifikasiQC(Request $r, Penerimaan $penerimaan, string $redirectUrl, bool $autoAcc = false)
     {
         abort_unless($penerimaan->bolehDiaksesGudang(Auth::user()), 403, 'Surat jalan ini ditugaskan ke petugas gudang lain.');
 
-        if ($penerimaan->status !== 'dicatat') {
-            return redirect($redirectUrl)->withErrors(['hasil' => 'Surat jalan ini sudah diverifikasi sebelumnya.']);
+        if (! $penerimaan->bisaDicekGudang()) {
+            return redirect($redirectUrl)->withErrors(['hasil' => 'Surat jalan ini sudah dicek dan tidak dalam status antre cek gudang.']);
         }
 
         $r->validate([
@@ -260,9 +261,6 @@ class PenerimaanController extends Controller
             $klaim = (int) $it->qty_klaim;
 
             if ($penerimaan->blind_count) {
-                // PENGAMAN ANTI-CURANG #1 (BLIND COUNT):
-                // Server menghitung otomatis Kurang & Lebih dari hasil hitungan fisik nyata.
-                // Stok masuk dibatasi maksimal (klaim - rusak - salah) agar tidak bisa menggelembungkan stok sebelum Admin konfirmasi kelebihan.
                 $totalFisik = $fisikBagus + $rusak + $salah;
                 if ($totalFisik < $klaim) {
                     $lolos = $fisikBagus;
@@ -290,7 +288,7 @@ class PenerimaanController extends Controller
                 }
             }
 
-            // PENGAMAN ANTI-CURANG #2: Wajib unggah foto bukti bila ada barang Rusak / Salah
+            // Wajib unggah foto bukti bila ada barang Rusak / Salah
             if (($rusak > 0 || $salah > 0) && empty($files[$it->id]) && empty($it->foto_bukti)) {
                 return back()->withErrors([
                     'foto_bukti' => "{$nama}: Wajib unggah foto bukti karena tercatat ada barang Rusak ({$rusak}) atau Salah ({$salah}).",
@@ -307,9 +305,9 @@ class PenerimaanController extends Controller
             ];
         }
 
-        $ringkas = DB::transaction(function () use ($penerimaan, $items, $files, $computed) {
+        $ringkas = DB::transaction(function () use ($penerimaan, $items, $files, $computed, $autoAcc) {
             $fresh = Penerimaan::lockForUpdate()->findOrFail($penerimaan->id);
-            if ($fresh->status !== 'dicatat') {
+            if (! $fresh->bisaDicekGudang()) {
                 return null;
             }
 
@@ -318,7 +316,6 @@ class PenerimaanController extends Controller
             $totalKurang = 0;
             $totalSalah = 0;
             $totalLebih = 0;
-            $petugas = Auth::user()->name ?? 'Gudang';
 
             foreach ($items as $it) {
                 $c = $computed[$it->id];
@@ -343,65 +340,21 @@ class PenerimaanController extends Controller
                 $totalKurang += $c['kurang'];
                 $totalSalah += $c['salah'];
                 $totalLebih += $c['lebih'];
-
-                // Hanya qty_lolos yang masuk ke KANTONG STOK GUDANG READY (bukan katalog pembeli!)
-                if ($c['lolos'] > 0 && $it->variant_id) {
-                    $v = ProductVariant::lockForUpdate()->find($it->variant_id);
-                    if ($v) {
-                        $sebelum = (int) $v->stok_gudang;
-                        $v->stok_gudang = $sebelum + $c['lolos'];
-                        $v->save();
-                        StockMutation::create([
-                            'product_id' => $it->product_id,
-                            'variant_id' => $v->id,
-                            'tipe' => 'masuk',
-                            'sumber_stok' => 'gudang',
-                            'qty' => $c['lolos'],
-                            'stok_sebelum' => $sebelum,
-                            'stok_sesudah' => $sebelum + $c['lolos'],
-                            'keterangan' => 'QC Lolos '.$fresh->no_surat_jalan.($fresh->blind_count ? ' [Blind Count]' : '').' (oleh '.$petugas.')',
-                        ]);
-                    }
-                } elseif ($c['lolos'] > 0) {
-                    $prod = Product::lockForUpdate()->find($it->product_id);
-                    if ($prod) {
-                        $sebelum = (int) $prod->stok_gudang;
-                        $prod->stok_gudang = $sebelum + $c['lolos'];
-                        $prod->save();
-                        StockMutation::create([
-                            'product_id' => $prod->id,
-                            'tipe' => 'masuk',
-                            'sumber_stok' => 'gudang',
-                            'qty' => $c['lolos'],
-                            'stok_sebelum' => $sebelum,
-                            'stok_sesudah' => $sebelum + $c['lolos'],
-                            'keterangan' => 'QC Lolos '.$fresh->no_surat_jalan.($fresh->blind_count ? ' [Blind Count]' : '').' (oleh '.$petugas.')',
-                        ]);
-                    }
-                }
-            }
-
-            $totalMasalah = $totalRusak + $totalKurang + $totalSalah;
-            if ($totalMasalah === 0 && $totalLebih === 0) {
-                $statusBaru = 'diverifikasi';
-                $statusKlaim = 'tidak_ada';
-            } elseif ($totalLolos > 0) {
-                $statusBaru = 'bermasalah';
-                $statusKlaim = 'menunggu_supplier';
-            } else {
-                $statusBaru = 'ditolak';
-                $statusKlaim = 'menunggu_supplier';
             }
 
             $fresh->update([
-                'status' => $statusBaru,
+                'status' => 'menunggu_acc',
                 'verified_by' => Auth::id(),
                 'verified_at' => now(),
-                'status_klaim' => $statusKlaim,
+                'catatan_acc' => null,
             ]);
 
+            if ($autoAcc) {
+                return self::terapkanAccKeStok($fresh, 'QC langsung & disetujui oleh Admin');
+            }
+
             return [
-                'status' => $statusBaru,
+                'mode' => 'menunggu_acc',
                 'lolos' => $totalLolos,
                 'rusak' => $totalRusak,
                 'kurang' => $totalKurang,
@@ -411,13 +364,14 @@ class PenerimaanController extends Controller
         });
 
         if ($ringkas === null) {
-            return redirect($redirectUrl)->with('ok', 'Surat jalan ini sudah diverifikasi sebelumnya.');
+            return redirect($redirectUrl)->with('ok', 'Surat jalan ini sudah diproses sebelumnya.');
         }
 
-        $pFresh = $penerimaan->fresh(['verifier']);
-        WaNotifier::penerimaanHasilQC($pFresh);
+        $pFresh = $penerimaan->fresh(['verifier', 'approver']);
+        $petugasNama = $pFresh->verifier->name ?? 'Tim Gudang';
+        $adaTemuan = ($ringkas['rusak'] + $ringkas['kurang'] + $ringkas['salah'] + $ringkas['lebih']) > 0;
 
-        $ket = "Lolos {$ringkas['lolos']} ke Stok Gudang";
+        $ket = "Bagus {$ringkas['lolos']} pcs";
         if ($ringkas['rusak'] > 0) {
             $ket .= ", Rusak {$ringkas['rusak']}";
         }
@@ -431,31 +385,233 @@ class PenerimaanController extends Controller
             $ket .= ", Lebih +{$ringkas['lebih']}";
         }
 
-        $petugasNama = $pFresh->verifier->name ?? 'Tim Gudang';
+        if ($ringkas['mode'] === 'menunggu_acc') {
+            AppNotification::kirimKeRole(
+                'admin',
+                'qc_menunggu_acc',
+                ($adaTemuan ? 'Menunggu ACC Admin (Ada Selisih): ' : 'Menunggu ACC Admin (Cocok): ').$pFresh->no_surat_jalan,
+                "Petugas {$petugasNama} selesai cek fisik • {$ket}. Buka detail untuk ACC ke Stok Gudang atau minta hitung ulang.",
+                '/admin/penerimaan/'.$pFresh->id,
+                $adaTemuan ? 'bahaya' : 'waspada'
+            );
+
+            ActivityLog::catat('terima_qc_lapor', $pFresh->no_surat_jalan, "Menunggu ACC Admin ({$ket})", 'stok', $adaTemuan ? 'waspada' : 'info', '/admin/penerimaan/'.$pFresh->id);
+
+            return redirect($redirectUrl)->with('ok', 'Laporan pengecekan fisik terkirim ke Admin! Stok akan masuk ke Stok Gudang Ready setelah di-ACC oleh Admin.');
+        }
+
+        // Auto-ACC path (Admin Emergency QC)
+        WaNotifier::penerimaanHasilQC($pFresh);
         $isBermasalah = $ringkas['status'] !== 'diverifikasi';
-
-        // Kirim Notifikasi Real-Time Langsung di Aplikasi ke Semua Admin
-        AppNotification::kirimKeRole(
-            'admin',
-            $isBermasalah ? 'qc_bermasalah' : 'qc_sesuai',
-            $isBermasalah
-                ? 'QC Bermasalah / Klaim: '.$pFresh->no_surat_jalan
-                : 'QC Sesuai (Siap Rilis): '.$pFresh->no_surat_jalan,
-            "Petugas {$petugasNama} selesai cek fisik • {$ket}.",
-            '/admin/penerimaan/'.$pFresh->id,
-            $isBermasalah ? 'bahaya' : 'info'
-        );
-
-        $level = $isBermasalah ? 'waspada' : 'info';
-        ActivityLog::catat('terima_verifikasi', $pFresh->no_surat_jalan, $ket, 'stok', $level, '/admin/penerimaan/'.$pFresh->id);
+        ActivityLog::catat('terima_verifikasi', $pFresh->no_surat_jalan, $ket, 'stok', $isBermasalah ? 'waspada' : 'info', '/admin/penerimaan/'.$pFresh->id);
 
         $pesan = match ($ringkas['status']) {
-            'diverifikasi' => "QC Sesuai: {$ringkas['lolos']} pcs otomatis masuk ke Stok Gudang Ready (menunggu Admin rilis ke katalog).",
-            'bermasalah' => "QC Diterima Sebagian: {$ringkas['lolos']} pcs masuk Stok Gudang Ready; ketidaksesuaian otomatis dilaporkan ke Admin sebagai Klaim Supplier.",
-            default => 'QC Ditolak Semua: 0 pcs masuk stok; tiket Klaim Supplier otomatis dibuat untuk Admin.',
+            'diverifikasi' => "QC Disetujui: {$ringkas['lolos']} pcs resmi masuk ke Stok Gudang Ready (menunggu Admin rilis ke katalog).",
+            'bermasalah' => "QC Disetujui Sebagian: {$ringkas['lolos']} pcs masuk Stok Gudang Ready; selisih/rusak tercatat untuk tindak lanjut Admin.",
+            default => 'QC Ditolak Semua: 0 pcs masuk stok.',
         };
 
         return redirect($redirectUrl)->with('ok', $pesan);
+    }
+
+    /**
+     * Helper internal dalam transaksi: menerapkan ACC Admin & memasukkan qty_lolos ke kantong Stok Gudang Ready.
+     */
+    protected static function terapkanAccKeStok(Penerimaan $fresh, ?string $catatanAcc = null): array
+    {
+        $items = $fresh->items()->get();
+        $petugasQc = $fresh->verifier->name ?? 'Gudang';
+        $adminName = Auth::user()->name ?? 'Admin';
+
+        $totalLolos = 0;
+        $totalRusak = 0;
+        $totalKurang = 0;
+        $totalSalah = 0;
+        $totalLebih = 0;
+
+        foreach ($items as $it) {
+            $lolos = (int) $it->qty_lolos;
+            $totalLolos += $lolos;
+            $totalRusak += (int) $it->qty_rusak;
+            $totalKurang += (int) $it->qty_kurang;
+            $totalSalah += (int) $it->qty_salah;
+            $totalLebih += (int) $it->qty_lebih;
+
+            if ($lolos > 0 && $it->variant_id) {
+                $v = ProductVariant::lockForUpdate()->find($it->variant_id);
+                if ($v) {
+                    $sebelum = (int) $v->stok_gudang;
+                    $v->stok_gudang = $sebelum + $lolos;
+                    $v->save();
+                    StockMutation::create([
+                        'product_id' => $it->product_id,
+                        'variant_id' => $v->id,
+                        'tipe' => 'masuk',
+                        'sumber_stok' => 'gudang',
+                        'qty' => $lolos,
+                        'stok_sebelum' => $sebelum,
+                        'stok_sesudah' => $sebelum + $lolos,
+                        'keterangan' => 'ACC Admin '.$fresh->no_surat_jalan.' (QC: '.$petugasQc.', ACC: '.$adminName.')',
+                    ]);
+                }
+            } elseif ($lolos > 0) {
+                $prod = Product::lockForUpdate()->find($it->product_id);
+                if ($prod) {
+                    $sebelum = (int) $prod->stok_gudang;
+                    $prod->stok_gudang = $sebelum + $lolos;
+                    $prod->save();
+                    StockMutation::create([
+                        'product_id' => $prod->id,
+                        'tipe' => 'masuk',
+                        'sumber_stok' => 'gudang',
+                        'qty' => $lolos,
+                        'stok_sebelum' => $sebelum,
+                        'stok_sesudah' => $sebelum + $lolos,
+                        'keterangan' => 'ACC Admin '.$fresh->no_surat_jalan.' (QC: '.$petugasQc.', ACC: '.$adminName.')',
+                    ]);
+                }
+            }
+        }
+
+        $totalMasalah = $totalRusak + $totalKurang + $totalSalah;
+        if ($totalMasalah === 0 && $totalLebih === 0) {
+            $statusBaru = 'diverifikasi';
+            $statusKlaim = 'tidak_ada';
+        } elseif ($totalLolos > 0) {
+            $statusBaru = 'bermasalah';
+            $statusKlaim = 'menunggu_supplier';
+        } else {
+            $statusBaru = 'ditolak';
+            $statusKlaim = 'menunggu_supplier';
+        }
+
+        $fresh->update([
+            'status' => $statusBaru,
+            'approved_by' => Auth::id(),
+            'approved_at' => now(),
+            'catatan_acc' => $catatanAcc,
+            'status_klaim' => $statusKlaim,
+        ]);
+
+        return [
+            'mode' => 'acc',
+            'status' => $statusBaru,
+            'lolos' => $totalLolos,
+            'rusak' => $totalRusak,
+            'kurang' => $totalKurang,
+            'salah' => $totalSalah,
+            'lebih' => $totalLebih,
+        ];
+    }
+
+    /**
+     * Tahap 3A (Solusi B): Admin ACC laporan QC Gudang -> barang lolos resmi masuk Stok Gudang Ready.
+     */
+    public function accAdmin(Request $r, Penerimaan $penerimaan)
+    {
+        $r->validate([
+            'catatan_acc' => 'nullable|string|max:500',
+        ]);
+
+        $ringkas = DB::transaction(function () use ($r, $penerimaan) {
+            $fresh = Penerimaan::with('verifier')->lockForUpdate()->findOrFail($penerimaan->id);
+            if ($fresh->status !== 'menunggu_acc') {
+                return null;
+            }
+
+            return self::terapkanAccKeStok($fresh, $r->catatan_acc ?: null);
+        });
+
+        if ($ringkas === null) {
+            return back()->withErrors(['acc' => 'Surat jalan ini tidak sedang dalam status Menunggu ACC Admin.']);
+        }
+
+        $pFresh = $penerimaan->fresh(['verifier', 'approver']);
+        WaNotifier::penerimaanHasilQC($pFresh);
+
+        if ($pFresh->verified_by && (int) $pFresh->verified_by !== (int) Auth::id()) {
+            AppNotification::kirimKeUser(
+                (int) $pFresh->verified_by,
+                'qc_disetujui',
+                'QC Disetujui Admin: '.$pFresh->no_surat_jalan,
+                "Admin menyetujui laporan QC Anda. {$ringkas['lolos']} pcs resmi masuk ke Stok Gudang Ready."
+                    .($pFresh->catatan_acc ? " Catatan Admin: {$pFresh->catatan_acc}" : ''),
+                '/gudang/penerimaan/'.$pFresh->id,
+                'info'
+            );
+        }
+
+        ActivityLog::catat('terima_acc', $pFresh->no_surat_jalan, "ACC Admin: {$ringkas['lolos']} pcs masuk Stok Gudang Ready (status: {$ringkas['status']})", 'stok', $ringkas['status'] === 'diverifikasi' ? 'info' : 'waspada', '/admin/penerimaan/'.$pFresh->id);
+
+        return redirect('/admin/penerimaan/'.$pFresh->id)->with('ok', "ACC berhasil! {$ringkas['lolos']} pcs resmi masuk ke Stok Gudang Ready. Anda sekarang bisa merilisnya ke katalog pembeli.");
+    }
+
+    /**
+     * Tahap 3B (Solusi B): Admin menolak laporan QC & meminta Staff Gudang melakukan hitung ulang fisik.
+     */
+    public function mintaHitungUlang(Request $r, Penerimaan $penerimaan)
+    {
+        $r->validate([
+            'catatan_acc' => 'required|string|min:5|max:500',
+        ]);
+
+        $ok = DB::transaction(function () use ($r, $penerimaan) {
+            $fresh = Penerimaan::lockForUpdate()->findOrFail($penerimaan->id);
+            if ($fresh->status !== 'menunggu_acc') {
+                return false;
+            }
+
+            $fresh->update([
+                'status' => 'hitung_ulang',
+                'approved_by' => Auth::id(),
+                'approved_at' => now(),
+                'catatan_acc' => trim($r->catatan_acc),
+            ]);
+
+            return true;
+        });
+
+        if (! $ok) {
+            return back()->withErrors(['acc' => 'Surat jalan ini tidak sedang dalam status Menunggu ACC Admin.']);
+        }
+
+        $pFresh = $penerimaan->fresh();
+        $targetUserId = $pFresh->verified_by ?: $pFresh->assigned_to;
+        if ($targetUserId) {
+            $targetUser = User::find($targetUserId);
+            if ($targetUser && $targetUser->role === 'gudang') {
+                AppNotification::kirimKeUser(
+                    (int) $targetUserId,
+                    'qc_hitung_ulang',
+                    'Perlu Hitung Ulang QC: '.$pFresh->no_surat_jalan,
+                    'Admin meminta pengecekan ulang: '.$pFresh->catatan_acc,
+                    '/gudang/penerimaan/'.$pFresh->id,
+                    'bahaya'
+                );
+            } else {
+                AppNotification::kirimKeRole(
+                    'gudang',
+                    'qc_hitung_ulang',
+                    'Perlu Hitung Ulang QC: '.$pFresh->no_surat_jalan,
+                    'Admin meminta pengecekan ulang: '.$pFresh->catatan_acc,
+                    '/gudang/penerimaan/'.$pFresh->id,
+                    'bahaya'
+                );
+            }
+        } else {
+            AppNotification::kirimKeRole(
+                'gudang',
+                'qc_hitung_ulang',
+                'Perlu Hitung Ulang QC: '.$pFresh->no_surat_jalan,
+                'Admin meminta pengecekan ulang: '.$pFresh->catatan_acc,
+                '/gudang/penerimaan/'.$pFresh->id,
+                'bahaya'
+            );
+        }
+
+        ActivityLog::catat('terima_hitung_ulang', $pFresh->no_surat_jalan, 'Diminta hitung ulang: '.$pFresh->catatan_acc, 'stok', 'waspada', '/admin/penerimaan/'.$pFresh->id);
+
+        return redirect('/admin/penerimaan/'.$pFresh->id)->with('ok', 'Permintaan hitung ulang dikirim ke Staff Gudang! Stok belum berubah.');
     }
 
     public function updateKlaim(Request $r, Penerimaan $penerimaan)
@@ -471,14 +627,14 @@ class PenerimaanController extends Controller
             'tindak_lanjut_at' => now(),
         ]);
 
-        ActivityLog::catat('klaim_supplier', $penerimaan->no_surat_jalan, 'Status klaim → '.$r->status_klaim, 'stok', null, '/admin/penerimaan/'.$penerimaan->id);
+        ActivityLog::catat('klaim_supplier', $penerimaan->no_surat_jalan, 'Status tindak lanjut → '.$r->status_klaim, 'stok', null, '/admin/penerimaan/'.$penerimaan->id);
 
-        return back()->with('ok', 'Status tindak lanjut klaim supplier diperbarui.');
+        return back()->with('ok', 'Catatan tindak lanjut selisih diperbarui.');
     }
 
     public function destroy(Penerimaan $penerimaan)
     {
-        abort_unless($penerimaan->status === 'dicatat', 400);
+        abort_unless($penerimaan->bisaDicekGudang(), 400);
         $penerimaan->items()->delete();
         $penerimaan->delete();
 

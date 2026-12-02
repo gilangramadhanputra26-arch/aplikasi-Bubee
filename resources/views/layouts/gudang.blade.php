@@ -42,7 +42,7 @@ body{background:#ecfdf5;font-family:'Plus Jakarta Sans',sans-serif;min-height:10
 @php
     $seg2 = request()->segment(2) ?? '';
     $gUserM = auth()->user();
-    $menungguCekBadgeM = \App\Models\Penerimaan::where('status', 'dicatat')
+    $menungguCekBadgeM = \App\Models\Penerimaan::whereIn('status', ['dicatat', 'hitung_ulang'])
         ->when($gUserM && $gUserM->role === 'gudang', fn ($q) => $q->where(fn ($w) => $w->whereNull('assigned_to')->orWhere('assigned_to', $gUserM->id)))
         ->count();
 @endphp

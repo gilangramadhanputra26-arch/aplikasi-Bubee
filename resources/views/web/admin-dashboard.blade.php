@@ -42,17 +42,17 @@
     @endif
 </div>
 
-{{-- STATUS GUDANG & KLAIM SUPPLIER --}}
-@if(($klaimAktif ?? 0) > 0 || ($stokSiapRilis ?? 0) > 0 || ($penerimaanMenunggu ?? 0) > 0)
-<div class="grid gap-3 mt-4 sm:grid-cols-3">
-    @if(($klaimAktif ?? 0) > 0)
-    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-4 bg-rose-50 border border-rose-200 hover:border-rose-400 transition block" style="text-decoration:none">
-        <div class="text-[10px] font-extrabold uppercase text-rose-600 inline-flex items-center gap-1">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            <span>Klaim Supplier Aktif</span>
+{{-- STATUS GUDANG & ACC KEDATANGAN --}}
+@if(($menungguAcc ?? 0) > 0 || ($stokSiapRilis ?? 0) > 0 || ($penerimaanMenunggu ?? 0) > 0 || ($klaimAktif ?? 0) > 0)
+<div class="grid gap-3 mt-4 sm:grid-cols-2 lg:grid-cols-4">
+    @if(($menungguAcc ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=acc" class="rounded-2xl p-4 bg-amber-50 border-2 border-amber-300 hover:border-amber-500 transition block" style="text-decoration:none">
+        <div class="text-[10px] font-extrabold uppercase text-amber-700 inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Menunggu ACC Admin</span>
         </div>
-        <div class="text-xl font-black text-rose-800 mt-0.5">{{ $klaimAktif }} Surat Jalan</div>
-        <div class="text-[11px] text-rose-700 mt-0.5">Ada barang rusak/kurang/salah dari QC Gudang →</div>
+        <div class="text-xl font-black text-amber-900 mt-0.5">{{ $menungguAcc }} Laporan QC</div>
+        <div class="text-[11px] text-amber-800 mt-0.5">Staff Gudang selesai cek — periksa & ACC →</div>
     </a>
     @endif
     @if(($stokSiapRilis ?? 0) > 0)
@@ -62,17 +62,27 @@
             <span>Siap Rilis ke Katalog</span>
         </div>
         <div class="text-xl font-black text-emerald-900 mt-0.5">{{ $stokSiapRilis }} Produk</div>
-        <div class="text-[11px] text-emerald-700 mt-0.5">Stok sudah lolos QC Gudang, menunggu rilis Admin →</div>
+        <div class="text-[11px] text-emerald-700 mt-0.5">Stok sudah di-ACC, siap dirilis ke katalog pembeli →</div>
     </a>
     @endif
     @if(($penerimaanMenunggu ?? 0) > 0)
     <a href="/admin/penerimaan?tab=menunggu" class="rounded-2xl p-4 bg-sky-50 border border-sky-200 hover:border-sky-400 transition block" style="text-decoration:none">
         <div class="text-[10px] font-extrabold uppercase text-sky-700 inline-flex items-center gap-1">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            <span>Menunggu Cek QC Gudang</span>
+            <span>Antre Cek QC Gudang</span>
         </div>
         <div class="text-xl font-black text-sky-900 mt-0.5">{{ $penerimaanMenunggu }} Surat Jalan</div>
-        <div class="text-[11px] text-sky-700 mt-0.5">Sudah dicatat Admin, antre dicek staff gudang →</div>
+        <div class="text-[11px] text-sky-700 mt-0.5">Menunggu pengecekan fisik / hitung ulang gudang →</div>
+    </a>
+    @endif
+    @if(($klaimAktif ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-4 bg-rose-50 border border-rose-200 hover:border-rose-400 transition block" style="text-decoration:none">
+        <div class="text-[10px] font-extrabold uppercase text-rose-600 inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Selisih Belum Tuntas</span>
+        </div>
+        <div class="text-xl font-black text-rose-800 mt-0.5">{{ $klaimAktif }} Surat Jalan</div>
+        <div class="text-[11px] text-rose-700 mt-0.5">Catatan selisih/rusak untuk tindak lanjut Admin →</div>
     </a>
     @endif
 </div>

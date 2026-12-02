@@ -83,12 +83,12 @@ main details>summary:hover{color:#7c3aed}
     <span>Stok & Barang</span>
 </a>
 @php
-    $klaimBadge = \App\Models\Penerimaan::whereIn('status', ['bermasalah', 'ditolak'])->whereIn('status_klaim', ['menunggu_supplier', 'diklaim'])->count();
+    $accBadge = \App\Models\Penerimaan::where('status', 'menunggu_acc')->count();
 @endphp
 <a href="/admin/penerimaan" class="{{ $seg2=='penerimaan'?'active':'' }}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
     <span class="flex-1">Barang Masuk</span>
-    @if($klaimBadge > 0)<span class="bg-rose-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full">{{ $klaimBadge }}</span>@endif
+    @if($accBadge > 0)<span class="bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full" title="Menunggu ACC Admin">{{ $accBadge }}</span>@endif
 </a>
 <a href="/admin/opname" class="{{ $seg2=='opname'?'active':'' }}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect width="8" height="4" x="8" y="3" rx="1"/><path d="m9 14 2 2 4-4"/></svg>

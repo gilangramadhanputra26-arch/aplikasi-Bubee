@@ -29,11 +29,8 @@ class GudangController extends Controller
 
     public function dashboard()
     {
-        $menungguQC = $this->penerimaanTerlihat()->where('status', 'dicatat')->count();
-        $bermasalah = $this->penerimaanTerlihat()
-            ->whereIn('status', ['bermasalah', 'ditolak'])
-            ->whereIn('status_klaim', ['menunggu_supplier', 'diklaim'])
-            ->count();
+        $menungguQC = $this->penerimaanTerlihat()->whereIn('status', ['dicatat', 'hitung_ulang'])->count();
+        $menungguAcc = $this->penerimaanTerlihat()->where('status', 'menunggu_acc')->count();
         $totalReadyGudang = (int) ProductVariant::sum('stok_gudang');
         $skuSiapRilis = Product::where('stok_gudang', '>', 0)->count();
         $katalogMenipis = Product::where('is_active', true)->where('stok', '<=', 10)->count();
@@ -41,7 +38,8 @@ class GudangController extends Controller
         $antrean = $this->penerimaanTerlihat()
             ->with(['user', 'assignee', 'items'])
             ->withCount('items')
-            ->where('status', 'dicatat')
+            ->whereIn('status', ['dicatat', 'hitung_ulang'])
+            ->orderByRaw("CASE WHEN status = 'hitung_ulang' THEN 0 ELSE 1 END")
             ->latest()
             ->take(6)
             ->get();
@@ -60,7 +58,7 @@ class GudangController extends Controller
 
         return web_view('gudang-dashboard', compact(
             'menungguQC',
-            'bermasalah',
+            'menungguAcc',
             'totalReadyGudang',
             'skuSiapRilis',
             'katalogMenipis',
@@ -76,11 +74,14 @@ class GudangController extends Controller
             'q' => 'nullable|string|max:80',
             'dari' => 'nullable|date',
             'sampai' => 'nullable|date',
-            'tab' => 'nullable|in:menunggu,bermasalah,sesuai,semua',
+            'tab' => 'nullable|in:menunggu,menunggu_acc,selesai,bermasalah,sesuai,semua',
         ]);
 
         $tab = $r->get('tab', 'menunggu');
-        if (! in_array($tab, ['menunggu', 'bermasalah', 'sesuai', 'semua'], true)) {
+        if ($tab === 'bermasalah' || $tab === 'sesuai') {
+            $tab = 'selesai';
+        }
+        if (! in_array($tab, ['menunggu', 'menunggu_acc', 'selesai', 'semua'], true)) {
             $tab = 'menunggu';
         }
         $q = trim((string) $r->get('q', ''));
@@ -100,18 +101,19 @@ class GudangController extends Controller
             ->when($sampai, fn ($query) => $query->where('created_at', '<=', $sampai.' 23:59:59'));
 
         $counts = [
-            'menunggu' => $baseQuery()->where('status', 'dicatat')->count(),
-            'bermasalah' => $baseQuery()->whereIn('status', ['bermasalah', 'ditolak'])->count(),
-            'sesuai' => $baseQuery()->where('status', 'diverifikasi')->count(),
+            'menunggu' => $baseQuery()->whereIn('status', ['dicatat', 'hitung_ulang'])->count(),
+            'menunggu_acc' => $baseQuery()->where('status', 'menunggu_acc')->count(),
+            'selesai' => $baseQuery()->whereIn('status', ['diverifikasi', 'bermasalah', 'ditolak'])->count(),
             'semua' => $baseQuery()->count(),
         ];
 
         $list = $baseQuery()
-            ->with(['user', 'assignee', 'verifier'])
+            ->with(['user', 'assignee', 'verifier', 'approver', 'items'])
             ->withCount('items')
-            ->when($tab === 'menunggu', fn ($x) => $x->where('status', 'dicatat'))
-            ->when($tab === 'bermasalah', fn ($x) => $x->whereIn('status', ['bermasalah', 'ditolak']))
-            ->when($tab === 'sesuai', fn ($x) => $x->where('status', 'diverifikasi'))
+            ->when($tab === 'menunggu', fn ($x) => $x->whereIn('status', ['dicatat', 'hitung_ulang']))
+            ->when($tab === 'menunggu_acc', fn ($x) => $x->where('status', 'menunggu_acc'))
+            ->when($tab === 'selesai', fn ($x) => $x->whereIn('status', ['diverifikasi', 'bermasalah', 'ditolak']))
+            ->orderByRaw("CASE WHEN status = 'hitung_ulang' THEN 0 WHEN status = 'dicatat' THEN 1 ELSE 2 END")
             ->latest()
             ->paginate(15)
             ->withQueryString();
@@ -122,14 +124,15 @@ class GudangController extends Controller
     public function penerimaanShow(Penerimaan $penerimaan)
     {
         abort_unless($penerimaan->bolehDiaksesGudang(Auth::user()), 403, 'Surat jalan ini ditugaskan ke petugas gudang lain.');
-        $penerimaan->load(['items.product', 'items.variant', 'user', 'assignee', 'verifier']);
+        $penerimaan->load(['items.product', 'items.variant', 'user', 'assignee', 'verifier', 'approver']);
 
         return web_view('gudang-penerimaan-detail', compact('penerimaan'));
     }
 
     public function penerimaanVerify(Request $r, Penerimaan $penerimaan)
     {
-        return PenerimaanController::prosesVerifikasiQC($r, $penerimaan, '/gudang/penerimaan/'.$penerimaan->id);
+        // Solusi B: QC dari Portal Gudang selalu masuk tahap Menunggu ACC Admin dulu
+        return PenerimaanController::prosesVerifikasiQC($r, $penerimaan, '/gudang/penerimaan/'.$penerimaan->id, false);
     }
 
     public function stok(Request $r)

@@ -60,13 +60,13 @@
 @endif
 </div>
 
-{{-- ALERT GUDANG & KLAIM --}}
-@if(($klaimAktif ?? 0) > 0 || ($stokSiapRilis ?? 0) > 0 || ($penerimaanMenunggu ?? 0) > 0)
+{{-- ALERT GUDANG & ACC KEDATANGAN --}}
+@if(($menungguAcc ?? 0) > 0 || ($stokSiapRilis ?? 0) > 0 || ($penerimaanMenunggu ?? 0) > 0 || ($klaimAktif ?? 0) > 0)
 <div class="grid gap-2 mt-3">
-    @if(($klaimAktif ?? 0) > 0)
-    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-3 bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2" style="text-decoration:none">
-        <span class="font-extrabold text-rose-800 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>{{ $klaimAktif }} Klaim Supplier Aktif (QC Bermasalah)</span>
-        <span class="font-bold text-rose-600 shrink-0">Cek →</span>
+    @if(($menungguAcc ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=acc" class="rounded-2xl p-3 bg-amber-50 border-2 border-amber-300 text-xs flex items-center justify-between gap-2" style="text-decoration:none">
+        <span class="font-extrabold text-amber-900 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>{{ $menungguAcc }} Laporan QC Menunggu ACC Admin</span>
+        <span class="font-extrabold text-amber-800 shrink-0">ACC →</span>
     </a>
     @endif
     @if(($stokSiapRilis ?? 0) > 0)
@@ -77,8 +77,14 @@
     @endif
     @if(($penerimaanMenunggu ?? 0) > 0)
     <a href="/admin/penerimaan?tab=menunggu" class="rounded-2xl p-3 bg-sky-50 border border-sky-200 text-xs flex items-center justify-between gap-2" style="text-decoration:none">
-        <span class="font-extrabold text-sky-800 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{{ $penerimaanMenunggu }} Surat Jalan Menunggu Cek Gudang</span>
+        <span class="font-extrabold text-sky-800 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{{ $penerimaanMenunggu }} Surat Jalan Antre Cek Gudang</span>
         <span class="font-bold text-sky-700 shrink-0">Lihat →</span>
+    </a>
+    @endif
+    @if(($klaimAktif ?? 0) > 0)
+    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-3 bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2" style="text-decoration:none">
+        <span class="font-extrabold text-rose-800 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>{{ $klaimAktif }} Selisih QC Belum Tuntas</span>
+        <span class="font-bold text-rose-600 shrink-0">Cek →</span>
     </a>
     @endif
 </div>
