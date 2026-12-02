@@ -82,7 +82,7 @@ class AuthController extends Controller
                 return redirect('/admin')->with('ok', 'Halo Admin '.$u->name.' 👋');
             }
             if ($u->role === 'gudang') {
-                return redirect('/gudang')->with('ok', 'Halo Tim Gudang '.$u->name.' 📦');
+                return redirect('/gudang')->with('ok', 'Halo Tim Gudang '.$u->name);
             }
             if ($u->role === 'reseller') {
                 $msg = $u->status_reseller === 'approved' ? 'Halo Reseller! Harga khusus aktif 🎉' : 'Akun reseller menunggu approval admin ⏳';

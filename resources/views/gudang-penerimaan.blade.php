@@ -35,7 +35,7 @@
     <a href="/gudang/penerimaan/{{ $p->id }}" class="block bg-white rounded-2xl shadow-card p-3.5 border border-slate-100" style="text-decoration:none">
         <div class="flex items-start justify-between gap-2">
             <div>
-                <div class="font-extrabold text-sm text-slate-900">{{ $p->no_surat_jalan }} @if($p->blind_count)<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[9px] border border-emerald-200">🔒 BLIND</span>@endif</div>
+                <div class="font-extrabold text-sm text-slate-900 inline-flex items-center gap-1 flex-wrap"><span>{{ $p->no_surat_jalan }}</span> @if($p->blind_count)<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[9px] border border-emerald-200"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>BLIND</span>@endif</div>
                 <div class="text-xs text-slate-500">{{ $p->supplier ?: 'Tanpa supplier' }} • {{ $p->items_count }} jenis • PIC: {{ $p->assignee->name ?? 'Semua' }}</div>
             </div>
             <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
@@ -46,7 +46,7 @@
         </div>
         @endif
         <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
-            <span>🕒 {{ $p->created_at->format('d M Y, H:i') }} WIB</span>
+            <span class="inline-flex items-center gap-1"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>{{ $p->created_at->format('d M Y, H:i') }} WIB</span></span>
             <span class="font-extrabold text-emerald-700">{{ $p->status === 'dicatat' ? 'Mulai Cek QC →' : 'Lihat Detail →' }}</span>
         </div>
     </a>

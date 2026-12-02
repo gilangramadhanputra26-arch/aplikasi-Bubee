@@ -91,7 +91,7 @@
                 <td class="px-4 py-3">
                     <div class="font-extrabold text-slate-900">{{ $p->no_surat_jalan }}</div>
                     @if($p->blind_count)
-                        <span class="inline-block mt-0.5 px-2 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">🔒 BLIND COUNT</span>
+                        <span class="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>BLIND COUNT</span></span>
                     @endif
                 </td>
                 <td class="px-4 py-3 text-xs text-slate-600">

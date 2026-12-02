@@ -34,7 +34,7 @@ $productsPayload = $products->map(function($p) {
     @csrf
 
     <div class="px-3 py-2 rounded-2xl bg-purple-50 border border-purple-200 text-[11px] font-bold text-purple-900 flex justify-between items-center">
-        <span>🕒 Dicatat:</span>
+        <span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Dicatat:</span></span>
         <span class="font-mono">{{ now()->format('d M Y • H:i') }} WIB</span>
     </div>
 
@@ -55,7 +55,7 @@ $productsPayload = $products->map(function($p) {
     <label class="flex items-start gap-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs">
         <input type="checkbox" name="blind_count" value="1" {{ old('blind_count', '1') == '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded">
         <div>
-            <div class="font-extrabold text-emerald-900">🔒 Mode Blind Count (Anti-Curang)</div>
+            <div class="font-extrabold text-emerald-900 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Mode Blind Count (Anti-Curang)</span></div>
             <div class="text-[10px] text-emerald-800">Sembunyikan angka klaim dari Staff Gudang agar wajib hitung fisik nyata.</div>
         </div>
     </label>

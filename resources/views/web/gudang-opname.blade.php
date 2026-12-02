@@ -20,7 +20,7 @@
         @if($sesiJalan)
         <a href="/gudang/opname/{{ $sesiJalan->id }}" class="block rounded-3xl p-5 text-white shadow-card hover:opacity-95 transition" style="background:linear-gradient(135deg,#065f46,#0d9488);text-decoration:none">
             <div class="flex items-center justify-between gap-2">
-                <span class="font-black text-lg">▶ Lanjutkan Sesi Gudang #{{ $sesiJalan->id }}</span>
+                <span class="font-black text-lg inline-flex items-center gap-2"><svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Lanjutkan Sesi Gudang #{{ $sesiJalan->id }}</span></span>
                 <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-extrabold uppercase">{{ $sesiJalan->cakupan }}</span>
             </div>
             <div class="text-xs text-emerald-100 mt-2">

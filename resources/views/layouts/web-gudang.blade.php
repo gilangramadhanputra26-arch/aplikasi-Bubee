@@ -137,7 +137,8 @@ main input[type=file]{cursor:pointer}
     @include('partials.inapp-notif-bell')
     @if($menungguCekBadge > 0)
     <a href="/gudang/penerimaan?tab=menunggu" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs shadow-sm" style="text-decoration:none">
-        <span>📦 {{ $menungguCekBadge }} Antrean QC</span>
+        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>
+        <span>{{ $menungguCekBadge }} Antrean QC</span>
     </a>
     @endif
     @if(auth()->check())

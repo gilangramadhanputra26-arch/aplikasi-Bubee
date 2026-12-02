@@ -7,7 +7,7 @@
 
 @if($sesiJalan)
 <a href="/gudang/opname/{{ $sesiJalan->id }}" class="block rounded-2xl p-4 text-white shadow-card mb-4" style="background:linear-gradient(135deg,#065f46,#0d9488);text-decoration:none">
-    <div class="font-extrabold text-sm">▶ Lanjutkan Sesi #{{ $sesiJalan->id }} ({{ $sesiJalan->cakupan }})</div>
+    <div class="font-extrabold text-sm inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 fill-current shrink-0" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>Lanjutkan Sesi #{{ $sesiJalan->id }} ({{ $sesiJalan->cakupan }})</span></div>
     <div class="text-xs text-emerald-100 mt-1">Terisi {{ $sesiJalan->terisi() }}/{{ $sesiJalan->total() }} varian • Tap untuk lanjut →</div>
 </a>
 @else

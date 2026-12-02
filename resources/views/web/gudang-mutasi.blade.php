@@ -57,7 +57,7 @@
                 <td class="px-4 py-3 text-xs text-slate-600">
                     {{ $m->keterangan }}
                     @if($m->foto_bukti)
-                        <a href="/storage/{{ $m->foto_bukti }}" target="_blank" class="ml-1.5 inline-block px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-extrabold text-[10px]" style="text-decoration:none">📷 Bukti ↗</a>
+                        <a href="/storage/{{ $m->foto_bukti }}" target="_blank" class="ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-extrabold text-[10px]" style="text-decoration:none"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Bukti</span></a>
                     @endif
                 </td>
             </tr>

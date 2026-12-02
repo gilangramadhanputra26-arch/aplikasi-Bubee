@@ -369,14 +369,14 @@ class GudangController extends Controller
             AppNotification::kirimKeRole(
                 'admin',
                 'opname_selisih',
-                ($hasil['minusPcs'] > 0 ? '⚠️ Selisih Kurang Opname Gudang #' : '📋 Penyesuaian Opname Gudang #').$sesi->id,
+                ($hasil['minusPcs'] > 0 ? 'Selisih Kurang Opname Gudang #' : 'Penyesuaian Opname Gudang #').$sesi->id,
                 'Oleh '.Auth::user()->name.": {$hasil['diubah']} varian berubah (berkurang −{$hasil['minusPcs']} pcs, bertambah +{$hasil['plusPcs']} pcs). Cek riwayat mutasi gudang.",
                 '/admin/mutasi?sumber=gudang',
                 $hasil['minusPcs'] > 0 ? 'bahaya' : 'waspada'
             );
         }
 
-        return redirect('/gudang/opname')->with('ok', "Opname gudang sesi #{$sesi->id} disahkan: {$hasil['diubah']} varian disesuaikan ✅");
+        return redirect('/gudang/opname')->with('ok', "Opname gudang sesi #{$sesi->id} disahkan: {$hasil['diubah']} varian disesuaikan.");
     }
 
     public function opnameBatal(OpnameSesi $sesi)
@@ -456,13 +456,13 @@ class GudangController extends Controller
             AppNotification::kirimKeRole(
                 'admin',
                 'stok_keluar_gudang',
-                '🚨 Stok Keluar Manual Gudang (−'.$qty.' pcs)',
+                'Stok Keluar Manual Gudang (−'.$qty.' pcs)',
                 Auth::user()->name." mencatat keluar {$qty} pcs {$namaProduk} • Alasan: ".strtoupper($r->alasan).($r->catatan ? " ({$r->catatan})" : '').'.',
                 '/admin/mutasi?sumber=gudang',
                 'bahaya'
             );
 
-            return redirect('/gudang/mutasi')->with('ok', 'Stok gudang keluar '.$qty.' pcs ('.$v->label().') tercatat & otomatis dilaporkan ke Admin ✅');
+            return redirect('/gudang/mutasi')->with('ok', 'Stok gudang keluar '.$qty.' pcs ('.$v->label().') tercatat & otomatis dilaporkan ke Admin.');
         });
     }
 

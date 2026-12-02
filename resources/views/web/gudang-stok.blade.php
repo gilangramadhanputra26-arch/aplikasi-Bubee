@@ -56,7 +56,7 @@
                 @if($p->foto)
                     <img src="/storage/{{ $p->foto }}" alt="{{ $p->nama }}" class="w-12 h-12 rounded-2xl object-cover border border-slate-100">
                 @else
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-black">📦</div>
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-100"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg></div>
                 @endif
                 <div>
                     <div class="font-extrabold text-sm text-slate-900">{{ $p->nama }}</div>

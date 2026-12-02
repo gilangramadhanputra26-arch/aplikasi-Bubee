@@ -43,7 +43,7 @@
 @php $sm = $p->statusMeta(); $km = $p->klaimMeta(); @endphp
 <a href="/admin/penerimaan/{{ $p->id }}" class="block glass rounded-3xl shadow-card p-4 mb-2 text-sm" style="text-decoration:none">
 <div class="flex justify-between items-start gap-2">
-    <div><b class="text-slate-900">{{ $p->no_surat_jalan }}</b> @if($p->blind_count)<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-800">🔒 BLIND</span>@endif</div>
+    <div><b class="text-slate-900">{{ $p->no_surat_jalan }}</b> @if($p->blind_count)<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-800"><svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>BLIND</span></span>@endif</div>
     <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
 </div>
 <div class="text-xs text-slate-500 mt-0.5">{{ $p->supplier ?: '-' }} • {{ $p->items_count }} item • PIC: {{ $p->assignee->name ?? 'Semua' }}</div>

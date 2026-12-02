@@ -325,7 +325,7 @@ class AdminController extends Controller
 
             ActivityLog::catat('rilis_katalog', $product->nama ?? '', $v->label().' +'.$qty.' pcs ke katalog', 'stok', null, '/admin/produk?view=kartu&q='.urlencode($product->nama ?? ''));
 
-            return back()->with('ok', $qty.' pcs '.$v->label().' berhasil dirilis ke Katalog Pembeli ✅');
+            return back()->with('ok', $qty.' pcs '.$v->label().' berhasil dirilis ke Katalog Pembeli.');
         });
     }
 
@@ -373,7 +373,7 @@ class AdminController extends Controller
 
             ActivityLog::catat('tarik_gudang', $v->product->nama ?? '', $v->label().' +'.$qty.' pcs ke gudang', 'stok', null, '/admin/produk');
 
-            return back()->with('ok', $qty.' pcs '.$v->label().' ditarik kembali ke Stok Gudang Ready ✅');
+            return back()->with('ok', $qty.' pcs '.$v->label().' ditarik kembali ke Stok Gudang Ready.');
         });
     }
 
@@ -428,7 +428,7 @@ class AdminController extends Controller
 
             ActivityLog::catat('rilis_katalog_semua', $product->nama, "+{$totalDirilis} pcs dirilis & produk ditayangkan (ON)", 'stok', null, '/admin/produk');
 
-            return back()->with('ok', "Berhasil merilis {$totalDirilis} pcs \"{$product->nama}\" ke Katalog Pembeli & produk aktif (ON) ✅");
+            return back()->with('ok', "Berhasil merilis {$totalDirilis} pcs \"{$product->nama}\" ke Katalog Pembeli & produk aktif (ON).");
         });
     }
 

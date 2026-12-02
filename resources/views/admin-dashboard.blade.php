@@ -64,21 +64,21 @@
 @if(($klaimAktif ?? 0) > 0 || ($stokSiapRilis ?? 0) > 0 || ($penerimaanMenunggu ?? 0) > 0)
 <div class="grid gap-2 mt-3">
     @if(($klaimAktif ?? 0) > 0)
-    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-3 bg-rose-50 border border-rose-200 text-xs flex items-center justify-between" style="text-decoration:none">
-        <span class="font-extrabold text-rose-800">⚠ {{ $klaimAktif }} Klaim Supplier Aktif (QC Bermasalah)</span>
-        <span class="font-bold text-rose-600">Cek →</span>
+    <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-3 bg-rose-50 border border-rose-200 text-xs flex items-center justify-between gap-2" style="text-decoration:none">
+        <span class="font-extrabold text-rose-800 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>{{ $klaimAktif }} Klaim Supplier Aktif (QC Bermasalah)</span>
+        <span class="font-bold text-rose-600 shrink-0">Cek →</span>
     </a>
     @endif
     @if(($stokSiapRilis ?? 0) > 0)
-    <a href="/admin/produk?filter=siap_rilis" class="rounded-2xl p-3 bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between" style="text-decoration:none">
-        <span class="font-extrabold text-emerald-800">📦 {{ $stokSiapRilis }} Produk Ready Gudang Siap Rilis</span>
-        <span class="font-bold text-emerald-700">Rilis →</span>
+    <a href="/admin/produk?filter=siap_rilis" class="rounded-2xl p-3 bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between gap-2" style="text-decoration:none">
+        <span class="font-extrabold text-emerald-800 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>{{ $stokSiapRilis }} Produk Ready Gudang Siap Rilis</span>
+        <span class="font-bold text-emerald-700 shrink-0">Rilis →</span>
     </a>
     @endif
     @if(($penerimaanMenunggu ?? 0) > 0)
-    <a href="/admin/penerimaan?tab=menunggu" class="rounded-2xl p-3 bg-sky-50 border border-sky-200 text-xs flex items-center justify-between" style="text-decoration:none">
-        <span class="font-extrabold text-sky-800">🕒 {{ $penerimaanMenunggu }} Surat Jalan Menunggu Cek Gudang</span>
-        <span class="font-bold text-sky-700">Lihat →</span>
+    <a href="/admin/penerimaan?tab=menunggu" class="rounded-2xl p-3 bg-sky-50 border border-sky-200 text-xs flex items-center justify-between gap-2" style="text-decoration:none">
+        <span class="font-extrabold text-sky-800 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{{ $penerimaanMenunggu }} Surat Jalan Menunggu Cek Gudang</span>
+        <span class="font-bold text-sky-700 shrink-0">Lihat →</span>
     </a>
     @endif
 </div>

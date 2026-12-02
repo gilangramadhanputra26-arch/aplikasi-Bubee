@@ -27,7 +27,10 @@
         <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-2">
             <div class="font-extrabold text-xs text-slate-900">Notifikasi Aplikasi</div>
             <div class="flex items-center gap-2">
-                <button type="button" id="btn-enable-browser-notif" class="hidden text-[10px] font-extrabold text-emerald-700 hover:underline cursor-pointer">🔔 Aktifkan Pop-up</button>
+                <button type="button" id="btn-enable-browser-notif" class="hidden inline-flex items-center gap-1 text-[10px] font-extrabold text-emerald-700 hover:underline cursor-pointer">
+                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span>Aktifkan Pop-up</span>
+                </button>
                 <form method="POST" action="/notif/baca-semua" class="m-0">
                     @csrf
                     <button type="submit" class="text-[10px] font-bold text-slate-500 hover:text-slate-800 cursor-pointer">Tandai dibaca</button>
@@ -40,8 +43,16 @@
             <form method="POST" action="/notif/{{ $n->id }}/baca" class="m-0">
                 @csrf
                 <button type="submit" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition cursor-pointer {{ $n->read_at === null ? 'bg-amber-50/60' : 'bg-white' }}">
-                    <div class="flex items-start gap-2">
-                        <span class="mt-1 w-2 h-2 rounded-full shrink-0 {{ $n->level === 'bahaya' ? 'bg-rose-500' : ($n->level === 'waspada' ? 'bg-amber-500' : 'bg-emerald-500') }}"></span>
+                    <div class="flex items-start gap-2.5">
+                        <span class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 {{ $n->level === 'bahaya' ? 'bg-rose-100 text-rose-600' : ($n->level === 'waspada' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700') }}">
+                            @if($n->tipe === 'tugas_qc')
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>
+                            @elseif($n->level === 'bahaya' || $n->level === 'waspada')
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            @else
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            @endif
+                        </span>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-extrabold text-slate-900 leading-snug">{{ $n->judul }}</div>
                             <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">{{ $n->pesan }}</div>
@@ -60,7 +71,9 @@
 {{-- TOAST MELAYANG REAL-TIME --}}
 <div id="inapp-live-toast" class="hidden fixed bottom-20 sm:bottom-5 right-4 z-[95] max-w-sm w-[calc(100vw-32px)] bg-slate-900 text-white rounded-2xl shadow-2xl border border-white/15 p-3.5">
     <div class="flex items-start gap-2.5">
-        <span class="text-lg leading-none">🔔</span>
+        <span class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </span>
         <div class="flex-1 min-w-0">
             <div id="inapp-toast-title" class="font-extrabold text-xs leading-snug"></div>
             <div id="inapp-toast-body" class="text-[11px] text-slate-300 mt-0.5 leading-snug"></div>
@@ -138,13 +151,18 @@
             return;
         }
         listEl.innerHTML = items.map(n => {
-            const dot = n.level === 'bahaya' ? 'bg-rose-500' : (n.level === 'waspada' ? 'bg-amber-500' : 'bg-emerald-500');
+            const box = n.level === 'bahaya' ? 'bg-rose-100 text-rose-600' : (n.level === 'waspada' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700');
+            const ic = n.tipe === 'tugas_qc'
+                ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>'
+                : (n.level === 'bahaya' || n.level === 'waspada'
+                    ? '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+                    : '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>');
             const bg = n.unread ? 'bg-amber-50/60' : 'bg-white';
             return `<form method="POST" action="/notif/${n.id}/baca" class="m-0">
                 <input type="hidden" name="_token" value="${escHtml(csrf)}">
                 <button type="submit" class="w-full text-left px-3.5 py-2.5 hover:bg-slate-50 transition cursor-pointer ${bg}">
-                    <div class="flex items-start gap-2">
-                        <span class="mt-1 w-2 h-2 rounded-full shrink-0 ${dot}"></span>
+                    <div class="flex items-start gap-2.5">
+                        <span class="mt-0.5 w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${box}">${ic}</span>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs font-extrabold text-slate-900 leading-snug">${escHtml(n.judul)}</div>
                             <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">${escHtml(n.pesan)}</div>

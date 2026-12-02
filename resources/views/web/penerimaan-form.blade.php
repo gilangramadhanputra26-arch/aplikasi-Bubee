@@ -47,7 +47,7 @@ $productsPayload = $products->map(function($p) {
 
         {{-- Info Waktu Server Otomatis (Anti-Manipulasi) --}}
         <div class="flex items-center justify-between flex-wrap gap-2 px-4 py-2.5 rounded-2xl bg-purple-50 border border-purple-200/70 text-xs text-purple-900">
-            <span class="font-bold">🕒 Waktu Pencatatan Otomatis Server (WIB):</span>
+            <span class="font-bold inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Waktu Pencatatan Otomatis Server (WIB):</span></span>
             <span class="font-mono font-extrabold">{{ now()->translatedFormat('l, d M Y • H:i') }} WIB</span>
         </div>
 
@@ -83,7 +83,7 @@ $productsPayload = $products->map(function($p) {
                 <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer select-none">
                     <input type="checkbox" name="blind_count" value="1" {{ old('blind_count', '1') == '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
                     <div class="text-xs">
-                        <div class="font-extrabold text-emerald-900">🔒 Aktifkan Mode Blind Count (Anti-Curang — Disarankan)</div>
+                        <div class="font-extrabold text-emerald-900 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Aktifkan Mode Blind Count (Anti-Curang — Disarankan)</span></div>
                         <div class="text-[11px] text-emerald-800 mt-0.5">Jumlah klaim surat jalan & foto surat jalan disembunyikan dari Staff Gudang. Petugas wajib menghitung fisik barang lalu sistem mencocokkan kurang/lebih secara otomatis.</div>
                     </div>
                 </label>

@@ -18,7 +18,7 @@
 <div class="max-w-2xl bg-white rounded-3xl shadow-card p-6 border border-slate-100">
     @if($products->isEmpty())
     <div class="text-center py-8">
-        <div class="text-3xl mb-2">📦</div>
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-2 border border-emerald-100"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg></div>
         <div class="font-extrabold text-sm text-slate-700">Belum ada stok di kantong Stok Gudang Ready</div>
         <div class="text-xs text-slate-400 mt-1">Stok akan muncul di sini setelah barang lolos QC pada menu <a href="/gudang/penerimaan" class="text-emerald-700 font-bold underline">Cek Kedatangan</a>.</div>
     </div>
@@ -58,12 +58,12 @@
         </div>
 
         <div>
-            <label id="sk-foto-lbl" class="block text-xs font-extrabold text-rose-700 mb-1">📷 Foto Bukti Barang (WAJIB, maks 2MB) *</label>
+            <label id="sk-foto-lbl" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-700 mb-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Foto Bukti Barang (WAJIB, maks 2MB) *</span></label>
             <input type="file" name="foto_bukti" id="sk-foto" accept="image/*" capture="environment" required class="w-full text-xs border border-rose-300 bg-rose-50/40 rounded-2xl px-3.5 py-2.5">
         </div>
 
         <div>
-            <label id="sk-cat-lbl" class="block text-xs font-extrabold text-slate-700 mb-1">Catatan / Kronologi Kejadian</label>
+            <label id="sk-cat-lbl" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-700 mb-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Catatan / Kronologi Kejadian</span></label>
             <input type="text" name="catatan" id="sk-catatan" value="{{ old('catatan') }}" maxlength="250" placeholder="Contoh: Jatuh saat pemindahan rak B2, tutup pecah" class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm">
         </div>
 
@@ -79,15 +79,17 @@
         const fotoLbl = document.getElementById('sk-foto-lbl');
         const cat = document.getElementById('sk-catatan');
         const catLbl = document.getElementById('sk-cat-lbl');
+        const camSvg = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+        const docSvg = '<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>';
         function syncSk() {
             const isHilang = alasan.value === 'hilang';
             foto.required = !isHilang;
-            fotoLbl.textContent = isHilang ? '📷 Foto Bukti Rak Kosong (opsional)' : '📷 Foto Bukti Barang (WAJIB, maks 2MB) *';
-            fotoLbl.className = 'block text-xs font-extrabold mb-1 ' + (isHilang ? 'text-slate-600' : 'text-rose-700');
+            fotoLbl.innerHTML = camSvg + '<span>' + (isHilang ? 'Foto Bukti Rak Kosong (opsional)' : 'Foto Bukti Barang (WAJIB, maks 2MB) *') + '</span>';
+            fotoLbl.className = 'inline-flex items-center gap-1.5 text-xs font-extrabold mb-1 ' + (isHilang ? 'text-slate-600' : 'text-rose-700');
             cat.required = isHilang;
             cat.minLength = isHilang ? 10 : 0;
-            catLbl.textContent = isHilang ? '📝 Kronologi Kehilangan (WAJIB minimal 10 karakter) *' : 'Catatan / Keterangan (opsional)';
-            catLbl.className = 'block text-xs font-extrabold mb-1 ' + (isHilang ? 'text-rose-700' : 'text-slate-700');
+            catLbl.innerHTML = docSvg + '<span>' + (isHilang ? 'Kronologi Kehilangan (WAJIB minimal 10 karakter) *' : 'Catatan / Keterangan (opsional)') + '</span>';
+            catLbl.className = 'inline-flex items-center gap-1.5 text-xs font-extrabold mb-1 ' + (isHilang ? 'text-rose-700' : 'text-slate-700');
         }
         alasan?.addEventListener('change', syncSk);
         syncSk();

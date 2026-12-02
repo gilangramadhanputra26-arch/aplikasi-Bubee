@@ -174,7 +174,7 @@ class PenerimaanController extends Controller
         });
 
         // Kirim Notifikasi Real-Time Langsung di Aplikasi ke Staff Gudang (100% gratis, tanpa bocorkan qty saat Blind Count!)
-        $modeLabel = $p->blind_count ? '🔒 Mode Blind Count' : 'Mode Normal';
+        $modeLabel = $p->blind_count ? 'Mode Blind Count' : 'Mode Normal';
         $pesanNotif = "Surat jalan {$p->no_surat_jalan} (".($p->supplier ?: 'Supplier').") • ".count($bersih)." jenis barang ({$modeLabel})."
             .($p->catatan_admin ? " Instruksi: {$p->catatan_admin}" : ' Silakan lakukan pengecekan fisik sekarang.');
 
@@ -182,7 +182,7 @@ class PenerimaanController extends Controller
             AppNotification::kirimKeUser(
                 (int) $p->assigned_to,
                 'tugas_qc',
-                '📦 Tugas Cek Kedatangan Baru: '.$p->no_surat_jalan,
+                'Tugas Cek Kedatangan Baru: '.$p->no_surat_jalan,
                 $pesanNotif,
                 '/gudang/penerimaan/'.$p->id,
                 'waspada'
@@ -191,7 +191,7 @@ class PenerimaanController extends Controller
             AppNotification::kirimKeRole(
                 'gudang',
                 'tugas_qc',
-                '📦 Kedatangan Barang Baru: '.$p->no_surat_jalan,
+                'Kedatangan Barang Baru: '.$p->no_surat_jalan,
                 $pesanNotif,
                 '/gudang/penerimaan/'.$p->id,
                 'waspada'
@@ -439,8 +439,8 @@ class PenerimaanController extends Controller
             'admin',
             $isBermasalah ? 'qc_bermasalah' : 'qc_sesuai',
             $isBermasalah
-                ? '⚠️ QC Bermasalah / Klaim: '.$pFresh->no_surat_jalan
-                : '✅ QC Sesuai (Siap Rilis): '.$pFresh->no_surat_jalan,
+                ? 'QC Bermasalah / Klaim: '.$pFresh->no_surat_jalan
+                : 'QC Sesuai (Siap Rilis): '.$pFresh->no_surat_jalan,
             "Petugas {$petugasNama} selesai cek fisik • {$ket}.",
             '/admin/penerimaan/'.$pFresh->id,
             $isBermasalah ? 'bahaya' : 'info'
@@ -450,9 +450,9 @@ class PenerimaanController extends Controller
         ActivityLog::catat('terima_verifikasi', $pFresh->no_surat_jalan, $ket, 'stok', $level, '/admin/penerimaan/'.$pFresh->id);
 
         $pesan = match ($ringkas['status']) {
-            'diverifikasi' => "QC Sesuai ✅ {$ringkas['lolos']} pcs otomatis masuk ke Stok Gudang Ready (menunggu Admin rilis ke katalog).",
-            'bermasalah' => "QC Diterima Sebagian ⚠️ {$ringkas['lolos']} pcs masuk Stok Gudang Ready; ketidaksesuaian otomatis dilaporkan ke Admin sebagai Klaim Supplier.",
-            default => 'QC Ditolak Semua ❌ 0 pcs masuk stok; tiket Klaim Supplier otomatis dibuat untuk Admin.',
+            'diverifikasi' => "QC Sesuai: {$ringkas['lolos']} pcs otomatis masuk ke Stok Gudang Ready (menunggu Admin rilis ke katalog).",
+            'bermasalah' => "QC Diterima Sebagian: {$ringkas['lolos']} pcs masuk Stok Gudang Ready; ketidaksesuaian otomatis dilaporkan ke Admin sebagai Klaim Supplier.",
+            default => 'QC Ditolak Semua: 0 pcs masuk stok; tiket Klaim Supplier otomatis dibuat untuk Admin.',
         };
 
         return redirect($redirectUrl)->with('ok', $pesan);
@@ -473,7 +473,7 @@ class PenerimaanController extends Controller
 
         ActivityLog::catat('klaim_supplier', $penerimaan->no_surat_jalan, 'Status klaim → '.$r->status_klaim, 'stok', null, '/admin/penerimaan/'.$penerimaan->id);
 
-        return back()->with('ok', 'Status tindak lanjut klaim supplier diperbarui ✅');
+        return back()->with('ok', 'Status tindak lanjut klaim supplier diperbarui.');
     }
 
     public function destroy(Penerimaan $penerimaan)

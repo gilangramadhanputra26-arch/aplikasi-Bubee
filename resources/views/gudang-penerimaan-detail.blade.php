@@ -13,23 +13,25 @@
         </div>
         <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
     </div>
-    @if($isBlind)<div class="mt-1"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-900">🔒 BLIND COUNT</span></div>@endif
-    <div class="text-[11px] text-slate-400 mt-1">
-        🕒 Dicatat: {{ $penerimaan->created_at->format('d M Y, H:i') }} WIB ({{ $penerimaan->user->name ?? '-' }})
-        @if($penerimaan->verifier)<br>✅ QC: {{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB ({{ $penerimaan->verifier->name }})@endif
+    @if($isBlind)<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-900"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>BLIND COUNT</span></span></div>@endif
+    <div class="text-[11px] text-slate-400 mt-1 space-y-0.5">
+        <div class="flex items-center gap-1"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Dicatat: {{ $penerimaan->created_at->format('d M Y, H:i') }} WIB ({{ $penerimaan->user->name ?? '-' }})</span></div>
+        @if($penerimaan->verifier)<div class="flex items-center gap-1 text-emerald-700"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>QC: {{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB ({{ $penerimaan->verifier->name }})</span></div>@endif
     </div>
 </div>
 
 @if($penerimaan->catatan_admin)
-<div class="rounded-2xl bg-purple-50 border border-purple-200 p-3 mb-3 text-xs text-purple-900">
-    <b>📝 Instruksi Admin:</b> {{ $penerimaan->catatan_admin }}
+<div class="rounded-2xl bg-purple-50 border border-purple-200 p-3 mb-3 text-xs text-purple-900 flex items-start gap-1.5">
+    <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <div><b>Instruksi Admin:</b> {{ $penerimaan->catatan_admin }}</div>
 </div>
 @endif
 
 @if($penerimaan->status === 'dicatat')
     @if($isBlind)
-    <div class="rounded-2xl bg-emerald-50 border border-emerald-300 p-3 mb-3 text-[11px] text-emerald-950">
-        <b>🔒 Mode Blind Count:</b> Angka surat jalan disembunyikan. Hitung fisik nyata barangnya. <b>Foto bukti WAJIB</b> jika ada Rusak/Salah!
+    <div class="rounded-2xl bg-emerald-50 border border-emerald-300 p-3 mb-3 text-[11px] text-emerald-950 flex items-start gap-1.5">
+        <svg class="w-3.5 h-3.5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <div><b>Mode Blind Count:</b> Angka surat jalan disembunyikan. Hitung fisik nyata barangnya. <b>Foto bukti WAJIB</b> jika ada Rusak/Salah!</div>
     </div>
 
     <form method="POST" action="/gudang/penerimaan/{{ $penerimaan->id }}/verifikasi" enctype="multipart/form-data" id="form-qc-bm" class="space-y-3">
@@ -72,7 +74,7 @@
             document.querySelectorAll('.qbm-row').forEach(r => {
                 const w = ((parseInt(r.querySelector('.qbm-rusak').value, 10) || 0) + (parseInt(r.querySelector('.qbm-salah').value, 10) || 0)) > 0;
                 r.querySelector('.qbm-foto').required = w;
-                r.querySelector('.qbm-flbl').innerHTML = w ? '<span class="text-rose-600 font-extrabold">📷 FOTO BUKTI WAJIB *</span>' : 'Foto Bukti (wajib bila rusak/salah)';
+                r.querySelector('.qbm-flbl').innerHTML = w ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB *</span></span>' : 'Foto Bukti (wajib bila rusak/salah)';
             });
         }
         document.querySelectorAll('.qbm-in').forEach(i => i.addEventListener('input', syncM));
@@ -130,15 +132,15 @@
                 const sum = l + ru + ku + sa;
                 const w = (ru + sa) > 0;
                 r.querySelector('.qm-foto').required = w;
-                r.querySelector('.qm-flbl').innerHTML = w ? '<span class="text-rose-600 font-extrabold">📷 FOTO BUKTI WAJIB *</span>' : 'Foto Bukti (wajib bila rusak/salah)';
+                r.querySelector('.qm-flbl').innerHTML = w ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB *</span></span>' : 'Foto Bukti (wajib bila rusak/salah)';
                 const pill = r.querySelector('.qc-pill-m');
                 if (sum === k) {
                     pill.className = 'qc-pill-m text-[11px] font-extrabold px-2.5 py-1 rounded-lg inline-block mb-2 ' + (ru+ku+sa===0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
-                    pill.textContent = (ru+ku+sa===0 ? '✓ Sesuai ' : '⚠ Ada Masalah ') + '(' + sum + '/' + k + ')';
+                    pill.textContent = (ru+ku+sa===0 ? 'Sesuai ' : 'Ada Masalah ') + '(' + sum + '/' + k + ')';
                 } else {
                     ok = false;
                     pill.className = 'qc-pill-m text-[11px] font-extrabold px-2.5 py-1 rounded-lg inline-block mb-2 bg-rose-100 text-rose-800';
-                    pill.textContent = '✕ Total ' + sum + ' ≠ Klaim ' + k;
+                    pill.textContent = 'Total ' + sum + ' ≠ Klaim ' + k;
                 }
             });
             btn.disabled = !ok;
@@ -175,7 +177,7 @@
         <div class="mt-1.5 text-[11px] text-slate-600">Rincian: Rusak {{ $it->qty_rusak }} • Kurang {{ $it->qty_kurang }} • Salah {{ $it->qty_salah }} • Lebih +{{ $it->qty_lebih }}</div>
         @endif
         @if($it->catatan)<div class="mt-1 text-[11px] text-slate-500">Catatan: {{ $it->catatan }}</div>@endif
-        @if($it->foto_bukti)<a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-block mt-1 text-emerald-700 font-bold underline">📷 Lihat Foto Bukti ↗</a>@endif
+        @if($it->foto_bukti)<a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-emerald-700 font-bold underline"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Lihat Foto Bukti ↗</span></a>@endif
     </div>
     @endforeach
 </div>

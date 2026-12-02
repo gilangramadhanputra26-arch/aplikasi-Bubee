@@ -15,18 +15,18 @@
             <span>{{ $penerimaan->no_surat_jalan }}</span>
             <span class="px-3 py-1 rounded-full text-xs font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
             @if($isBlind)
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300">🔒 BLIND COUNT</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-300"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>BLIND COUNT</span></span>
             @endif
         </h1>
-        <div class="text-xs text-slate-500 mt-1 space-y-0.5">
+        <div class="text-xs text-slate-500 mt-1 space-y-1">
             <div>
                 Supplier: <b class="text-slate-800">{{ $penerimaan->supplier ?: '-' }}</b>
                 • PIC: <b class="text-slate-800">{{ $penerimaan->assignee->name ?? 'Semua Staff Gudang' }}</b>
             </div>
-            <div>
-                🕒 Dicatat Admin: <b class="text-slate-800">{{ $penerimaan->created_at->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->user->name ?? '-' }})
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Dicatat Admin: <b class="text-slate-800">{{ $penerimaan->created_at->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->user->name ?? '-' }})</span>
                 @if($penerimaan->verifier)
-                    • ✅ Selesai QC: <b class="text-emerald-700">{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})
+                    <span class="inline-flex items-center gap-1 text-emerald-700"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Selesai QC: <b>{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})</span>
                 @endif
             </div>
         </div>
@@ -35,7 +35,7 @@
 
 @if($penerimaan->catatan_admin)
 <div class="rounded-2xl bg-purple-50 border border-purple-200 p-4 mb-4 text-xs text-purple-900">
-    <div class="font-extrabold uppercase text-[10px] tracking-wider text-purple-700">📝 Instruksi Khusus dari Admin</div>
+    <div class="font-extrabold uppercase text-[10px] tracking-wider text-purple-700 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Instruksi Khusus dari Admin</span></div>
     <div class="mt-1 font-semibold text-sm">{{ $penerimaan->catatan_admin }}</div>
 </div>
 @endif
@@ -44,7 +44,7 @@
     @if($isBlind)
     {{-- MODE BLIND COUNT (ANTI-CURANG): ANGKA KLAIM TIDAK DIKIRIM KE HTML BROWSER --}}
     <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4 mb-4 text-xs text-emerald-950">
-        <div class="font-extrabold text-sm">🔒 Mode Blind Count Aktif (Hitungan Fisik Murni)</div>
+        <div class="font-extrabold text-sm inline-flex items-center gap-1.5"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Mode Blind Count Aktif (Hitungan Fisik Murni)</span></div>
         <div class="mt-1 text-emerald-900 leading-relaxed">
             1. Jumlah klaim surat jalan <b>disembunyikan</b> oleh sistem. Hitung fisik barang secara nyata satu per satu.<br>
             2. Masukkan jumlah <b>Fisik Bagus</b>, <b>Fisik Rusak/Cacat</b>, dan <b>Salah Barang/Varian</b>. Sistem akan mencocokkan selisih kurang/lebih secara otomatis di server.<br>
@@ -72,8 +72,9 @@
                             @endif
                         </div>
                     </div>
-                    <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        🔒 Hitung Fisik Nyata
+                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Hitung Fisik Nyata</span>
                     </span>
                 </div>
 
@@ -131,7 +132,7 @@
                 const wajib = (rusak + salah) > 0;
                 foto.required = wajib;
                 if (wajib) {
-                    lbl.innerHTML = '<span class="text-rose-600 font-extrabold">📷 FOTO BUKTI WAJIB (ada rusak/salah!) *</span>';
+                    lbl.innerHTML = '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB (ada rusak/salah!) *</span></span>';
                     foto.classList.add('border-rose-400', 'bg-rose-50');
                 } else {
                     lbl.textContent = 'Foto Bukti (opsional bila semua bagus)';
@@ -156,7 +157,7 @@
                 1. Pastikan <b>Lolos + Rusak + Kurang + Salah = Klaim Surat Jalan</b> untuk setiap baris.<br>
                 2. <b>WAJIB unggah foto bukti</b> jika ada barang <b>Rusak</b> atau <b>Salah</b>.
                 @if($penerimaan->foto_surat_jalan)
-                    <br>3. <a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="font-extrabold underline">📄 Lihat Foto Surat Jalan Asli ↗</a>
+                    <br>3. <a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="inline-flex items-center gap-1 font-extrabold underline"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Lihat Foto Surat Jalan Asli ↗</span></a>
                 @endif
             </div>
         </div>
@@ -247,16 +248,16 @@
                 const flbl = row.querySelector('.foto-label-n');
                 const wajib = (rusak + salah) > 0;
                 foto.required = wajib;
-                flbl.innerHTML = wajib ? '<span class="text-rose-600 font-extrabold">📷 FOTO BUKTI WAJIB (ada rusak/salah!) *</span>' : 'Foto Bukti (wajib bila ada rusak/salah)';
+                flbl.innerHTML = wajib ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB (ada rusak/salah!) *</span></span>' : 'Foto Bukti (wajib bila ada rusak/salah)';
 
                 const pill = row.querySelector('.qc-status-pill');
                 if (sum === klaim) {
                     pill.className = 'qc-status-pill px-3 py-1.5 rounded-xl text-xs font-extrabold ' + (rusak+kurang+salah===0 && lebih===0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
-                    pill.textContent = (rusak+kurang+salah===0 && lebih===0 ? '✓ Sesuai ' : '⚠ Ada Selisih/Masalah ') + '(' + sum + '/' + klaim + ')';
+                    pill.textContent = (rusak+kurang+salah===0 && lebih===0 ? 'Sesuai ' : 'Ada Selisih/Masalah ') + '(' + sum + '/' + klaim + ')';
                 } else {
                     allValid = false;
                     pill.className = 'qc-status-pill px-3 py-1.5 rounded-xl text-xs font-extrabold bg-rose-100 text-rose-800';
-                    pill.textContent = '✕ Total ' + sum + ' ≠ Klaim ' + klaim;
+                    pill.textContent = 'Total ' + sum + ' ≠ Klaim ' + klaim;
                 }
             });
             document.getElementById('sum-lolos').textContent = tLolos;
@@ -333,7 +334,7 @@
                 <td class="px-4 py-3 text-xs text-slate-600">
                     <div>{{ $it->catatan ?: '-' }}</div>
                     @if($it->foto_bukti)
-                        <a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-block mt-1 text-emerald-700 font-bold underline">📷 Lihat Foto Bukti ↗</a>
+                        <a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-emerald-700 font-bold underline"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Lihat Foto Bukti ↗</span></a>
                     @endif
                 </td>
             </tr>

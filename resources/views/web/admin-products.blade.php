@@ -36,8 +36,8 @@
 </form>
 
 <div class="flex gap-1.5 text-[12px] font-bold mb-3 flex-wrap">
-@foreach(['semua'=>'Semua','siap_rilis'=>'📦 Siap Rilis ('.($ringkas['siap_rilis_sku'] ?? 0).')','kritis'=>'Kritis','habis'=>'Habis','nonaktif'=>'Off'] as $k=>$l)
-<a href="/admin/produk?filter={{ $k }}&q={{ $q }}&sort={{ $sort }}&view={{ $view ?? 'tabel' }}" class="px-3 py-1.5 rounded-full whitespace-nowrap {{ ($filter??'semua')===$k ? ($k==='siap_rilis' ? 'bg-emerald-700 text-white' : 'bg-purple-900 text-white') : ($k==='siap_rilis' && ($ringkas['siap_rilis_sku'] ?? 0) > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600') }}" style="text-decoration:none">{{ $l }}</a>
+@foreach(['semua'=>'Semua','siap_rilis'=>'Siap Rilis ('.($ringkas['siap_rilis_sku'] ?? 0).')','kritis'=>'Kritis','habis'=>'Habis','nonaktif'=>'Off'] as $k=>$l)
+<a href="/admin/produk?filter={{ $k }}&q={{ $q }}&sort={{ $sort }}&view={{ $view ?? 'tabel' }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full whitespace-nowrap {{ ($filter??'semua')===$k ? ($k==='siap_rilis' ? 'bg-emerald-700 text-white' : 'bg-purple-900 text-white') : ($k==='siap_rilis' && ($ringkas['siap_rilis_sku'] ?? 0) > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600') }}" style="text-decoration:none">@if($k==='siap_rilis')<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>@endif<span>{{ $l }}</span></a>
 @endforeach
 </div>
 
@@ -241,7 +241,7 @@
             @if(($p->stok_gudang ?? 0) > 0)
             <div class="mt-2 rounded-2xl bg-emerald-50 border border-emerald-200 p-2.5 flex items-center justify-between gap-2 flex-wrap">
                 <div class="text-xs text-emerald-900">
-                    <b>📦 {{ $p->stok_gudang }} pcs Ready di Gudang</b>
+                    <b class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg><span>{{ $p->stok_gudang }} pcs Ready di Gudang</span></b>
                     <div class="text-[10px] text-emerald-700">Belum tayang di katalog pembeli sampai Admin merilis.</div>
                 </div>
                 <form method="POST" action="/admin/produk/{{ $p->id }}/rilis-semua" onsubmit="return confirm('Rilis semua {{ $p->stok_gudang }} pcs ke Katalog & aktifkan (ON)?')">

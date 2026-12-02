@@ -26,7 +26,7 @@
             </div>
             <span class="shrink-0 px-2 py-0.5 rounded-lg font-black {{ $m->tipe === 'masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700' }}">{{ $m->tipe === 'masuk' ? '+' : '−' }}{{ $m->qty }}</span>
         </div>
-        <div class="text-[11px] text-slate-600 mt-1">{{ $m->keterangan }} @if($m->foto_bukti)<a href="/storage/{{ $m->foto_bukti }}" target="_blank" class="ml-1 text-amber-700 font-extrabold underline">📷 Bukti ↗</a>@endif</div>
+        <div class="text-[11px] text-slate-600 mt-1">{{ $m->keterangan }} @if($m->foto_bukti)<a href="/storage/{{ $m->foto_bukti }}" target="_blank" class="ml-1 inline-flex items-center gap-1 text-amber-700 font-extrabold underline"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Bukti</span></a>@endif</div>
         <div class="text-[10px] text-slate-400 mt-1 flex justify-between">
             <span>{{ $m->created_at->format('d M Y, H:i') }} WIB</span>
             <span>{{ $m->stok_sebelum }} → <b>{{ $m->stok_sesudah }}</b></span>

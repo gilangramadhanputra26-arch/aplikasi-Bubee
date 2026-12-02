@@ -47,21 +47,30 @@
 <div class="grid gap-3 mt-4 sm:grid-cols-3">
     @if(($klaimAktif ?? 0) > 0)
     <a href="/admin/penerimaan?tab=klaim" class="rounded-2xl p-4 bg-rose-50 border border-rose-200 hover:border-rose-400 transition block" style="text-decoration:none">
-        <div class="text-[10px] font-extrabold uppercase text-rose-600">⚠ Klaim Supplier Aktif</div>
+        <div class="text-[10px] font-extrabold uppercase text-rose-600 inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span>Klaim Supplier Aktif</span>
+        </div>
         <div class="text-xl font-black text-rose-800 mt-0.5">{{ $klaimAktif }} Surat Jalan</div>
         <div class="text-[11px] text-rose-700 mt-0.5">Ada barang rusak/kurang/salah dari QC Gudang →</div>
     </a>
     @endif
     @if(($stokSiapRilis ?? 0) > 0)
     <a href="/admin/produk?filter=siap_rilis" class="rounded-2xl p-4 bg-emerald-50 border border-emerald-200 hover:border-emerald-400 transition block" style="text-decoration:none">
-        <div class="text-[10px] font-extrabold uppercase text-emerald-700">📦 Siap Rilis ke Katalog</div>
+        <div class="text-[10px] font-extrabold uppercase text-emerald-700 inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9L12 3z"/><path d="M3.5 7.5 12 12l8.5-4.5"/><path d="M12 12v9"/></svg>
+            <span>Siap Rilis ke Katalog</span>
+        </div>
         <div class="text-xl font-black text-emerald-900 mt-0.5">{{ $stokSiapRilis }} Produk</div>
         <div class="text-[11px] text-emerald-700 mt-0.5">Stok sudah lolos QC Gudang, menunggu rilis Admin →</div>
     </a>
     @endif
     @if(($penerimaanMenunggu ?? 0) > 0)
     <a href="/admin/penerimaan?tab=menunggu" class="rounded-2xl p-4 bg-sky-50 border border-sky-200 hover:border-sky-400 transition block" style="text-decoration:none">
-        <div class="text-[10px] font-extrabold uppercase text-sky-700">🕒 Menunggu Cek QC Gudang</div>
+        <div class="text-[10px] font-extrabold uppercase text-sky-700 inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Menunggu Cek QC Gudang</span>
+        </div>
         <div class="text-xl font-black text-sky-900 mt-0.5">{{ $penerimaanMenunggu }} Surat Jalan</div>
         <div class="text-[11px] text-sky-700 mt-0.5">Sudah dicatat Admin, antre dicek staff gudang →</div>
     </a>

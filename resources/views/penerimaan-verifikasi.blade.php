@@ -13,16 +13,16 @@
         </div>
         <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
     </div>
-    @if($penerimaan->blind_count)<div class="mt-1"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">🔒 BLIND COUNT</span></div>@endif
-    <div class="text-[11px] text-slate-500 mt-1">🕒 Dicatat: <b>{{ $penerimaan->created_at->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->user->name ?? '-' }})</div>
+    @if($penerimaan->blind_count)<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>BLIND COUNT</span></span></div>@endif
+    <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-1"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Dicatat: <b>{{ $penerimaan->created_at->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->user->name ?? '-' }})</span></div>
     @if($penerimaan->verifier)
-    <div class="text-[11px] text-emerald-700 mt-0.5">✅ Selesai QC: <b>{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})</div>
+    <div class="text-[11px] text-emerald-700 mt-0.5 flex items-center gap-1"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Selesai QC: <b>{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})</span></div>
     @endif
     @if($penerimaan->catatan_admin)
-    <div class="text-[11px] text-purple-800 mt-1">📝 Instruksi: <b>{{ $penerimaan->catatan_admin }}</b></div>
+    <div class="text-[11px] text-purple-800 mt-1 flex items-center gap-1"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Instruksi: <b>{{ $penerimaan->catatan_admin }}</b></span></div>
     @endif
     @if($penerimaan->foto_surat_jalan)
-    <a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="inline-block text-[11px] font-extrabold text-purple-700 underline mt-1">📄 Lihat Foto Surat Jalan ↗</a>
+    <a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-extrabold text-purple-700 underline mt-1"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>Lihat Foto Surat Jalan ↗</span></a>
     @endif
 </div>
 
@@ -58,8 +58,9 @@
         <div class="font-extrabold text-sm text-slate-900">Tindak Lanjut Klaim Supplier</div>
         <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full font-extrabold {{ $km['bg'] }}">{{ $km['label'] }}</span>
     </div>
-    <a href="https://wa.me/?text={{ urlencode($penerimaan->teksBeritaAcaraWa()) }}" target="_blank" class="block text-center py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold" style="text-decoration:none">
-        💬 Kirim Berita Acara ke WA Supplier ↗
+    <a href="https://wa.me/?text={{ urlencode($penerimaan->teksBeritaAcaraWa()) }}" target="_blank" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold" style="text-decoration:none">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span>Kirim Berita Acara ke WA Supplier ↗</span>
     </a>
     <form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}/klaim" class="space-y-2">
         @csrf @method('PUT')
@@ -76,7 +77,7 @@
 
 @else
 <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-900 mb-3">
-    <b>🕒 Menunggu Cek QC Gudang.</b> Surat jalan sudah tampil di Portal Gudang.
+    <b class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Menunggu Cek QC Gudang.</span></b> Surat jalan sudah tampil di Portal Gudang.
     <a href="/gudang/penerimaan/{{ $penerimaan->id }}" class="block mt-2 text-center py-2 rounded-xl bg-emerald-600 text-white font-extrabold" style="text-decoration:none">Buka di Portal Gudang →</a>
 </div>
 <form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}" onsubmit="return confirm('Batalkan catatan kedatangan ini?')">@csrf @method('DELETE')
