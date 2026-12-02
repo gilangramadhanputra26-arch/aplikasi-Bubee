@@ -35,7 +35,12 @@
 <td class="px-4 py-2"><b>{{ $m->product->nama ?? '(terhapus)' }}</b> @if($m->variant)<span class="font-bold text-purple-700">({{ $m->variant->label() }})</span>@endif</td>
 <td class="px-4 py-2"><span class="font-extrabold px-2 py-1 rounded-xl {{ $m->tipe==='masuk'?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-600' }}">{{ $m->tipe==='masuk'?'+':'−' }}{{ $m->qty }}</span></td>
 <td class="px-4 py-2 text-xs text-slate-400 whitespace-nowrap">{{ $m->stok_sebelum }}→{{ $m->stok_sesudah }}</td>
-<td class="px-4 py-2 text-xs text-slate-500">{{ $m->keterangan }}</td>
+<td class="px-4 py-2 text-xs text-slate-500">
+    {{ $m->keterangan }}
+    @if($m->foto_bukti)
+        <a href="/storage/{{ $m->foto_bukti }}" target="_blank" class="ml-1.5 inline-block px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-extrabold text-[10px] hover:bg-amber-200" style="text-decoration:none">📷 Foto Bukti ↗</a>
+    @endif
+</td>
 </tr>@endforeach
 </tbody>
 </table>

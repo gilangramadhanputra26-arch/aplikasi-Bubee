@@ -10,19 +10,38 @@
         <h1 class="font-extrabold text-2xl text-slate-900 mt-1 flex items-center gap-2.5 flex-wrap">
             <span>{{ $penerimaan->no_surat_jalan }}</span>
             <span class="px-3 py-1 rounded-full text-xs font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
+            @if($penerimaan->blind_count)
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">🔒 BLIND COUNT</span>
+            @endif
         </h1>
-        <div class="text-xs text-slate-500 mt-1">
-            Supplier: <b class="text-slate-800">{{ $penerimaan->supplier ?: '-' }}</b>
-            • Dicatat: <b>{{ $penerimaan->user->name ?? '-' }}</b> ({{ $penerimaan->created_at->format('d M Y, H:i') }})
-            @if($penerimaan->verifier)
-                • Dicek QC: <b class="text-emerald-700">{{ $penerimaan->verifier->name }}</b> ({{ optional($penerimaan->verified_at)->format('d M Y, H:i') }})
+        <div class="text-xs text-slate-500 mt-1 space-y-0.5">
+            <div>
+                Supplier: <b class="text-slate-800">{{ $penerimaan->supplier ?: '-' }}</b>
+                • PIC Gudang: <b class="text-slate-800">{{ $penerimaan->assignee->name ?? 'Semua Staff Gudang' }}</b>
+            </div>
+            <div>
+                🕒 Dicatat Admin: <b class="text-slate-800">{{ $penerimaan->created_at->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->user->name ?? '-' }})
+                @if($penerimaan->verifier)
+                    • ✅ Selesai QC: <b class="text-emerald-700">{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})
+                @endif
+            </div>
+            @if($penerimaan->catatan_admin)
+                <div class="text-purple-800">📝 Instruksi Admin: <b>{{ $penerimaan->catatan_admin }}</b></div>
+            @endif
+            @if($penerimaan->foto_surat_jalan)
+                <div><a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="font-extrabold text-purple-700 underline">📄 Lihat Foto Surat Jalan Asli ↗</a></div>
             @endif
         </div>
     </div>
     @if($penerimaan->status === 'dicatat')
-    <a href="/gudang/penerimaan/{{ $penerimaan->id }}" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm" style="text-decoration:none">
-        Buka di Portal Gudang (QC) →
-    </a>
+    <div class="flex gap-2 flex-wrap">
+        <a href="https://wa.me/{{ \App\Services\WaNotifier::normalize($penerimaan->assignee->hp ?? '') }}?text={{ urlencode($penerimaan->teksTugasWa()) }}" target="_blank" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50" style="text-decoration:none">
+            💬 Kirim ke WA Petugas ↗
+        </a>
+        <a href="/gudang/penerimaan/{{ $penerimaan->id }}" class="px-4 py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm" style="text-decoration:none">
+            Buka di Portal Gudang (QC) →
+        </a>
+    </div>
     @endif
 </div>
 

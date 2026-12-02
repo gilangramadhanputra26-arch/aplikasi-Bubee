@@ -42,10 +42,16 @@ $productsPayload = $products->map(function($p) {
     </div>
     <div class="text-xs text-slate-500 mb-4">Langkah 1: isi surat jalan &rarr; cari barang & varian &rarr; isi kuantitas. Stok fisik gudang <b>belum bertambah</b> sampai verifikasi QC fisik selesai.</div>
 
-    <form method="POST" action="/admin/penerimaan" id="form-penerimaan" class="bg-white rounded-3xl shadow-card p-6 space-y-4 border border-slate-100">
+    <form method="POST" action="/admin/penerimaan" enctype="multipart/form-data" id="form-penerimaan" class="bg-white rounded-3xl shadow-card p-6 space-y-4 border border-slate-100">
         @csrf
 
-        {{-- Info Surat Jalan & Supplier --}}
+        {{-- Info Waktu Server Otomatis (Anti-Manipulasi) --}}
+        <div class="flex items-center justify-between flex-wrap gap-2 px-4 py-2.5 rounded-2xl bg-purple-50 border border-purple-200/70 text-xs text-purple-900">
+            <span class="font-bold">🕒 Waktu Pencatatan Otomatis Server (WIB):</span>
+            <span class="font-mono font-extrabold">{{ now()->translatedFormat('l, d M Y • H:i') }} WIB</span>
+        </div>
+
+        {{-- Info Surat Jalan, Supplier & Penugasan Gudang --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80">
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">No. Surat Jalan Supplier <span class="text-rose-500">*</span></label>
@@ -54,6 +60,33 @@ $productsPayload = $products->map(function($p) {
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Supplier / Ekspedisi (Opsional)</label>
                 <input name="supplier" placeholder="Contoh: TYESO Official / CV Maju Lancar" maxlength="100" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-purple-600 transition" value="{{ old('supplier') }}">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tugaskan ke Petugas Gudang (PIC)</label>
+                <select name="assigned_to" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition">
+                    <option value="">Semua Staff Gudang (Antrean Bersama)</option>
+                    @foreach($staffGudang ?? [] as $sg)
+                        <option value="{{ $sg->id }}" {{ (string) old('assigned_to') === (string) $sg->id ? 'selected' : '' }}>{{ $sg->name }} ({{ $sg->email }})</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Foto Surat Jalan Asli (Opsional, maks 2MB)</label>
+                <input type="file" name="foto_surat_jalan" accept="image/*" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700">
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Instruksi Khusus untuk Staff Gudang (Opsional)</label>
+                <input name="catatan_admin" placeholder="Contoh: Cek tutup tumbler warna hitam & pastikan segel dus ke-3 utuh" maxlength="500" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" value="{{ old('catatan_admin') }}">
+            </div>
+            <div class="md:col-span-2 pt-2 border-t border-slate-200/80">
+                <input type="hidden" name="blind_count" value="0">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer select-none">
+                    <input type="checkbox" name="blind_count" value="1" {{ old('blind_count', '1') == '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                    <div class="text-xs">
+                        <div class="font-extrabold text-emerald-900">🔒 Aktifkan Mode Blind Count (Anti-Curang — Disarankan)</div>
+                        <div class="text-[11px] text-emerald-800 mt-0.5">Jumlah klaim surat jalan & foto surat jalan disembunyikan dari Staff Gudang. Petugas wajib menghitung fisik barang lalu sistem mencocokkan kurang/lebih secara otomatis.</div>
+                    </div>
+                </label>
             </div>
         </div>
 

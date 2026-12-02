@@ -38,7 +38,7 @@
         <tbody class="divide-y divide-slate-100">
             @forelse($mutasi as $m)
             <tr>
-                <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">{{ $m->created_at->format('d M Y, H:i') }}</td>
+                <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap">{{ $m->created_at->format('d M Y, H:i') }} WIB</td>
                 <td class="px-4 py-3">
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase {{ ($m->sumber_stok ?? 'katalog') === 'gudang' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800' }}">
                         {{ ($m->sumber_stok ?? 'katalog') === 'gudang' ? 'GUDANG' : 'KATALOG' }}
@@ -54,7 +54,12 @@
                     </span>
                 </td>
                 <td class="px-3 py-3 text-center text-xs font-mono text-slate-600 whitespace-nowrap">{{ $m->stok_sebelum }} → <b>{{ $m->stok_sesudah }}</b></td>
-                <td class="px-4 py-3 text-xs text-slate-600">{{ $m->keterangan }}</td>
+                <td class="px-4 py-3 text-xs text-slate-600">
+                    {{ $m->keterangan }}
+                    @if($m->foto_bukti)
+                        <a href="/storage/{{ $m->foto_bukti }}" target="_blank" class="ml-1.5 inline-block px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-extrabold text-[10px]" style="text-decoration:none">📷 Bukti ↗</a>
+                    @endif
+                </td>
             </tr>
             @empty
             <tr>

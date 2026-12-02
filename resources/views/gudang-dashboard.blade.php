@@ -51,10 +51,11 @@
     @forelse($antrean as $p)
     <a href="/gudang/penerimaan/{{ $p->id }}" class="block p-3 rounded-2xl bg-slate-50 border border-slate-100 mb-2" style="text-decoration:none">
         <div class="flex items-center justify-between gap-2">
-            <b class="text-xs text-slate-900 truncate">{{ $p->no_surat_jalan }}</b>
+            <b class="text-xs text-slate-900 truncate">{{ $p->no_surat_jalan }} @if($p->blind_count)<span class="px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px]">🔒 BLIND</span>@endif</b>
             <span class="px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold shrink-0">Cek QC</span>
         </div>
-        <div class="text-[11px] text-slate-500 mt-0.5">{{ $p->supplier ?: 'Tanpa supplier' }} • {{ $p->items_count }} item ({{ $p->items->sum('qty_klaim') }} pcs)</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">{{ $p->supplier ?: 'Tanpa supplier' }} • @if($p->blind_count){{ $p->items_count }} jenis barang (Hitung Fisik)@else{{ $p->items_count }} item ({{ $p->items->sum('qty_klaim') }} pcs)@endif</div>
+        <div class="text-[10px] text-slate-400 mt-0.5">Dicatat: {{ $p->created_at->format('d M Y, H:i') }} WIB</div>
     </a>
     @empty
     <div class="text-center py-5 text-xs text-slate-400">Tidak ada antrean QC saat ini ✅</div>

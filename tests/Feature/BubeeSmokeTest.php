@@ -335,11 +335,14 @@ class BubeeSmokeTest extends TestCase
             'hasil' => [$item->id => ['lolos' => 8, 'rusak' => 1]],
         ])->assertSessionHasErrors('hasil');
         // QC sah: stok bertambah sejumlah lolos saja
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $hasil = [];
+        $fotos = [];
         foreach ($p->items as $it) {
             $hasil[$it->id] = ['lolos' => $it->qty_klaim - 1, 'rusak' => 1];
+            $fotos[$it->id] = \Illuminate\Http\UploadedFile::fake()->createWithContent('rusak_'.$it->id.'.png', $png);
         }
-        $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', ['hasil' => $hasil])->assertRedirect('/admin/penerimaan/'.$p->id);
+        $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', ['hasil' => $hasil, 'foto_bukti' => $fotos])->assertRedirect('/admin/penerimaan/'.$p->id);
         // Pendekatan 2: barang lolos masuk stok_gudang dulu, katalog tetap utuh sampai dirilis Admin
         $this->assertEquals(9, $m->fresh()->stok_gudang);
         $this->assertEquals($stokM, $m->fresh()->stok);

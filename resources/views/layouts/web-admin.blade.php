@@ -172,6 +172,7 @@ main details>summary:hover{color:#7c3aed}
 </div>
 
 <span style="flex:1"></span>
+@include('partials.inapp-notif-bell')
 @php $notifGagal = \App\Models\NotificationLog::where('status','!=','terkirim')->where('created_at','>=',now()->subDays(7))->count(); @endphp
 <a href="/admin/notifikasi" title="Notifikasi" class="inline-flex items-center justify-center relative hover:bg-white/20 transition active:scale-95" style="background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:7px 11px;text-decoration:none">
     <svg class="w-4.5 h-4.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>

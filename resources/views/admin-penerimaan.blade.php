@@ -8,30 +8,53 @@
     </span>
     <span>Barang Masuk & Klaim</span>
 </h1>
-<div class="text-xs text-slate-500 mb-2">Admin catat kedatangan → Tim Gudang cek fisik (QC) → lolos masuk Stok Gudang Ready.</div>
+<div class="text-xs text-slate-500 mb-2">Admin catat → Notif langsung ke Gudang → QC Blind Count → Stok Gudang Ready.</div>
 <a href="/admin/penerimaan/baru" class="flex items-center justify-center gap-2 bg-purple-900 text-white font-bold py-3 rounded-2xl text-sm mb-2 shadow-sm hover:bg-purple-800 transition" style="text-decoration:none">
     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
     <span>Catat Kedatangan Baru</span>
 </a>
 
+{{-- CARI & FILTER TANGGAL --}}
+@php $todayM = now()->format('Y-m-d'); $weekM = now()->subDays(6)->format('Y-m-d'); @endphp
+<form method="GET" action="/admin/penerimaan" class="glass rounded-2xl p-3 mb-2 space-y-2 text-xs">
+    <input type="hidden" name="tab" value="{{ $tab ?? 'semua' }}">
+    <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Cari No. SJ / Supplier / Produk..." class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-white">
+    <div class="grid grid-cols-2 gap-1.5">
+        <input type="date" name="dari" value="{{ $dari ?? '' }}" class="border border-slate-200 rounded-xl px-2 py-1.5 bg-white text-[11px]">
+        <input type="date" name="sampai" value="{{ $sampai ?? '' }}" class="border border-slate-200 rounded-xl px-2 py-1.5 bg-white text-[11px]">
+    </div>
+    <div class="flex gap-1.5 items-center flex-wrap">
+        <button type="submit" class="px-3 py-1.5 rounded-xl bg-purple-900 text-white font-extrabold">Filter</button>
+        <a href="/admin/penerimaan?tab={{ $tab ?? 'semua' }}&dari={{ $todayM }}&sampai={{ $todayM }}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold" style="text-decoration:none">Hari Ini</a>
+        <a href="/admin/penerimaan?tab={{ $tab ?? 'semua' }}&dari={{ $weekM }}&sampai={{ $todayM }}" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-600 font-bold" style="text-decoration:none">7 Hari</a>
+        @if(($q ?? '') !== '' || !empty($dari) || !empty($sampai))
+            <a href="/admin/penerimaan?tab={{ $tab ?? 'semua' }}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 font-bold" style="text-decoration:none">Reset</a>
+        @endif
+    </div>
+</form>
+
 <div class="flex gap-1.5 overflow-x-auto pb-2 mb-2">
     @foreach(['semua'=>'Semua ('.($counts['semua']??0).')','menunggu'=>'Antre QC ('.($counts['menunggu']??0).')','klaim'=>'Klaim ('.($counts['klaim']??0).')','sesuai'=>'Sesuai ('.($counts['sesuai']??0).')'] as $tk => $tl)
-        <a href="/admin/penerimaan?tab={{ $tk }}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold {{ ($tab ?? 'semua') === $tk ? 'bg-purple-900 text-white' : 'bg-slate-100 text-slate-600' }}" style="text-decoration:none">{{ $tl }}</a>
+        <a href="/admin/penerimaan?tab={{ $tk }}&q={{ urlencode($q ?? '') }}&dari={{ $dari ?? '' }}&sampai={{ $sampai ?? '' }}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold {{ ($tab ?? 'semua') === $tk ? 'bg-purple-900 text-white' : 'bg-slate-100 text-slate-600' }}" style="text-decoration:none">{{ $tl }}</a>
     @endforeach
 </div>
 
 @foreach($list as $p)
 @php $sm = $p->statusMeta(); $km = $p->klaimMeta(); @endphp
 <a href="/admin/penerimaan/{{ $p->id }}" class="block glass rounded-3xl shadow-card p-4 mb-2 text-sm" style="text-decoration:none">
-<div class="flex justify-between items-start gap-2"><b class="text-slate-900">{{ $p->no_surat_jalan }}</b>
-<span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full border {{ $sm['bg'] }}">{{ $sm['label'] }}</span></div>
-<div class="text-xs text-slate-500 mt-0.5">{{ $p->supplier ?: '-' }} • {{ $p->items_count }} item • {{ $p->created_at->format('d M H:i') }}</div>
+<div class="flex justify-between items-start gap-2">
+    <div><b class="text-slate-900">{{ $p->no_surat_jalan }}</b> @if($p->blind_count)<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-800">🔒 BLIND</span>@endif</div>
+    <span class="text-[9px] font-extrabold px-2 py-0.5 rounded-full border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
+</div>
+<div class="text-xs text-slate-500 mt-0.5">{{ $p->supplier ?: '-' }} • {{ $p->items_count }} item • PIC: {{ $p->assignee->name ?? 'Semua' }}</div>
+<div class="text-[11px] text-slate-500 mt-0.5">Dicatat: <b>{{ $p->created_at->format('d M Y, H:i') }} WIB</b></div>
+@if($p->verifier)<div class="text-[11px] text-emerald-700">QC: <b>{{ optional($p->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $p->verifier->name }})</div>@endif
 @if($p->adaMasalah())
 <div class="mt-1.5"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg {{ $km['bg'] }}">Klaim: {{ $km['label'] }}</span></div>
 @endif
 </a>
 @endforeach
-@if($list->isEmpty())<div class="glass rounded-3xl p-6 text-center text-xs text-slate-400">Tidak ada catatan kedatangan pada tab ini.</div>@endif
+@if($list->isEmpty())<div class="glass rounded-3xl p-6 text-center text-xs text-slate-400">Tidak ada catatan kedatangan untuk filter/tanggal ini.</div>@endif
 
 <div class="mt-3">{{ $list->links() }}</div>
 @endsection

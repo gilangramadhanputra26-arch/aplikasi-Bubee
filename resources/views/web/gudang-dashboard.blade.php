@@ -73,11 +73,19 @@
         @forelse($antrean as $p)
         <a href="/gudang/penerimaan/{{ $p->id }}" class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition mb-2" style="text-decoration:none">
             <div class="min-w-0">
-                <div class="font-extrabold text-sm text-slate-900 truncate">{{ $p->no_surat_jalan }}</div>
-                <div class="text-xs text-slate-500 mt-0.5">
-                    Supplier: <b>{{ $p->supplier ?: '-' }}</b> • {{ $p->items_count }} item ({{ $p->items->sum('qty_klaim') }} pcs)
+                <div class="font-extrabold text-sm text-slate-900 truncate flex items-center gap-1.5">
+                    <span>{{ $p->no_surat_jalan }}</span>
+                    @if($p->blind_count)<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-100 text-emerald-800">🔒 BLIND</span>@endif
                 </div>
-                <div class="text-[11px] text-slate-400 mt-0.5">Dicatat {{ $p->user->name ?? 'Admin' }} • {{ $p->created_at->format('d M Y, H:i') }}</div>
+                <div class="text-xs text-slate-500 mt-0.5">
+                    Supplier: <b>{{ $p->supplier ?: '-' }}</b> •
+                    @if($p->blind_count)
+                        {{ $p->items_count }} jenis barang (Hitung Fisik Wajib)
+                    @else
+                        {{ $p->items_count }} item ({{ $p->items->sum('qty_klaim') }} pcs)
+                    @endif
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Dicatat {{ $p->user->name ?? 'Admin' }} • {{ $p->created_at->format('d M Y, H:i') }} WIB</div>
             </div>
             <span class="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Periksa →</span>
         </a>

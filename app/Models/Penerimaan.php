@@ -10,10 +10,14 @@ class Penerimaan extends Model
 
     protected $fillable = [
         'user_id',
+        'assigned_to',
         'verified_by',
         'no_surat_jalan',
         'supplier',
+        'catatan_admin',
+        'foto_surat_jalan',
         'status',
+        'blind_count',
         'verified_at',
         'status_klaim',
         'catatan_klaim',
@@ -21,6 +25,7 @@ class Penerimaan extends Model
     ];
 
     protected $casts = [
+        'blind_count' => 'boolean',
         'verified_at' => 'datetime',
         'tindak_lanjut_at' => 'datetime',
     ];
@@ -35,9 +40,52 @@ class Penerimaan extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function assignee()
+    {
+        return $this->belongsTo(User::class, 'assigned_to');
+    }
+
     public function verifier()
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function bolehDiaksesGudang(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        if ($user->role === 'admin') {
+            return true;
+        }
+        if ($user->role !== 'gudang') {
+            return false;
+        }
+
+        return $this->assigned_to === null || (int) $this->assigned_to === (int) $user->id;
+    }
+
+    public function teksTugasWa(): string
+    {
+        $this->loadMissing('items.product', 'items.variant', 'assignee');
+        $baris = [];
+        foreach ($this->items as $idx => $it) {
+            $nama = ($it->product->nama ?? 'Barang').($it->variant ? ' ('.$it->variant->label().')' : '');
+            if ($this->blind_count) {
+                $baris[] = ($idx + 1).". {$nama} [Hitung Fisik - Blind Count]";
+            } else {
+                $baris[] = ($idx + 1).". {$nama} — Klaim: {$it->qty_klaim} pcs";
+            }
+        }
+
+        return 'Halo '.($this->assignee->name ?? 'Tim Gudang').",\n\n"
+            ."Ada tugas *Cek Kedatangan (QC)* baru dari Admin:\n"
+            ."No. Surat Jalan: *{$this->no_surat_jalan}*\n"
+            .'Supplier: '.($this->supplier ?: '-')."\n"
+            .'Dicatat: '.$this->created_at->format('d M Y, H:i')." WIB\n"
+            .($this->catatan_admin ? "Instruksi Admin: {$this->catatan_admin}\n" : '')
+            ."Daftar barang:\n".implode("\n", $baris)
+            ."\n\nSilakan cek fisik di Portal Gudang (/gudang/penerimaan/{$this->id}).";
     }
 
     public function adaMasalah(): bool

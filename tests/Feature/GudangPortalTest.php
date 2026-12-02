@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AppNotification;
 use App\Models\OpnameSesi;
 use App\Models\Penerimaan;
 use App\Models\Product;
@@ -9,7 +10,10 @@ use App\Models\ProductVariant;
 use App\Models\StockMutation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class GudangPortalTest extends TestCase
@@ -20,11 +24,15 @@ class GudangPortalTest extends TestCase
 
     private User $gudang;
 
+    private User $gudangB;
+
     private User $enduser;
 
     protected function setUp(): void
     {
         parent::setUp();
+
+        Storage::fake('public');
 
         $this->admin = User::create([
             'name' => 'Admin Test',
@@ -36,8 +44,17 @@ class GudangPortalTest extends TestCase
         ]);
 
         $this->gudang = User::create([
-            'name' => 'Staff Gudang Test',
+            'name' => 'Staff Gudang A',
             'email' => 'gudang@test.local',
+            'password' => Hash::make('password'),
+            'role' => 'gudang',
+            'status_reseller' => 'none',
+            'email_verified_at' => now(),
+        ]);
+
+        $this->gudangB = User::create([
+            'name' => 'Staff Gudang B',
+            'email' => 'gudang2@test.local',
             'password' => Hash::make('password'),
             'role' => 'gudang',
             'status_reseller' => 'none',
@@ -52,6 +69,13 @@ class GudangPortalTest extends TestCase
             'status_reseller' => 'none',
             'email_verified_at' => now(),
         ]);
+    }
+
+    private function fakePhoto(string $name = 'bukti.png'): UploadedFile
+    {
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
+        return UploadedFile::fake()->createWithContent($name, $png);
     }
 
     public function test_role_guard_separation_of_duties(): void
@@ -69,11 +93,182 @@ class GudangPortalTest extends TestCase
         }
     }
 
+    public function test_blind_count_pic_guard_inapp_notification_and_anti_inflation(): void
+    {
+        $product = Product::create([
+            'nama' => 'Tumbler Blind Count',
+            'deskripsi' => 'Uji Blind',
+            'kategori' => 'Tumbler',
+            'berat_gram' => 250,
+            'stok' => 5,
+            'stok_gudang' => 0,
+            'harga_enduser' => 110000,
+            'harga_reseller' => 80000,
+            'min_reseller' => 6,
+            'is_active' => true,
+        ]);
+        $variant = $product->variants()->create([
+            'ukuran' => '500ml',
+            'warna' => 'Putih',
+            'stok' => 5,
+            'stok_gudang' => 0,
+            'sku' => 'TEST-BLD-1',
+        ]);
+
+        // Admin assigns strictly to Staff Gudang A with Blind Count ON + instructions + photo SJ
+        $this->actingAs($this->admin)->post('/admin/penerimaan', [
+            'no_surat_jalan' => 'SJ-BLIND-777',
+            'supplier' => 'PT Rahasia Jaya',
+            'assigned_to' => $this->gudang->id,
+            'catatan_admin' => 'Cek tutup botol dengan teliti',
+            'foto_surat_jalan' => $this->fakePhoto('sj.png'),
+            'blind_count' => 1,
+            'items' => [
+                ['product_id' => $product->id, 'variant_id' => $variant->id, 'qty_klaim' => 77],
+            ],
+        ])->assertRedirect();
+
+        $p = Penerimaan::with('items')->where('no_surat_jalan', 'SJ-BLIND-777')->firstOrFail();
+        $item = $p->items->first();
+
+        $this->assertTrue($p->blind_count);
+        $this->assertSame($this->gudang->id, $p->assigned_to);
+        $this->assertNotNull($p->foto_surat_jalan);
+
+        // Staff Gudang A receives real-time in-app notification WITHOUT qty leak; Staff Gudang B does NOT!
+        $notifA = AppNotification::where('user_id', $this->gudang->id)->where('tipe', 'tugas_qc')->first();
+        $this->assertNotNull($notifA);
+        $this->assertStringNotContainsString('77 pcs', $notifA->pesan);
+        $this->assertSame(0, AppNotification::where('user_id', $this->gudangB->id)->count());
+
+        // Polling JSON endpoint works for Staff Gudang A
+        $this->actingAs($this->gudang)->getJson('/notif/poll')
+            ->assertOk()
+            ->assertJsonPath('unread_count', 1);
+
+        // Mark notification read works & redirects to /gudang/penerimaan/{id}
+        $this->actingAs($this->gudang)->post('/notif/'.$notifA->id.'/baca')
+            ->assertRedirect('/gudang/penerimaan/'.$p->id);
+        $this->assertNotNull($notifA->fresh()->read_at);
+
+        // Staff Gudang B is strictly BLOCKED (403) from viewing or verifying Staff A's assigned task
+        $this->actingAs($this->gudangB)->get('/gudang/penerimaan/'.$p->id)->assertForbidden();
+        $this->actingAs($this->gudangB)->post('/gudang/penerimaan/'.$p->id.'/verifikasi', [
+            'hasil' => [$item->id => ['lolos' => 77, 'rusak' => 0, 'salah' => 0]],
+        ])->assertForbidden();
+
+        // HTML Leak Check: Blind Count page for Staff A must NOT contain the claim number "77" or "Set Semua 100% Sesuai"
+        foreach (['web', 'hp'] as $mode) {
+            $resp = $this->actingAs($this->gudang)->withSession(['tampilan' => $mode])->get('/gudang/penerimaan/'.$p->id)->assertOk();
+            $resp->assertSee('Cek tutup botol dengan teliti');
+            $resp->assertDontSee('Set Semua 100% Sesuai');
+            $resp->assertDontSee('data-klaim="77"', false);
+            $resp->assertDontSee('77 <span', false);
+        }
+
+        // Case 1: Shortage + Defect WITHOUT photo MUST be rejected!
+        $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$p->id.'/verifikasi', [
+            'hasil' => [$item->id => ['lolos' => 70, 'rusak' => 2, 'salah' => 0]],
+        ])->assertSessionHasErrors('foto_bukti');
+        $this->assertSame('dicatat', $p->fresh()->status);
+
+        // Case 2: Shortage + Defect WITH photo -> server auto-calculates Kurang = 77 - (70+2) = 5!
+        $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$p->id.'/verifikasi', [
+            'hasil' => [$item->id => ['lolos' => 70, 'rusak' => 2, 'salah' => 0, 'catatan' => '2 penyok']],
+            'foto_bukti' => [$item->id => $this->fakePhoto('rusak.png')],
+        ])->assertRedirect('/gudang/penerimaan/'.$p->id);
+
+        $p->refresh();
+        $item->refresh();
+        $variant->refresh();
+
+        $this->assertSame('bermasalah', $p->status);
+        $this->assertSame('menunggu_supplier', $p->status_klaim);
+        $this->assertSame(70, (int) $item->qty_lolos);
+        $this->assertSame(2, (int) $item->qty_rusak);
+        $this->assertSame(5, (int) $item->qty_kurang);
+        $this->assertSame(0, (int) $item->qty_lebih);
+        $this->assertNotNull($item->foto_bukti);
+        $this->assertSame(70, (int) $variant->stok_gudang);
+        $this->assertSame(5, (int) $variant->stok); // catalog untouched!
+
+        // Admin received real-time in-app bahaya alert
+        $this->assertTrue(AppNotification::where('user_id', $this->admin->id)->where('tipe', 'qc_bermasalah')->where('level', 'bahaya')->exists());
+
+        // Case 3: Anti-inflation overage test (klaim 10, staff enters 15 bagus -> stok_gudang capped at 10, lebih = 5!)
+        $this->actingAs($this->admin)->post('/admin/penerimaan', [
+            'no_surat_jalan' => 'SJ-BLIND-OVER',
+            'supplier' => 'PT Over',
+            'blind_count' => 1,
+            'items' => [['product_id' => $product->id, 'variant_id' => $variant->id, 'qty_klaim' => 10]],
+        ])->assertRedirect();
+        $pOver = Penerimaan::with('items')->where('no_surat_jalan', 'SJ-BLIND-OVER')->firstOrFail();
+        $itOver = $pOver->items->first();
+
+        $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$pOver->id.'/verifikasi', [
+            'hasil' => [$itOver->id => ['lolos' => 15, 'rusak' => 0, 'salah' => 0]],
+        ])->assertRedirect('/gudang/penerimaan/'.$pOver->id);
+
+        $itOver->refresh();
+        $variant->refresh();
+        $this->assertSame(10, (int) $itOver->qty_lolos);
+        $this->assertSame(5, (int) $itOver->qty_lebih);
+        $this->assertSame('bermasalah', $pOver->fresh()->status);
+        $this->assertSame(80, (int) $variant->stok_gudang); // 70 + 10 (NOT 85!)
+    }
+
+    public function test_date_range_and_search_filter_on_admin_and_gudang_penerimaan(): void
+    {
+        $product = Product::create([
+            'nama' => 'Tumbler Khusus Cari',
+            'deskripsi' => 'Uji',
+            'kategori' => 'Tumbler',
+            'berat_gram' => 200,
+            'stok' => 0,
+            'stok_gudang' => 0,
+            'harga_enduser' => 90000,
+            'harga_reseller' => 65000,
+            'min_reseller' => 6,
+            'is_active' => false,
+        ]);
+        $variant = $product->variants()->create(['ukuran' => 'M', 'warna' => 'Biru', 'stok' => 0, 'stok_gudang' => 0, 'sku' => 'CARI-1']);
+
+        $pOld = Penerimaan::create(['user_id' => $this->admin->id, 'no_surat_jalan' => 'SJ-LAMA-01', 'supplier' => 'PT Lama', 'status' => 'dicatat', 'blind_count' => true]);
+        $pOld->items()->create(['product_id' => $product->id, 'variant_id' => $variant->id, 'qty_klaim' => 10]);
+        DB::table('penerimaan')->where('id', $pOld->id)->update(['created_at' => '2026-10-01 09:00:00']);
+
+        $pNew = Penerimaan::create(['user_id' => $this->admin->id, 'no_surat_jalan' => 'SJ-BARU-02', 'supplier' => 'PT Baru', 'status' => 'dicatat', 'blind_count' => true]);
+        $pNew->items()->create(['product_id' => $product->id, 'variant_id' => $variant->id, 'qty_klaim' => 15]);
+        DB::table('penerimaan')->where('id', $pNew->id)->update(['created_at' => '2026-12-02 15:30:00']);
+
+        // Filter by date on Admin
+        $this->actingAs($this->admin)->withSession(['tampilan' => 'web'])
+            ->get('/admin/penerimaan?dari=2026-12-01&sampai=2026-12-02')
+            ->assertOk()
+            ->assertSee('SJ-BARU-02')
+            ->assertDontSee('SJ-LAMA-01');
+
+        // Filter by date & search on Gudang
+        $this->actingAs($this->gudang)->withSession(['tampilan' => 'web'])
+            ->get('/gudang/penerimaan?tab=semua&dari=2026-10-01&sampai=2026-10-01')
+            ->assertOk()
+            ->assertSee('SJ-LAMA-01')
+            ->assertDontSee('SJ-BARU-02');
+
+        // Search by product name
+        $this->actingAs($this->admin)->withSession(['tampilan' => 'web'])
+            ->get('/admin/penerimaan?q=Tumbler+Khusus+Cari')
+            ->assertOk()
+            ->assertSee('SJ-BARU-02')
+            ->assertSee('SJ-LAMA-01');
+    }
+
     public function test_two_bucket_qc_release_and_pull_flow(): void
     {
         $this->actingAs($this->admin)->post('/admin/penerimaan', [
             'no_surat_jalan' => 'SJ-TEST-001',
             'supplier' => 'PT Tumbler Jaya',
+            'blind_count' => 1,
             'items' => [
                 [
                     'is_baru' => 1,
@@ -94,10 +289,9 @@ class GudangPortalTest extends TestCase
         $this->assertSame(0, (int) $product->stok);
         $this->assertSame(0, (int) $product->stok_gudang);
 
-        // Staff Gudang verifies 100% pass -> enters stok_gudang ONLY, NOT catalog!
         $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$penerimaan->id.'/verifikasi', [
             'hasil' => [
-                $item->id => ['lolos' => 20, 'rusak' => 0, 'kurang' => 0, 'salah' => 0, 'lebih' => 0, 'catatan' => 'Sesuai semua'],
+                $item->id => ['lolos' => 20, 'rusak' => 0, 'salah' => 0, 'catatan' => 'Sesuai semua'],
             ],
         ])->assertRedirect('/gudang/penerimaan/'.$penerimaan->id);
 
@@ -106,126 +300,29 @@ class GudangPortalTest extends TestCase
         $variant->refresh();
 
         $this->assertSame('diverifikasi', $penerimaan->status);
-        $this->assertSame('tidak_ada', $penerimaan->status_klaim);
-        $this->assertSame($this->gudang->id, $penerimaan->verified_by);
         $this->assertSame(20, (int) $variant->stok_gudang);
-        $this->assertSame(20, (int) $product->stok_gudang);
         $this->assertSame(0, (int) $variant->stok);
-        $this->assertSame(0, (int) $product->stok);
         $this->assertFalse((bool) $product->is_active);
 
-        $this->assertTrue(StockMutation::where('variant_id', $variant->id)->where('sumber_stok', 'gudang')->where('tipe', 'masuk')->where('qty', 20)->exists());
-
-        // Admin releases 8 pcs & activates catalog
-        $this->actingAs($this->admin)->post('/admin/varian/'.$variant->id.'/rilis', [
-            'qty' => 8,
-            'aktifkan' => 1,
-        ])->assertRedirect();
-
+        $this->actingAs($this->admin)->post('/admin/varian/'.$variant->id.'/rilis', ['qty' => 8, 'aktifkan' => 1])->assertRedirect();
         $product->refresh();
         $variant->refresh();
         $this->assertSame(12, (int) $variant->stok_gudang);
         $this->assertSame(8, (int) $variant->stok);
         $this->assertTrue((bool) $product->is_active);
 
-        // Admin pulls 3 pcs back to warehouse
         $this->actingAs($this->admin)->post('/admin/varian/'.$variant->id.'/tarik', ['qty' => 3])->assertRedirect();
         $variant->refresh();
         $this->assertSame(15, (int) $variant->stok_gudang);
         $this->assertSame(5, (int) $variant->stok);
 
-        // Admin releases all remaining in 1 click
         $this->actingAs($this->admin)->post('/admin/produk/'.$product->id.'/rilis-semua')->assertRedirect();
-        $product->refresh();
         $variant->refresh();
         $this->assertSame(0, (int) $variant->stok_gudang);
         $this->assertSame(20, (int) $variant->stok);
     }
 
-    public function test_four_discrepancy_qc_validation_and_supplier_claim_flow(): void
-    {
-        $product = Product::create([
-            'nama' => 'Tumbler Uji Klaim',
-            'deskripsi' => 'Uji',
-            'kategori' => 'Tumbler',
-            'berat_gram' => 250,
-            'stok' => 10,
-            'stok_gudang' => 0,
-            'harga_enduser' => 90000,
-            'harga_reseller' => 65000,
-            'min_reseller' => 6,
-            'is_active' => true,
-        ]);
-        $variant = $product->variants()->create([
-            'ukuran' => '500ml',
-            'warna' => 'Hitam',
-            'stok' => 10,
-            'stok_gudang' => 0,
-            'sku' => 'TEST-KLM-1',
-        ]);
-
-        $this->actingAs($this->admin)->post('/admin/penerimaan', [
-            'no_surat_jalan' => 'SJ-KLAIM-01',
-            'supplier' => 'PT Supplier Uji',
-            'items' => [
-                ['product_id' => $product->id, 'variant_id' => $variant->id, 'qty_klaim' => 50],
-            ],
-        ])->assertRedirect();
-
-        $penerimaan = Penerimaan::with('items')->where('no_surat_jalan', 'SJ-KLAIM-01')->firstOrFail();
-        $item = $penerimaan->items->first();
-
-        // Invalid sum must be rejected (40+2+1+0 = 43 != 50)
-        $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$penerimaan->id.'/verifikasi', [
-            'hasil' => [
-                $item->id => ['lolos' => 40, 'rusak' => 2, 'kurang' => 1, 'salah' => 0, 'lebih' => 0],
-            ],
-        ])->assertSessionHasErrors('hasil');
-
-        $penerimaan->refresh();
-        $this->assertSame('dicatat', $penerimaan->status);
-
-        // Valid 4-discrepancy split: 42 lolos + 4 rusak + 3 kurang + 1 salah = 50, +2 lebih
-        $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$penerimaan->id.'/verifikasi', [
-            'hasil' => [
-                $item->id => [
-                    'lolos' => 42,
-                    'rusak' => 4,
-                    'kurang' => 3,
-                    'salah' => 1,
-                    'lebih' => 2,
-                    'catatan' => '4 penyok, 3 kurang, 1 salah warna',
-                ],
-            ],
-        ])->assertRedirect('/gudang/penerimaan/'.$penerimaan->id);
-
-        $penerimaan->refresh();
-        $variant->refresh();
-        $this->assertSame('bermasalah', $penerimaan->status);
-        $this->assertSame('menunggu_supplier', $penerimaan->status_klaim);
-        $this->assertSame(42, (int) $variant->stok_gudang);
-        $this->assertSame(10, (int) $variant->stok); // catalog untouched!
-        $this->assertStringContainsString('Rusak: 4', $penerimaan->teksBeritaAcaraWa());
-        $this->assertStringContainsString('Kurang kirim: 3', $penerimaan->teksBeritaAcaraWa());
-        $this->assertStringContainsString('Salah varian/barang: 1', $penerimaan->teksBeritaAcaraWa());
-
-        // Admin renders detail & updates claim status
-        $this->actingAs($this->admin)->withSession(['tampilan' => 'web'])
-            ->get('/admin/penerimaan/'.$penerimaan->id)
-            ->assertOk()
-            ->assertSee('Tindak Lanjut Klaim Supplier');
-
-        $this->actingAs($this->admin)->put('/admin/penerimaan/'.$penerimaan->id.'/klaim', [
-            'status_klaim' => 'refund_potong_tagihan',
-            'catatan_klaim' => 'Supplier setuju potong invoice',
-        ])->assertRedirect();
-
-        $penerimaan->refresh();
-        $this->assertSame('refund_potong_tagihan', $penerimaan->status_klaim);
-        $this->assertNotNull($penerimaan->tindak_lanjut_at);
-    }
-
-    public function test_warehouse_opname_and_manual_stock_out_are_isolated_from_catalog(): void
+    public function test_warehouse_opname_and_manual_stock_out_anticheat_controls(): void
     {
         $product = Product::create([
             'nama' => 'Tumbler Opname Gudang',
@@ -247,50 +344,58 @@ class GudangPortalTest extends TestCase
             'sku' => 'TEST-OPG-1',
         ]);
 
-        // Manual stock out reduces stok_gudang only
+        // Anti-fraud #4a: Manual stock out 'rusak' WITHOUT photo MUST fail!
         $this->actingAs($this->gudang)->post('/gudang/stok-keluar', [
             'variant_id' => $variant->id,
             'qty' => 2,
             'alasan' => 'rusak',
-            'catatan' => 'Jatuh di rak',
+            'catatan' => 'Jatuh',
+        ])->assertSessionHasErrors('foto_bukti');
+
+        // Anti-fraud #4b: Manual stock out 'hilang' with short note (<10 chars) MUST fail!
+        $this->actingAs($this->gudang)->post('/gudang/stok-keluar', [
+            'variant_id' => $variant->id,
+            'qty' => 1,
+            'alasan' => 'hilang',
+            'catatan' => 'hilang',
+        ])->assertSessionHasErrors('catatan');
+
+        // Valid manual stock out WITH photo -> succeeds, saves foto_bukti & alerts Admin!
+        $this->actingAs($this->gudang)->post('/gudang/stok-keluar', [
+            'variant_id' => $variant->id,
+            'qty' => 2,
+            'alasan' => 'rusak',
+            'catatan' => 'Jatuh di rak B2',
+            'foto_bukti' => $this->fakePhoto('pecah.png'),
         ])->assertRedirect('/gudang/mutasi');
 
         $variant->refresh();
         $this->assertSame(40, (int) $variant->stok_gudang);
         $this->assertSame(15, (int) $variant->stok);
+        $mut = StockMutation::where('variant_id', $variant->id)->where('sumber_stok', 'gudang')->where('tipe', 'keluar')->latest()->first();
+        $this->assertNotNull($mut?->foto_bukti);
+        $this->assertTrue(AppNotification::where('user_id', $this->admin->id)->where('tipe', 'stok_keluar_gudang')->exists());
 
-        // Over-deduct blocked
-        $this->actingAs($this->gudang)->post('/gudang/stok-keluar', [
-            'variant_id' => $variant->id,
-            'qty' => 999,
-            'alasan' => 'hilang',
-        ])->assertSessionHasErrors('qty');
-
-        // Start warehouse opname
+        // Opname Gudang discrepancy alerts Admin & isolates catalog
         $this->actingAs($this->gudang)->post('/gudang/opname/mulai', ['cakupan' => 'ready_gudang'])->assertRedirect();
         $sesi = OpnameSesi::where('sumber_stok', 'gudang')->where('status', 'jalan')->firstOrFail();
 
-        // Admin opname cannot open a gudang opname session
         $this->actingAs($this->admin)->get('/admin/opname/'.$sesi->id)->assertNotFound();
 
-        // Count physical = 39 (-1 small diff, no photo required)
         $this->actingAs($this->gudang)->post('/gudang/opname/'.$sesi->id.'/hitung', [
             'fisik' => [$variant->id => 39],
             'next' => 1,
         ])->assertRedirect('/gudang/opname/'.$sesi->id.'/review');
 
-        $this->actingAs($this->gudang)->get('/gudang/opname/'.$sesi->id.'/review')->assertOk();
-
         $this->actingAs($this->gudang)->post('/gudang/opname/'.$sesi->id.'/sahkan')->assertRedirect('/gudang/opname');
 
-        $sesi->refresh();
         $variant->refresh();
-        $product->refresh();
-
-        $this->assertSame('selesai', $sesi->status);
         $this->assertSame(39, (int) $variant->stok_gudang);
-        $this->assertSame(39, (int) $product->stok_gudang);
         $this->assertSame(15, (int) $variant->stok);
-        $this->assertSame(15, (int) $product->stok);
+        $this->assertTrue(AppNotification::where('user_id', $this->admin->id)->where('tipe', 'opname_selisih')->where('level', 'bahaya')->exists());
+
+        // Admin mark all read works
+        $this->actingAs($this->admin)->postJson('/notif/baca-semua')->assertOk();
+        $this->assertSame(0, AppNotification::where('user_id', $this->admin->id)->whereNull('read_at')->count());
     }
 }

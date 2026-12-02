@@ -30,11 +30,35 @@ $productsPayload = $products->map(function($p) {
 </div>
 <div class="text-xs text-slate-500 mb-2">Langkah: (1) Isi surat jalan &rarr; (2) Cari barang & varian &rarr; (3) Verifikasi QC fisik.</div>
 
-<form method="POST" action="/admin/penerimaan" id="form-penerimaan" class="glass rounded-3xl shadow-card p-4 space-y-3 text-sm">
+<form method="POST" action="/admin/penerimaan" enctype="multipart/form-data" id="form-penerimaan" class="glass rounded-3xl shadow-card p-4 space-y-3 text-sm">
     @csrf
+
+    <div class="px-3 py-2 rounded-2xl bg-purple-50 border border-purple-200 text-[11px] font-bold text-purple-900 flex justify-between items-center">
+        <span>🕒 Dicatat:</span>
+        <span class="font-mono">{{ now()->format('d M Y • H:i') }} WIB</span>
+    </div>
 
     <input name="no_surat_jalan" placeholder="No. surat jalan supplier *" maxlength="50" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" required value="{{ old('no_surat_jalan') }}">
     <input name="supplier" placeholder="Supplier (opsional, cth: TYESO Official)" maxlength="100" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" value="{{ old('supplier') }}">
+    <select name="assigned_to" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800">
+        <option value="">Tugaskan: Semua Staff Gudang</option>
+        @foreach($staffGudang ?? [] as $sg)
+            <option value="{{ $sg->id }}" {{ (string) old('assigned_to') === (string) $sg->id ? 'selected' : '' }}>PIC: {{ $sg->name }}</option>
+        @endforeach
+    </select>
+    <input name="catatan_admin" placeholder="Instruksi khusus untuk gudang (opsional)" maxlength="500" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800" value="{{ old('catatan_admin') }}">
+    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Surat Jalan Asli (opsional)</label>
+        <input type="file" name="foto_surat_jalan" accept="image/*" class="w-full text-[11px]">
+    </div>
+    <input type="hidden" name="blind_count" value="0">
+    <label class="flex items-start gap-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs">
+        <input type="checkbox" name="blind_count" value="1" {{ old('blind_count', '1') == '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded">
+        <div>
+            <div class="font-extrabold text-emerald-900">🔒 Mode Blind Count (Anti-Curang)</div>
+            <div class="text-[10px] text-emerald-800">Sembunyikan angka klaim dari Staff Gudang agar wajib hitung fisik nyata.</div>
+        </div>
+    </label>
 
     <div id="baris-wrap" class="space-y-3">
         <div class="baris border border-slate-200 rounded-2xl p-3 bg-white shadow-xs space-y-2.5 relative transition" data-index="0">

@@ -27,7 +27,7 @@
 @foreach($mutasi as $m)
 <div class="glass rounded-3xl shadow p-3 mb-1.5 text-xs flex gap-2 items-center">
 <span class="font-extrabold px-2 py-1 rounded-xl {{ $m->tipe==='masuk'?'bg-emerald-100 text-emerald-700':'bg-red-100 text-red-600' }}">{{ $m->tipe==='masuk'?'+':'−' }}{{ $m->qty }}</span>
-<div class="flex-1"><span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded {{ ($m->sumber_stok ?? 'katalog') === 'gudang' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800' }}">{{ ($m->sumber_stok ?? 'katalog') === 'gudang' ? 'GUDANG' : 'KATALOG' }}</span> <b>{{ $m->product->nama ?? '(terhapus)' }}</b> @if($m->variant)<span class="font-bold text-purple-700">({{ $m->variant->label() }})</span>@endif <span class="text-slate-400">{{ $m->stok_sebelum }}→{{ $m->stok_sesudah }}</span><br><span class="text-slate-500">{{ $m->keterangan }} • {{ $m->created_at->format('d M H:i') }}</span></div>
+<div class="flex-1"><span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded {{ ($m->sumber_stok ?? 'katalog') === 'gudang' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800' }}">{{ ($m->sumber_stok ?? 'katalog') === 'gudang' ? 'GUDANG' : 'KATALOG' }}</span> <b>{{ $m->product->nama ?? '(terhapus)' }}</b> @if($m->variant)<span class="font-bold text-purple-700">({{ $m->variant->label() }})</span>@endif <span class="text-slate-400">{{ $m->stok_sebelum }}→{{ $m->stok_sesudah }}</span><br><span class="text-slate-500">{{ $m->keterangan }} • {{ $m->created_at->format('d M Y, H:i') }} WIB</span>@if($m->foto_bukti) <a href="/storage/{{ $m->foto_bukti }}" target="_blank" class="inline-block ml-1 text-amber-700 font-extrabold underline">📷 Bukti ↗</a>@endif</div>
 </div>
 @endforeach
 <div class="mt-2">{{ $mutasi->links() }}</div>

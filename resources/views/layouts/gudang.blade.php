@@ -41,7 +41,10 @@ body{background:#ecfdf5;font-family:'Plus Jakarta Sans',sans-serif;min-height:10
 <body>
 @php
     $seg2 = request()->segment(2) ?? '';
-    $menungguCekBadgeM = \App\Models\Penerimaan::where('status', 'dicatat')->count();
+    $gUserM = auth()->user();
+    $menungguCekBadgeM = \App\Models\Penerimaan::where('status', 'dicatat')
+        ->when($gUserM && $gUserM->role === 'gudang', fn ($q) => $q->where(fn ($w) => $w->whereNull('assigned_to')->orWhere('assigned_to', $gUserM->id)))
+        ->count();
 @endphp
 <div class="app-shell">
 <header class="hdr">
@@ -51,6 +54,7 @@ body{background:#ecfdf5;font-family:'Plus Jakarta Sans',sans-serif;min-height:10
     <div style="flex:1;min-width:0">
         <div class="brand">BUBEE GUDANG<small id="mobile-gudang-clock" style="font-family:monospace;letter-spacing:0">{{ now()->translatedFormat('d M Y') }} • {{ now()->format('H:i:s') }} WIB</small></div>
     </div>
+    @include('partials.inapp-notif-bell', ['compact' => true])
     <details class="hmenu">
         <summary class="abtn" title="Menu gudang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
         <div class="hdrop">

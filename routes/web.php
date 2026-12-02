@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AppNotificationController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BantuanController;
 use App\Http\Controllers\CartController;
@@ -49,6 +50,9 @@ Route::post('/lupa-password/verifikasi', [AuthController::class, 'lupaPasswordRe
 Route::post('/lupa-password/kirim-ulang', [AuthController::class, 'lupaPasswordKirimUlang'])->middleware('throttle:5,1');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/notif/poll', [AppNotificationController::class, 'poll']);
+    Route::post('/notif/{notif}/baca', [AppNotificationController::class, 'baca']);
+    Route::post('/notif/baca-semua', [AppNotificationController::class, 'bacaSemua']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/akun', [AuthController::class, 'akun']);
     Route::put('/akun', [AuthController::class, 'akunUpdate']);

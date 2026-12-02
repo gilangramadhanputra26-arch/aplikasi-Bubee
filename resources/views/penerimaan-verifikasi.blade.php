@@ -9,12 +9,20 @@
     <div class="flex items-start justify-between gap-2">
         <div>
             <div class="font-extrabold text-base text-slate-900">{{ $penerimaan->no_surat_jalan }}</div>
-            <div class="text-xs text-slate-500">Supplier: <b>{{ $penerimaan->supplier ?: '-' }}</b></div>
+            <div class="text-xs text-slate-500">Supplier: <b>{{ $penerimaan->supplier ?: '-' }}</b> • PIC: <b>{{ $penerimaan->assignee->name ?? 'Semua' }}</b></div>
         </div>
         <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold border {{ $sm['bg'] }}">{{ $sm['label'] }}</span>
     </div>
+    @if($penerimaan->blind_count)<div class="mt-1"><span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">🔒 BLIND COUNT</span></div>@endif
+    <div class="text-[11px] text-slate-500 mt-1">🕒 Dicatat: <b>{{ $penerimaan->created_at->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->user->name ?? '-' }})</div>
     @if($penerimaan->verifier)
-    <div class="text-[11px] text-emerald-700 mt-1">QC oleh <b>{{ $penerimaan->verifier->name }}</b> ({{ optional($penerimaan->verified_at)->format('d M H:i') }})</div>
+    <div class="text-[11px] text-emerald-700 mt-0.5">✅ Selesai QC: <b>{{ optional($penerimaan->verified_at)->format('d M Y, H:i') }} WIB</b> ({{ $penerimaan->verifier->name }})</div>
+    @endif
+    @if($penerimaan->catatan_admin)
+    <div class="text-[11px] text-purple-800 mt-1">📝 Instruksi: <b>{{ $penerimaan->catatan_admin }}</b></div>
+    @endif
+    @if($penerimaan->foto_surat_jalan)
+    <a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="inline-block text-[11px] font-extrabold text-purple-700 underline mt-1">📄 Lihat Foto Surat Jalan ↗</a>
     @endif
 </div>
 

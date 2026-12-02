@@ -76,8 +76,10 @@ class AuditPerbaikanTest extends TestCase
         $item = $p->items()->firstOrFail();
         $this->assertEquals($variant->id, $item->variant_id);
 
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $this->actingAs($admin)->post('/admin/penerimaan/'.$p->id.'/verifikasi', [
             'hasil' => [$item->id => ['lolos' => 3, 'rusak' => 1]],
+            'foto_bukti' => [$item->id => \Illuminate\Http\UploadedFile::fake()->createWithContent('rusak.png', $png)],
         ])->assertRedirect('/admin/penerimaan/'.$p->id);
 
         // Pendekatan 2: lolos masuk stok_gudang (bukan langsung katalog), produk tetap draft sampai Admin rilis

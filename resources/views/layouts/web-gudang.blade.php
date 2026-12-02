@@ -44,7 +44,10 @@ main input[type=file]{cursor:pointer}
 <body>
 @php
     $seg2 = request()->segment(2) ?? '';
-    $menungguCekBadge = \App\Models\Penerimaan::where('status', 'dicatat')->count();
+    $gUser = auth()->user();
+    $menungguCekBadge = \App\Models\Penerimaan::where('status', 'dicatat')
+        ->when($gUser && $gUser->role === 'gudang', fn ($q) => $q->where(fn ($w) => $w->whereNull('assigned_to')->orWhere('assigned_to', $gUser->id)))
+        ->count();
 @endphp
 <div class="flex" style="min-height:100vh">
 <aside class="gside hidden lg:block w-60 flex-none sticky top-0 h-screen overflow-y-auto p-3" style="background:#022c22">
@@ -131,6 +134,7 @@ main input[type=file]{cursor:pointer}
     </div>
 
     <span style="flex:1"></span>
+    @include('partials.inapp-notif-bell')
     @if($menungguCekBadge > 0)
     <a href="/gudang/penerimaan?tab=menunggu" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-900 font-extrabold text-xs shadow-sm" style="text-decoration:none">
         <span>📦 {{ $menungguCekBadge }} Antrean QC</span>

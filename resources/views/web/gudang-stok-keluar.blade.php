@@ -10,7 +10,7 @@
             </span>
             <span>Lapor Stok Keluar Manual (Stok Gudang)</span>
         </h1>
-        <p class="text-xs text-slate-500 mt-1">Catat barang di rak gudang yang rusak di penyimpanan, hilang, atau dipakai untuk sample. Hanya mengurangi <b>Stok Gudang Ready</b>.</p>
+        <p class="text-xs text-slate-500 mt-1">Setiap laporan otomatis mengirim <b>Notifikasi Peringatan ke Admin</b> & wajib bukti foto (rusak/sample/lainnya) atau kronologi rinci (hilang).</p>
     </div>
     <a href="/gudang/mutasi?sumber=gudang" class="px-4 py-2 rounded-2xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50" style="text-decoration:none">Lihat Riwayat Mutasi →</a>
 </div>
@@ -23,7 +23,7 @@
         <div class="text-xs text-slate-400 mt-1">Stok akan muncul di sini setelah barang lolos QC pada menu <a href="/gudang/penerimaan" class="text-emerald-700 font-bold underline">Cek Kedatangan</a>.</div>
     </div>
     @else
-    <form method="POST" action="/gudang/stok-keluar" class="space-y-4" onsubmit="return confirm('Catat pengeluaran stok gudang ini? Stok Gudang Ready akan langsung berkurang dan tercatat di mutasi.')">
+    <form method="POST" action="/gudang/stok-keluar" enctype="multipart/form-data" class="space-y-4" onsubmit="return confirm('Catat pengeluaran stok gudang ini? Laporan beserta bukti akan langsung dikirim ke notifikasi Admin.')">
         @csrf
         <div>
             <label class="block text-xs font-extrabold text-slate-700 mb-1">Pilih Barang & Varian (Hanya yang Ready di Gudang)</label>
@@ -48,24 +48,51 @@
             </div>
             <div>
                 <label class="block text-xs font-extrabold text-slate-700 mb-1">Alasan Pengeluaran</label>
-                <select name="alasan" required class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-bold">
-                    <option value="rusak" {{ old('alasan') === 'rusak' ? 'selected' : '' }}>Rusak / Cacat di Rak Gudang</option>
-                    <option value="hilang" {{ old('alasan') === 'hilang' ? 'selected' : '' }}>Hilang / Selisih</option>
-                    <option value="sample" {{ old('alasan') === 'sample' ? 'selected' : '' }}>Dipakai Sample / Foto Produk</option>
-                    <option value="lainnya" {{ old('alasan') === 'lainnya' ? 'selected' : '' }}>Lainnya</option>
+                <select name="alasan" id="sk-alasan" required class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm font-bold">
+                    <option value="rusak" {{ old('alasan', 'rusak') === 'rusak' ? 'selected' : '' }}>Rusak / Cacat di Rak Gudang (Wajib Foto)</option>
+                    <option value="sample" {{ old('alasan') === 'sample' ? 'selected' : '' }}>Dipakai Sample / Foto Produk (Wajib Foto)</option>
+                    <option value="hilang" {{ old('alasan') === 'hilang' ? 'selected' : '' }}>Hilang / Selisih (Wajib Kronologi)</option>
+                    <option value="lainnya" {{ old('alasan') === 'lainnya' ? 'selected' : '' }}>Lainnya (Wajib Foto)</option>
                 </select>
             </div>
         </div>
 
         <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1">Catatan / Keterangan (opsional)</label>
-            <input type="text" name="catatan" value="{{ old('catatan') }}" maxlength="200" placeholder="Contoh: Jatuh saat pemindahan rak B2" class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm">
+            <label id="sk-foto-lbl" class="block text-xs font-extrabold text-rose-700 mb-1">📷 Foto Bukti Barang (WAJIB, maks 2MB) *</label>
+            <input type="file" name="foto_bukti" id="sk-foto" accept="image/*" capture="environment" required class="w-full text-xs border border-rose-300 bg-rose-50/40 rounded-2xl px-3.5 py-2.5">
+        </div>
+
+        <div>
+            <label id="sk-cat-lbl" class="block text-xs font-extrabold text-slate-700 mb-1">Catatan / Kronologi Kejadian</label>
+            <input type="text" name="catatan" id="sk-catatan" value="{{ old('catatan') }}" maxlength="250" placeholder="Contoh: Jatuh saat pemindahan rak B2, tutup pecah" class="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm">
         </div>
 
         <button type="submit" class="w-full py-3.5 rounded-2xl text-white font-extrabold text-sm shadow-md cursor-pointer" style="background:linear-gradient(90deg,#d97706,#ea580c)">
-            Catat Stok Keluar Gudang →
+            Catat Stok Keluar & Laporkan ke Admin →
         </button>
     </form>
+
+    <script>
+    (function() {
+        const alasan = document.getElementById('sk-alasan');
+        const foto = document.getElementById('sk-foto');
+        const fotoLbl = document.getElementById('sk-foto-lbl');
+        const cat = document.getElementById('sk-catatan');
+        const catLbl = document.getElementById('sk-cat-lbl');
+        function syncSk() {
+            const isHilang = alasan.value === 'hilang';
+            foto.required = !isHilang;
+            fotoLbl.textContent = isHilang ? '📷 Foto Bukti Rak Kosong (opsional)' : '📷 Foto Bukti Barang (WAJIB, maks 2MB) *';
+            fotoLbl.className = 'block text-xs font-extrabold mb-1 ' + (isHilang ? 'text-slate-600' : 'text-rose-700');
+            cat.required = isHilang;
+            cat.minLength = isHilang ? 10 : 0;
+            catLbl.textContent = isHilang ? '📝 Kronologi Kehilangan (WAJIB minimal 10 karakter) *' : 'Catatan / Keterangan (opsional)';
+            catLbl.className = 'block text-xs font-extrabold mb-1 ' + (isHilang ? 'text-rose-700' : 'text-slate-700');
+        }
+        alasan?.addEventListener('change', syncSk);
+        syncSk();
+    })();
+    </script>
     @endif
 </div>
 @endsection

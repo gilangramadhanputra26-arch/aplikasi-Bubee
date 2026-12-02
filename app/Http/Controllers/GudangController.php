@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\AppNotification;
 use App\Models\OpnameItem;
 use App\Models\OpnameSesi;
 use App\Models\Penerimaan;
@@ -15,17 +16,30 @@ use Illuminate\Support\Facades\DB;
 
 class GudangController extends Controller
 {
+    private function penerimaanTerlihat()
+    {
+        $u = Auth::user();
+
+        return Penerimaan::query()->when($u && $u->role === 'gudang', function ($q) use ($u) {
+            $q->where(function ($w) use ($u) {
+                $w->whereNull('assigned_to')->orWhere('assigned_to', $u->id);
+            });
+        });
+    }
+
     public function dashboard()
     {
-        $menungguQC = Penerimaan::where('status', 'dicatat')->count();
-        $bermasalah = Penerimaan::whereIn('status', ['bermasalah', 'ditolak'])
+        $menungguQC = $this->penerimaanTerlihat()->where('status', 'dicatat')->count();
+        $bermasalah = $this->penerimaanTerlihat()
+            ->whereIn('status', ['bermasalah', 'ditolak'])
             ->whereIn('status_klaim', ['menunggu_supplier', 'diklaim'])
             ->count();
         $totalReadyGudang = (int) ProductVariant::sum('stok_gudang');
         $skuSiapRilis = Product::where('stok_gudang', '>', 0)->count();
         $katalogMenipis = Product::where('is_active', true)->where('stok', '<=', 10)->count();
 
-        $antrean = Penerimaan::with(['user', 'items'])
+        $antrean = $this->penerimaanTerlihat()
+            ->with(['user', 'assignee', 'items'])
             ->withCount('items')
             ->where('status', 'dicatat')
             ->latest()
@@ -58,33 +72,57 @@ class GudangController extends Controller
 
     public function penerimaanIndex(Request $r)
     {
+        $r->validate([
+            'q' => 'nullable|string|max:80',
+            'dari' => 'nullable|date',
+            'sampai' => 'nullable|date',
+            'tab' => 'nullable|in:menunggu,bermasalah,sesuai,semua',
+        ]);
+
         $tab = $r->get('tab', 'menunggu');
         if (! in_array($tab, ['menunggu', 'bermasalah', 'sesuai', 'semua'], true)) {
             $tab = 'menunggu';
         }
+        $q = trim((string) $r->get('q', ''));
+        $dari = $r->get('dari');
+        $sampai = $r->get('sampai');
+
+        $baseQuery = fn () => $this->penerimaanTerlihat()
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('no_surat_jalan', 'like', "%{$q}%")
+                        ->orWhere('supplier', 'like', "%{$q}%")
+                        ->orWhere('catatan_admin', 'like', "%{$q}%")
+                        ->orWhereHas('items.product', fn ($p) => $p->where('nama', 'like', "%{$q}%"));
+                });
+            })
+            ->when($dari, fn ($query) => $query->where('created_at', '>=', $dari.' 00:00:00'))
+            ->when($sampai, fn ($query) => $query->where('created_at', '<=', $sampai.' 23:59:59'));
 
         $counts = [
-            'menunggu' => Penerimaan::where('status', 'dicatat')->count(),
-            'bermasalah' => Penerimaan::whereIn('status', ['bermasalah', 'ditolak'])->count(),
-            'sesuai' => Penerimaan::where('status', 'diverifikasi')->count(),
-            'semua' => Penerimaan::count(),
+            'menunggu' => $baseQuery()->where('status', 'dicatat')->count(),
+            'bermasalah' => $baseQuery()->whereIn('status', ['bermasalah', 'ditolak'])->count(),
+            'sesuai' => $baseQuery()->where('status', 'diverifikasi')->count(),
+            'semua' => $baseQuery()->count(),
         ];
 
-        $list = Penerimaan::with(['user', 'verifier'])
+        $list = $baseQuery()
+            ->with(['user', 'assignee', 'verifier'])
             ->withCount('items')
-            ->when($tab === 'menunggu', fn ($q) => $q->where('status', 'dicatat'))
-            ->when($tab === 'bermasalah', fn ($q) => $q->whereIn('status', ['bermasalah', 'ditolak']))
-            ->when($tab === 'sesuai', fn ($q) => $q->where('status', 'diverifikasi'))
+            ->when($tab === 'menunggu', fn ($x) => $x->where('status', 'dicatat'))
+            ->when($tab === 'bermasalah', fn ($x) => $x->whereIn('status', ['bermasalah', 'ditolak']))
+            ->when($tab === 'sesuai', fn ($x) => $x->where('status', 'diverifikasi'))
             ->latest()
             ->paginate(15)
             ->withQueryString();
 
-        return web_view('gudang-penerimaan', compact('list', 'tab', 'counts'));
+        return web_view('gudang-penerimaan', compact('list', 'tab', 'counts', 'q', 'dari', 'sampai'));
     }
 
     public function penerimaanShow(Penerimaan $penerimaan)
     {
-        $penerimaan->load(['items.product', 'items.variant', 'user', 'verifier']);
+        abort_unless($penerimaan->bolehDiaksesGudang(Auth::user()), 403, 'Surat jalan ini ditugaskan ke petugas gudang lain.');
+        $penerimaan->load(['items.product', 'items.variant', 'user', 'assignee', 'verifier']);
 
         return web_view('gudang-penerimaan-detail', compact('penerimaan'));
     }
@@ -256,7 +294,7 @@ class GudangController extends Controller
     public function opnameSahkan(Request $r, OpnameSesi $sesi)
     {
         $sesi = $this->sesiGudangJalan($sesi);
-        $items = $sesi->items()->with('variant')->whereNotNull('fisik')->get();
+        $items = $sesi->items()->with('variant.product')->whereNotNull('fisik')->get();
         if (OpnameItem::where('sesi_id', $sesi->id)->whereNull('fisik')->exists()) {
             return back()->withErrors(['fisik' => 'Masih ada varian yang belum dihitung. Lengkapi dulu atau batalkan sesi.']);
         }
@@ -270,45 +308,75 @@ class GudangController extends Controller
             }
         }
 
-        return DB::transaction(function () use ($r, $sesi, $items) {
+        $hasil = DB::transaction(function () use ($r, $sesi, $items) {
             $freshSesi = OpnameSesi::lockForUpdate()->findOrFail($sesi->id);
             if ($freshSesi->status !== 'jalan') {
-                return redirect('/gudang/opname')->with('ok', 'Sesi opname ini sudah disahkan sebelumnya.');
+                return null;
             }
 
             $diubah = 0;
+            $minusPcs = 0;
+            $plusPcs = 0;
             $files = $r->file('foto', []);
             foreach ($items as $it) {
                 $v = ProductVariant::lockForUpdate()->find($it->variant_id);
                 if (! $v) {
                     continue;
                 }
+                $fotoPath = $it->foto;
                 if (isset($files[$it->variant_id])) {
-                    $it->update(['foto' => $files[$it->variant_id]->store('opname', 'public')]);
+                    $fotoPath = $files[$it->variant_id]->store('opname', 'public');
+                    $it->update(['foto' => $fotoPath]);
                 }
                 if ((int) $v->stok_gudang === (int) $it->fisik) {
                     continue;
                 }
                 $sebelum = (int) $v->stok_gudang;
+                $selisih = (int) $it->fisik - $sebelum;
+                if ($selisih < 0) {
+                    $minusPcs += abs($selisih);
+                } else {
+                    $plusPcs += $selisih;
+                }
+
                 $v->update(['stok_gudang' => (int) $it->fisik]);
                 StockMutation::create([
                     'product_id' => $v->product_id,
                     'variant_id' => $v->id,
-                    'tipe' => $it->fisik >= $sebelum ? 'masuk' : 'keluar',
+                    'tipe' => $selisih >= 0 ? 'masuk' : 'keluar',
                     'sumber_stok' => 'gudang',
-                    'qty' => abs($it->fisik - $sebelum),
+                    'qty' => abs($selisih),
                     'stok_sebelum' => $sebelum,
                     'stok_sesudah' => (int) $it->fisik,
                     'keterangan' => 'Opname Gudang sesi #'.$sesi->id.' (snapshot '.$it->snapshot.', oleh '.Auth::user()->name.')',
+                    'foto_bukti' => $fotoPath,
                 ]);
                 $diubah++;
             }
 
             $freshSesi->update(['status' => 'selesai']);
-            ActivityLog::catat('gudang_opname_sahkan', 'Sesi Gudang #'.$sesi->id, "$diubah varian stok gudang disesuaikan", 'stok', null, '/gudang/opname');
+            ActivityLog::catat('gudang_opname_sahkan', 'Sesi Gudang #'.$sesi->id, "$diubah varian disesuaikan (−{$minusPcs} / +{$plusPcs} pcs)", 'stok', $minusPcs > 0 ? 'waspada' : null, '/gudang/opname');
 
-            return redirect('/gudang/opname')->with('ok', "Opname gudang sesi #{$sesi->id} disahkan: $diubah varian disesuaikan ✅");
+            return compact('diubah', 'minusPcs', 'plusPcs');
         });
+
+        if ($hasil === null) {
+            return redirect('/gudang/opname')->with('ok', 'Sesi opname ini sudah disahkan sebelumnya.');
+        }
+
+        // PENGAMAN PINTU BELAKANG #5: Alert real-time ke Admin bila ada selisih opname gudang
+        if ($hasil['diubah'] > 0) {
+            AppNotification::kirimKeRole(
+                'admin',
+                'opname_selisih',
+                ($hasil['minusPcs'] > 0 ? '⚠️ Selisih Kurang Opname Gudang #' : '📋 Penyesuaian Opname Gudang #').$sesi->id,
+                'Oleh '.Auth::user()->name.": {$hasil['diubah']} varian berubah (berkurang −{$hasil['minusPcs']} pcs, bertambah +{$hasil['plusPcs']} pcs). Cek riwayat mutasi gudang.",
+                '/admin/mutasi?sumber=gudang',
+                $hasil['minusPcs'] > 0 ? 'bahaya' : 'waspada'
+            );
+        }
+
+        return redirect('/gudang/opname')->with('ok', "Opname gudang sesi #{$sesi->id} disahkan: {$hasil['diubah']} varian disesuaikan ✅");
     }
 
     public function opnameBatal(OpnameSesi $sesi)
@@ -321,7 +389,7 @@ class GudangController extends Controller
         return redirect('/gudang/opname')->with('ok', 'Sesi opname gudang dibatalkan, stok tidak berubah.');
     }
 
-    // ===== LAPOR STOK KELUAR MANUAL (KHUSUS KANTONG STOK GUDANG READY) =====
+    // ===== LAPOR STOK KELUAR MANUAL (KHUSUS KANTONG STOK GUDANG READY + ANTI-CURANG) =====
     public function stokKeluarForm()
     {
         $products = Product::with(['variants' => fn ($v) => $v->where('stok_gudang', '>', 0)->orderBy('ukuran')])
@@ -338,11 +406,28 @@ class GudangController extends Controller
             'variant_id' => 'required|exists:product_variants,id',
             'qty' => 'required|integer|min:1|max:100000',
             'alasan' => 'required|in:rusak,hilang,sample,lainnya',
-            'catatan' => 'nullable|max:200',
+            'catatan' => 'nullable|string|max:250',
+            'foto_bukti' => 'nullable|image|max:2048',
         ]);
 
-        return DB::transaction(function () use ($r) {
-            $v = ProductVariant::lockForUpdate()->find($r->variant_id);
+        // PENGAMAN PINTU BELAKANG #4: Wajib Foto Bukti (rusak/sample/lainnya) & Wajib Kronologi (hilang)
+        if (in_array($r->alasan, ['rusak', 'sample', 'lainnya'], true) && ! $r->hasFile('foto_bukti')) {
+            return back()->withErrors([
+                'foto_bukti' => 'Wajib mengunggah foto bukti fisik untuk alasan '.strtoupper($r->alasan).' (anti penyalahgunaan stok).',
+            ])->withInput();
+        }
+        if ($r->alasan === 'hilang' && mb_strlen(trim((string) $r->catatan)) < 10) {
+            return back()->withErrors([
+                'catatan' => 'Untuk laporan barang HILANG, wajib mengisi kronologi kejadian minimal 10 karakter.',
+            ])->withInput();
+        }
+
+        $fotoPath = $r->hasFile('foto_bukti')
+            ? $r->file('foto_bukti')->store('stok-keluar', 'public')
+            : null;
+
+        return DB::transaction(function () use ($r, $fotoPath) {
+            $v = ProductVariant::with('product')->lockForUpdate()->find($r->variant_id);
             if (! $v || (int) $v->stok_gudang < (int) $r->qty) {
                 return back()->withErrors(['qty' => 'Stok gudang ready '.($v?->label() ?? '').' tidak cukup (tersedia '.($v->stok_gudang ?? 0).' pcs).'])->withInput();
             }
@@ -350,7 +435,7 @@ class GudangController extends Controller
             $sebelum = (int) $v->stok_gudang;
             $qty = (int) $r->qty;
             $v->stok_gudang = $sebelum - $qty;
-            $v->save(); // booted() otomatis syncStok()
+            $v->save();
 
             StockMutation::create([
                 'product_id' => $v->product_id,
@@ -361,11 +446,23 @@ class GudangController extends Controller
                 'stok_sebelum' => $sebelum,
                 'stok_sesudah' => $sebelum - $qty,
                 'keterangan' => 'Keluar Gudang ['.$r->alasan.'] oleh '.Auth::user()->name.($r->catatan ? ' — '.$r->catatan : ''),
+                'foto_bukti' => $fotoPath,
             ]);
 
-            ActivityLog::catat('gudang_stok_keluar', $v->product->nama ?? '', $v->label().' −'.$qty.' ['.$r->alasan.']', 'stok', 'waspada', '/gudang/mutasi');
+            $namaProduk = ($v->product->nama ?? 'Produk').' ('.$v->label().')';
+            ActivityLog::catat('gudang_stok_keluar', $v->product->nama ?? '', $v->label().' −'.$qty.' ['.$r->alasan.']', 'stok', 'waspada', '/admin/mutasi?sumber=gudang');
 
-            return redirect('/gudang/mutasi')->with('ok', 'Stok gudang keluar '.$qty.' pcs ('.$v->label().') berhasil dicatat ✅');
+            // Alert real-time langsung ke Admin
+            AppNotification::kirimKeRole(
+                'admin',
+                'stok_keluar_gudang',
+                '🚨 Stok Keluar Manual Gudang (−'.$qty.' pcs)',
+                Auth::user()->name." mencatat keluar {$qty} pcs {$namaProduk} • Alasan: ".strtoupper($r->alasan).($r->catatan ? " ({$r->catatan})" : '').'.',
+                '/admin/mutasi?sumber=gudang',
+                'bahaya'
+            );
+
+            return redirect('/gudang/mutasi')->with('ok', 'Stok gudang keluar '.$qty.' pcs ('.$v->label().') tercatat & otomatis dilaporkan ke Admin ✅');
         });
     }
 
