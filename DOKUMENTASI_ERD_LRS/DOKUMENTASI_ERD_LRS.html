@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Dokumentasi Resmi ERD &amp; LRS — Aplikasi Bubee (bubee_db)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #FFFFFF;
+    color: #0F172A;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet {
+    width: 297mm;
+    height: 210mm;
+    padding: 10mm 12mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+
+  /* HERO HEADER */
+  .hero {
+    background: linear-gradient(125deg, #06133A 0%, #0B2A6B 52%, #1D4ED8 100%);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .pill {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    color: #A5F3FC;
+    font-size: 8.5pt;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .hero h1 { font-size: 18pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+  .hero p { font-size: 9pt; color: rgba(255,255,255,0.86); margin-top: 4px; }
+  .kpi-row { display: flex; gap: 8px; flex-shrink: 0; }
+  .kpi {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 10px;
+    padding: 8px 13px;
+    text-align: center;
+    min-width: 68px;
+  }
+  .kpi b { display: block; font-size: 14pt; font-weight: 800; line-height: 1; }
+  .kpi span { font-size: 7pt; color: #BAE6FD; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  /* PAGE HEADER FOR DIAGRAM PAGES */
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #0F172A;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+  }
+  .bar-head h2 { font-size: 13pt; font-weight: 800; color: #0F172A; }
+  .bar-head p { font-size: 8.2pt; color: #475569; margin-top: 2px; }
+  .tag-page {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8pt;
+    font-weight: 700;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* CONTENT GRID */
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-top: 10px; flex: 1; }
+  .card {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card h3 {
+    font-size: 10pt;
+    font-weight: 800;
+    color: #0F172A;
+    border-bottom: 1.5px solid #E2E8F0;
+    padding-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .list li { font-size: 8.3pt; line-height: 1.42; color: #1E293B; }
+  .list li b { color: #0F172A; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.7pt;
+    background: #E2E8F0;
+    color: #0F172A;
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 7.9pt; }
+  th {
+    background: #0F172A;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 5px 7px;
+    font-weight: 700;
+    font-size: 7.5pt;
+    letter-spacing: 0.03em;
+  }
+  td {
+    border-bottom: 1px solid #E2E8F0;
+    padding: 4.5px 7px;
+    vertical-align: top;
+    line-height: 1.35;
+    color: #1E293B;
+  }
+  tr:nth-child(even) td { background: #FFFFFF; }
+
+  /* DIAGRAM FRAME */
+  .diagram-frame {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 10px;
+    padding: 4px;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .diagram-frame img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ZONE GRID PAGE 5 */
+  .zone-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    flex: 1;
+    margin-top: 6px;
+  }
+  .zcard {
+    border-radius: 10px;
+    border: 1.2px solid #CBD5E1;
+    padding: 8px 10px;
+    background: #FFFFFF;
+  }
+  .zhead {
+    font-size: 8.4pt;
+    font-weight: 800;
+    color: #FFFFFF;
+    padding: 4px 9px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .z-blue .zhead   { background: #1D4ED8; }
+  .z-amber .zhead  { background: #B45309; }
+  .z-green .zhead  { background: #047857; }
+  .z-purple .zhead { background: #6D28D9; }
+  .zcard table td { padding: 3.2px 5px; font-size: 7.5pt; }
+  .zcard table th { padding: 3.5px 5px; font-size: 7.2pt; background: #334155; }
+
+  .rule-strip {
+    margin-top: 7px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #1D4ED8;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 7.8pt;
+    line-height: 1.4;
+    color: #1E293B;
+  }
+
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5pt;
+    color: #64748B;
+    border-top: 1px solid #E2E8F0;
+    padding-top: 5px;
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== HALAMAN 1: RINGKASAN ARSITEKTUR & TRANSFORMASI ==================== -->
+<section class="sheet">
+  <div class="hero">
+    <div>
+      <div class="pill">Dokumentasi Resmi Perancangan Basis Data • MySQL bubee_db</div>
+      <h1>ERD &amp; LRS — APLIKASI BUBEE</h1>
+      <p>E-Commerce, Kemitraan Reseller, Notifikasi Real-Time, Sistem 2-Kantong Stok &amp; Portal Gudang 4-Tahap ACC</p>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><b>13</b><span>Entitas ERD</span></div>
+      <div class="kpi"><b>23</b><span>Tabel LRS</span></div>
+      <div class="kpi"><b>33</b><span>Foreign Key</span></div>
+      <div class="kpi"><b>4</b><span>Peran User</span></div>
+      <div class="kpi"><b>3NF</b><span>Normalisasi</span></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Pembaruan Arsitektur &amp; Logika Alur Terbaru</h3>
+      <ul class="list">
+        <li><b>1. Pemisahan 4 Peran Pengguna (<code>users.role</code>):</b> Mendukung <code>admin</code> (pemilik/pengelola), <code>gudang</code> (petugas operasional QC &amp; opname), <code>reseller</code> (mitra grosir dengan verifikasi NIK/KTP), serta <code>enduser</code> (pembeli ritel).</li>
+        <li><b>2. Notifikasi Real-Time Dalam Aplikasi (<code>app_notifications</code>):</b> Menghubungkan aksi Admin dan Staff Gudang secara langsung (<code>tugas_qc</code>, <code>qc_menunggu_acc</code>, <code>qc_disetujui</code>, <code>qc_hitung_ulang</code>, <code>stok_keluar_gudang</code>, <code>opname_selisih</code>).</li>
+        <li><b>3. Sistem 2 Kantong Stok Terpisah:</b> Tabel <code>products</code> dan <code>product_variants</code> memisahkan <code>stok_gudang</code> (barang lolos QC &amp; sudah di-ACC Admin, belum tayang) dari <code>stok</code> (stok katalog aktif untuk pembeli). Setiap pergerakan tercatat di <code>stock_mutations</code> dan <code>opname_sesi</code> melalui kolom <code>sumber_stok</code> (<code>gudang</code> | <code>katalog</code>).</li>
+        <li><b>4. Alur Kedatangan Barang 4-Tahap Anti-Curang (<code>penerimaan</code>):</b>
+          <br>• <b>Tahap 1 (Catat — <code>dicatat</code>):</b> Admin mencatat surat jalan dengan <code>blind_count</code> aktif &amp; wajib memilih varian pada produk bervarian. Surat jalan hanya bisa diedit sebelum QC dimulai.
+          <br>• <b>Tahap 2 (Cek Fisik — <code>menunggu_acc</code>):</b> Staff Gudang menghitung fisik nyata (Lolos, Rusak, Salah) dan wajib unggah <code>foto_bukti</code> bila rusak/salah. Server menghitung Kurang/Lebih otomatis; stok belum masuk.
+          <br>• <b>Tahap 3 (Keputusan Admin — <code>diverifikasi</code> / <code>bermasalah</code> / <code>hitung_ulang</code>):</b> Admin dapat menekan <b>ACC</b> (stok masuk ke <code>stok_gudang</code> secara atomik) atau <b>Minta Hitung Ulang</b> dengan catatan wajib.
+          <br>• <b>Tahap 4 (Rilis Katalog):</b> Admin merilis jumlah tertentu dari <code>stok_gudang</code> ke <code>stok</code> katalog pembeli.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Aturan Pemisahan ERD (Chen) vs LRS (Crow's Foot)</h3>
+      <ul class="list">
+        <li><b>ERD (Notasi Chen Klasik — Halaman 2):</b> Model konseptual bisnis dengan <b>13 Entitas</b> dan <b>15 Relasi</b> kata kerja Bahasa Indonesia. Kunci Utama (PK) digarisbawahi, <b>tanpa Foreign Key</b>, dan relasi <code>M : N</code> tetap berupa belah ketupat dengan atribut relasi.</li>
+        <li><b>LRS (Logical Record Structure — Halaman 3 &amp; 4):</b> Transformasi fisik menjadi tabel MySQL (<code>snake_case</code>) lengkap dengan <b>PK</b>, <b>FK</b>, <b>UK</b>, relasi logis <code>LOG</code> (OTP email), tipe data aktual, serta pemecahan seluruh relasi <code>M : N</code> menjadi tabel penghubung.</li>
+      </ul>
+      <table>
+        <thead>
+          <tr><th>Relasi Konseptual di ERD Chen</th><th>Derajat</th><th>Transformasi Tabel di LRS</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>PENERIMAAN_BARANG</code> — <code>DIPERIKSA FISIK</code> — <code>VARIAN_PRODUK</code></td><td><b>M : N</b></td><td>Dipecah menjadi tabel <code>penerimaan_items</code> (3 FK)</td></tr>
+          <tr><td><code>STOK_OPNAME</code> — <code>DIHITUNG FISIK</code> — <code>VARIAN_PRODUK</code></td><td><b>M : N</b></td><td>Dipecah menjadi tabel <code>opname_items</code> (2 FK)</td></tr>
+          <tr><td><code>PENGGUNA</code> — <code>MENGELOLA (Catat/QC/ACC)</code> — <code>PENERIMAAN_BARANG</code></td><td><b>1 : N</b></td><td>Menjadi <b>4 FK peran</b> di <code>penerimaan</code> (<code>user_id</code>, <code>assigned_to</code>, <code>verified_by</code>, <code>approved_by</code>)</td></tr>
+          <tr><td><code>PESANAN</code> — <code>TERDIRI DARI</code> — <code>DETAIL_PESANAN</code> — <code>VARIAN_PRODUK</code></td><td><b>1 : N</b></td><td>Tabel <code>order_items</code> mengunci harga historis &amp; <code>tipe_harga</code></td></tr>
+          <tr><td><code>PESANAN</code> — <code>DIAJUKAN RETUR</code> — <code>RETUR</code></td><td><b>1 : N</b></td><td>Header <code>returs</code> + rincian item <code>retur_items</code></td></tr>
+          <tr><td><code>PESANAN</code> — <code>MENDAPAT</code> — <code>ULASAN</code></td><td><b>1 : N</b></td><td>Tabel <code>reviews</code> (UK <code>order_id, product_id, user_id</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>Dokumentasi Basis Data Resmi — Aplikasi Bubee (<code>bubee_db</code>)</span>
+    <span>Halaman 1 dari 5 • Ringkasan Arsitektur &amp; Transformasi ERD ke LRS</span>
+  </div>
+</section>
+
+<!-- ==================== HALAMAN 2: ERD NOTASI CHEN ==================== -->
+<section class="sheet">
+  <div class="bar-head">
+    <div>
+      <h2>1. Diagram Hubungan Entitas (ERD) — Notasi Chen Klasik</h2>
+      <p>Model konseptual bisnis 100% Bahasa Indonesia: 13 Entitas Utama, 15 Relasi Kata Kerja Aktif, Kunci Utama bergaris bawah, tanpa Foreign Key, dan nol garis bersilangan.</p>
+    </div>
+    <span class="tag-page">ERD CHEN • 13 ENTITAS • 15 RELASI</span>
+  </div>
+  <div class="diagram-frame">
+    <img src="ERD_BUBEE_NOTASI_CHEN_RAPI.png" alt="ERD Notasi Chen Aplikasi Bubee">
+  </div>
+  <div class="foot">
+    <span>Sumber: <code>ERD_BUBEE_NOTASI_CHEN_RAPI.html</code> &amp; <code>ERD_BUBEE.drawio</code></span>
+    <span>Halaman 2 dari 5 • ERD Notasi Chen Klasik</span>
+  </div>
+</section>
+
+<!-- ==================== HALAMAN 3: LRS RINGKAS ==================== -->
+<section class="sheet">
+  <div class="bar-head">
+    <div>
+      <h2>2. Logical Record Structure (LRS) Ringkas — 13 Tabel Inti</h2>
+      <p>Versi presentasi yang selaras 1-ke-1 dengan ERD Chen: menampilkan 13 tabel inti transaksi &amp; gudang beserta 24 Foreign Key dan kardinalitas Notasi Crow's Foot.</p>
+    </div>
+    <span class="tag-page">LRS RINGKAS • 13 TABEL • 24 FK</span>
+  </div>
+  <div class="diagram-frame">
+    <img src="LRS_BUBEE_RINGKAS.png" alt="LRS Ringkas Aplikasi Bubee">
+  </div>
+  <div class="foot">
+    <span>Sumber: <code>LRS_BUBEE_RINGKAS.html</code> &amp; <code>LRS_BUBEE.drawio</code></span>
+    <span>Halaman 3 dari 5 • LRS Ringkas Presentasi</span>
+  </div>
+</section>
+
+<!-- ==================== HALAMAN 4: LRS LENGKAP ==================== -->
+<section class="sheet">
+  <div class="bar-head">
+    <div>
+      <h2>3. Logical Record Structure (LRS) Lengkap — 23 Tabel Domain Aktual</h2>
+      <p>Transformasi fisik lengkap 100% sesuai skema MySQL <code>bubee_db</code> (23 Model Eloquent aktif, 33 Foreign Key fisik + 1 relasi logis email OTP) dalam 4 zona modul.</p>
+    </div>
+    <span class="tag-page">LRS LENGKAP • 23 TABEL • 33 FK + 1 LOG</span>
+  </div>
+  <div class="diagram-frame">
+    <img src="LRS_BUBEE_LENGKAP.png" alt="LRS Lengkap Aplikasi Bubee">
+  </div>
+  <div class="foot">
+    <span>Sumber: <code>LRS_BUBEE_LENGKAP.html</code></span>
+    <span>Halaman 4 dari 5 • LRS Lengkap Aktual (4 Zona)</span>
+  </div>
+</section>
+
+<!-- ==================== HALAMAN 5: KAMUS 23 TABEL & ATURAN INTEGRITAS ==================== -->
+<section class="sheet">
+  <div class="bar-head">
+    <div>
+      <h2>4. Kamus Ringkas 23 Tabel Domain &amp; Aturan Integritas Basis Data</h2>
+      <p>Pemetaan resmi seluruh 23 tabel aktif pada <code>bubee_db</code> beserta peran relasional, kunci asing, dan aturan pengendalian internal aplikasi.</p>
+    </div>
+    <span class="tag-page">KAMUS DATA • 4 ZONA • 33 FK</span>
+  </div>
+
+  <div class="zone-grid">
+    <div class="zcard z-blue">
+      <div class="zhead">Zona 1 — Pengguna, Keamanan, Notifikasi &amp; Konfigurasi (7 Tabel)</div>
+      <table>
+        <thead><tr><th>Tabel</th><th>FK</th><th>Peran &amp; Kolom Penting</th></tr></thead>
+        <tbody>
+          <tr><td><code>users</code></td><td>0</td><td>Hub 4 peran (<code>admin</code>, <code>gudang</code>, <code>reseller</code>, <code>enduser</code>), Google OAuth, verifikasi mitra KTP.</td></tr>
+          <tr><td><code>app_notifications</code></td><td>1</td><td>Notifikasi real-time Admin ↔ Gudang (<code>user_id</code>, <code>tipe</code>, <code>level</code>, <code>tautan</code>, <code>read_at</code>).</td></tr>
+          <tr><td><code>activity_logs</code></td><td>1</td><td>Audit aksi pengguna (<code>actor_id</code>, <code>aksi</code>, <code>kategori</code>, <code>level</code>, <code>ip</code>).</td></tr>
+          <tr><td><code>otps</code></td><td>LOG</td><td>OTP 6-digit ber-hash (maks 5 percobaan); relasi logis via <code>email</code> ke <code>users.email</code>.</td></tr>
+          <tr><td><code>vouchers</code></td><td>0</td><td>Kode promo diskon persen/nominal, <code>min_belanja</code>, <code>kuota</code>, <code>berlaku_sampai</code>.</td></tr>
+          <tr><td><code>settings</code></td><td>0</td><td>Tabel mandiri key-value pengaturan toko &amp; sistem.</td></tr>
+          <tr><td><code>faqs</code></td><td>0</td><td>Tabel mandiri topik &amp; jawaban pusat bantuan pelanggan.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="zcard z-amber">
+      <div class="zhead">Zona 2 — Transaksi Penjualan, Pembayaran &amp; Purna Jual (6 Tabel)</div>
+      <table>
+        <thead><tr><th>Tabel</th><th>FK</th><th>Peran &amp; Kolom Penting</th></tr></thead>
+        <tbody>
+          <tr><td><code>orders</code></td><td>2</td><td>Header transaksi (<code>user_id</code>, <code>voucher_id?</code>), ongkir volumetrik, Midtrans/transfer, dropship.</td></tr>
+          <tr><td><code>order_items</code></td><td>3</td><td>Rincian item terjual (<code>order_id</code>, <code>product_id</code>, <code>variant_id?</code>); kunci <code>harga_satuan</code> &amp; <code>tipe_harga</code>.</td></tr>
+          <tr><td><code>notification_logs</code></td><td>1</td><td>Riwayat pesan WhatsApp Fonnte terkait transaksi (<code>order_id?</code>, <code>status</code>).</td></tr>
+          <tr><td><code>returs</code></td><td>2</td><td>Pengajuan retur/komplain atas pesanan <code>selesai</code> (<code>order_id</code>, <code>user_id</code>, bukti foto).</td></tr>
+          <tr><td><code>retur_items</code></td><td>2</td><td>Detail item yang diretur (<code>retur_id</code>, <code>order_item_id</code>, <code>qty</code>).</td></tr>
+          <tr><td><code>reviews</code></td><td>3</td><td>Ulasan bintang 1–5 terverifikasi (<code>order_id</code>, <code>product_id</code>, <code>user_id</code>) dengan UK komposit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="zcard z-green">
+      <div class="zhead">Zona 3 — Katalog Produk, 2-Kantong Stok &amp; Keranjang (5 Tabel)</div>
+      <table>
+        <thead><tr><th>Tabel</th><th>FK</th><th>Peran &amp; Kolom Penting</th></tr></thead>
+        <tbody>
+          <tr><td><code>products</code></td><td>0</td><td>Master katalog; memisahkan <code>stok_gudang</code> (siap rilis) dan <code>stok</code> (tayang jual) + soft delete.</td></tr>
+          <tr><td><code>product_variants</code></td><td>1</td><td>Varian SKU ukuran/warna (<code>product_id</code>) dengan <code>stok_gudang</code> &amp; <code>stok</code> terpisah.</td></tr>
+          <tr><td><code>product_prices</code></td><td>1</td><td>Skema harga grosir bertingkat (<code>product_id</code>, <code>level</code>, <code>min_qty</code>, <code>price</code>).</td></tr>
+          <tr><td><code>product_images</code></td><td>1</td><td>Galeri multi-foto produk berurut (<code>product_id</code>, <code>foto</code>, <code>urutan</code>).</td></tr>
+          <tr><td><code>carts</code></td><td>3</td><td>Keranjang belanja unik per (<code>user_id</code>, <code>product_id</code>, <code>variant_id?</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="zcard z-purple">
+      <div class="zhead">Zona 4 — Pengelolaan Gudang (WMS), QC 4-Tahap &amp; Opname (5 Tabel)</div>
+      <table>
+        <thead><tr><th>Tabel</th><th>FK</th><th>Peran &amp; Kolom Penting</th></tr></thead>
+        <tbody>
+          <tr><td><code>penerimaan</code></td><td>4</td><td>Header surat jalan dgn <b>4 FK ke <code>users</code></b> (<code>user_id</code>, <code>assigned_to</code>, <code>verified_by</code>, <code>approved_by</code>), <code>blind_count</code>, 6 status ACC.</td></tr>
+          <tr><td><code>penerimaan_items</code></td><td>3</td><td>Rincian QC fisik (<code>penerimaan_id</code>, <code>product_id</code>, <code>variant_id?</code>): lolos, rusak, kurang, salah, lebih + <code>foto_bukti</code>.</td></tr>
+          <tr><td><code>opname_sesi</code></td><td>1</td><td>Sesi stock opname (<code>user_id?</code>) terpisah berdasarkan <code>sumber_stok</code> (<code>gudang</code> | <code>katalog</code>).</td></tr>
+          <tr><td><code>opname_items</code></td><td>2</td><td>Perbandingan <code>snapshot</code> sistem vs <code>fisik</code> nyata (<code>sesi_id</code>, <code>variant_id</code>) + foto bukti selisih.</td></tr>
+          <tr><td><code>stock_mutations</code></td><td>2</td><td>Buku besar mutasi 2-kantong (<code>product_id</code>, <code>variant_id?</code>, <code>sumber_stok</code>, <code>stok_sebelum</code> → <code>sesudah</code>, <code>foto_bukti</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="rule-strip">
+    <b>Aturan Integritas &amp; Keamanan Basis Data (Terverifikasi Pada Kode &amp; MySQL <code>bubee_db</code>):</b>
+    (1) <b>Pemisahan Wewenang (4 FK):</b> <code>penerimaan</code> mengikat Admin pencatat, PIC Gudang, petugas QC, dan Admin ACC secara terpisah; petugas di luar PIC ditolak HTTP 403.
+    (2) <b>Anti-Manipulasi QC:</b> Saat <code>blind_count = 1</code>, angka <code>qty_klaim</code> disembunyikan dari gudang; <code>qty_lolos</code> dibatasi maksimal <code>qty_klaim</code>; bukti foto wajib bila rusak/salah; surat jalan terkunci dari edit setelah QC dikirim.
+    (3) <b>Transaksi Atomik (ACID):</b> Pengurangan stok checkout, pembatalan, ACC gudang, rilis 2-kantong, dan opname memakai <code>DB::transaction</code> + <code>lockForUpdate()</code> sehingga nol stok negatif atau duplikasi.
+  </div>
+
+  <div class="foot">
+    <span>Seluruh 23 tabel cocok 100% dengan Model Eloquent Laravel aktif (Total 33 Foreign Key fisik + 1 relasi logis OTP)</span>
+    <span>Halaman 5 dari 5 • Kamus Data &amp; Aturan Integritas</span>
+  </div>
+</section>
+
+</body>
+</html>

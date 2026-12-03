@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LRS Ringkas Presentasi — Aplikasi Bubee</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #F1F5F9;
+    color: #0F172A;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 2100px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 28px;
+    border: 1.5px solid #E2E8F0;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+  .header {
+    background: linear-gradient(125deg, #06133A 0%, #0B2A6B 50%, #1D4ED8 100%);
+    color: #FFFFFF;
+    padding: 28px 44px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #A5F3FC;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .header h1 { font-size: 29px; font-weight: 800; letter-spacing: -0.02em; }
+  .header p { font-size: 14px; color: rgba(255,255,255,0.84); margin-top: 4px; }
+  .header-right { display: flex; gap: 10px; }
+  .chip {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 14px;
+    padding: 10px 18px;
+    text-align: center;
+  }
+  .chip b { display: block; font-size: 21px; font-weight: 800; line-height: 1; }
+  .chip span { font-size: 10.5px; color: #BAE6FD; font-weight: 700; text-transform: uppercase; }
+
+  .canvas-wrap {
+    position: relative;
+    padding: 68px 118px 92px 82px;
+    background:
+      radial-gradient(#CBD5E1 1px, transparent 1px) 0 0 / 24px 24px,
+      #F8FAFC;
+  }
+  svg#erd-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+    overflow: visible;
+  }
+
+  .row-4 {
+    display: grid;
+    grid-template-columns: 425px 410px 415px 420px;
+    column-gap: 72px;
+    align-items: start;
+    margin-bottom: 112px;
+  }
+  .row-bottom {
+    display: grid;
+    grid-template-columns: 425px 410px 415px 420px;
+    column-gap: 72px;
+    align-items: start;
+    margin-bottom: 24px;
+  }
+  .col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 54px;
+  }
+
+  .entity {
+    background: #FFFFFF;
+    border-radius: 16px;
+    border: 1.8px solid #CBD5E1;
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.07);
+    overflow: hidden;
+    position: relative;
+    z-index: 5;
+  }
+  .entity.hub { border-width: 2.4px; box-shadow: 0 14px 32px rgba(15, 23, 42, 0.11); }
+  .ent-head {
+    padding: 10px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #FFFFFF;
+  }
+  .ent-name { font-family: 'JetBrains Mono', monospace; font-size: 14.5px; font-weight: 700; }
+  .ent-sub { font-size: 10.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,0.22); }
+
+  .th-blue   { background: linear-gradient(90deg, #1E3A8A, #2563EB); }
+  .th-amber  { background: linear-gradient(90deg, #B45309, #EA580C); }
+  .th-green  { background: linear-gradient(90deg, #065F46, #059669); }
+  .th-teal   { background: linear-gradient(90deg, #115E59, #0D9488); }
+  .th-rose   { background: linear-gradient(90deg, #BE123C, #E11D48); }
+  .th-purple { background: linear-gradient(90deg, #5B21B6, #7C3AED); }
+
+  .ent-body { padding: 5px 0; }
+  .field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 14px;
+    border-bottom: 1px solid #F1F5F9;
+    font-size: 12.2px;
+    gap: 8px;
+  }
+  .field:last-child { border-bottom: none; }
+  .field.pk-row { background: #FEF2F2; }
+  .field.fk-row { background: #F8FAFF; }
+  .field.new-row { background: #ECFDF5; }
+  .field-left { display: flex; align-items: center; gap: 6px; }
+  .col-name { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 12px; color: #0F172A; }
+  .field.pk-row .col-name { color: #991B1B; font-weight: 700; }
+  .field.fk-row .col-name { color: #1E40AF; }
+  .col-type { font-family: 'JetBrains Mono', monospace; font-size: 10.8px; color: #64748B; white-space: nowrap; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.8px; font-weight: 800; padding: 1.5px 5.5px; border-radius: 4px;
+  }
+  .tag-pk { background: #DC2626; color: #FFFFFF; }
+  .tag-fk { background: #DBEAFE; color: #1D4ED8; border: 1px solid #93C5FD; }
+  .tag-uk { background: #F3E8FF; color: #7E22CE; border: 1px solid #D8B4FE; }
+
+  .summary-card {
+    background: #FFFFFF;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 16px;
+    padding: 15px 18px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+    z-index: 5;
+  }
+  .summary-card h3 {
+    font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+    color: #0B2A6B; margin-bottom: 8px;
+  }
+  .summary-card ul {
+    list-style: none; font-size: 12px; color: #334155; line-height: 1.62;
+  }
+  .summary-card li { margin-bottom: 5px; }
+
+  .legend {
+    background: #FFFFFF;
+    border-top: 1.5px solid #E2E8F0;
+    padding: 18px 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .leg-group { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+  .rel-label-bg { fill: #FFFFFF; stroke-width: 1.3px; }
+  .rel-label-txt { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 10.6px; font-weight: 800; }
+
+  @page { size: 2100px 1580px; margin: 0; }
+  @media print {
+    body { background: #FFFFFF; padding: 0; }
+    .page { box-shadow: none; border: none; border-radius: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <div>
+      <div class="badge">VERSI RINGKAS PRESENTASI • 13 TABEL INTI AKTUAL (MYSQL bubee_db)</div>
+      <h1>LOGICAL RECORD STRUCTURE (LRS) — ALUR INTI BUBEE</h1>
+      <p>Struktur Relasional Utama: E-Commerce, Kemitraan Reseller, Notifikasi Real-Time &amp; Alur Gudang 4-Tahap ACC (Notasi Crow's Foot)</p>
+    </div>
+    <div class="header-right">
+      <div class="chip"><b>13</b><span>Tabel Inti</span></div>
+      <div class="chip"><b>24</b><span>Foreign Key</span></div>
+      <div class="chip"><b>3NF</b><span>Normalisasi</span></div>
+    </div>
+  </div>
+
+  <div class="canvas-wrap" id="erd-canvas">
+    <svg id="erd-lines"></svg>
+
+    <!-- BARIS 1: PENGGUNA, KERANJANG, PRODUK, VARIAN -->
+    <div class="row-4">
+      <div class="col-stack">
+        <div class="entity hub" id="t-users" style="border-color:#2563EB">
+          <div class="ent-head th-blue"><span class="ent-name">users</span><span class="ent-sub">Pengguna (4 Peran)</span></div>
+          <div class="ent-body">
+            <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+            <div class="field"><span class="field-left"><span class="col-name">name</span></span><span class="col-type">VARCHAR</span></div>
+            <div class="field"><span class="field-left"><span class="tag tag-uk">UK</span><span class="col-name">email / google_id / hp</span></span><span class="col-type">VARCHAR</span></div>
+            <div class="field new-row"><span class="field-left"><span class="col-name">role</span></span><span class="col-type">admin|gudang|reseller|enduser</span></div>
+            <div class="field"><span class="field-left"><span class="col-name">status_reseller / toko_nama</span></span><span class="col-type">VARCHAR</span></div>
+          </div>
+        </div>
+
+        <div class="entity" id="t-app_notifications" style="border-color:#0D9488">
+          <div class="ent-head th-teal"><span class="ent-name">app_notifications</span><span class="ent-sub">Notifikasi Real-Time</span></div>
+          <div class="ent-body">
+            <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+            <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">user_id</span></span><span class="col-type">BIGINT → users</span></div>
+            <div class="field"><span class="field-left"><span class="col-name">tipe / level</span></span><span class="col-type">tugas_qc|acc|ulang</span></div>
+            <div class="field"><span class="field-left"><span class="col-name">judul / pesan / read_at</span></span><span class="col-type">VARCHAR / TEXT / TS?</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="entity" id="t-carts">
+        <div class="ent-head th-amber"><span class="ent-name">carts</span><span class="ent-sub">Keranjang Belanja</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">user_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">product_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">variant_id</span></span><span class="col-type">BIGINT?</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">qty / updated_at</span></span><span class="col-type">INT / TIMESTAMP</span></div>
+        </div>
+      </div>
+
+      <div class="entity hub" id="t-products" style="border-color:#059669">
+        <div class="ent-head th-green"><span class="ent-name">products</span><span class="ent-sub">Katalog Master</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">nama / kategori</span></span><span class="col-type">VARCHAR</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">stok</span></span><span class="col-type">INT (Stok Katalog)</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">stok_gudang</span></span><span class="col-type">INT (Gudang Ready)</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">harga_enduser / reseller</span></span><span class="col-type">INT</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">berat_gram / is_active</span></span><span class="col-type">INT / BOOL</span></div>
+        </div>
+      </div>
+
+      <div class="entity hub" id="t-product_variants" style="border-color:#0D9488">
+        <div class="ent-head th-teal"><span class="ent-name">product_variants</span><span class="ent-sub">Varian SKU</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">product_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field"><span class="field-left"><span class="tag tag-uk">UK</span><span class="col-name">sku</span></span><span class="col-type">VARCHAR?</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">ukuran / warna</span></span><span class="col-type">VARCHAR</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">stok</span></span><span class="col-type">INT (Katalog)</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">stok_gudang</span></span><span class="col-type">INT (Gudang Ready)</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">harga_enduser / reseller</span></span><span class="col-type">INT?</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARIS 2: VOUCHER, PESANAN, DETAIL PESANAN, MUTASI STOK -->
+    <div class="row-4">
+      <div class="entity" id="t-vouchers">
+        <div class="ent-head th-amber"><span class="ent-name">vouchers</span><span class="ent-sub">Kode Promo</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field"><span class="field-left"><span class="tag tag-uk">UK</span><span class="col-name">kode</span></span><span class="col-type">VARCHAR</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">tipe / nilai</span></span><span class="col-type">persen|nominal</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">min_belanja / maks_diskon</span></span><span class="col-type">INT</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">kuota / terpakai / aktif</span></span><span class="col-type">INT / BOOL</span></div>
+        </div>
+      </div>
+
+      <div class="entity hub" id="t-orders" style="border-color:#D97706">
+        <div class="ent-head th-amber"><span class="ent-name">orders</span><span class="ent-sub">Pesanan</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field"><span class="field-left"><span class="tag tag-uk">UK</span><span class="col-name">kode</span></span><span class="col-type">VARCHAR</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">user_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">voucher_id</span></span><span class="col-type">BIGINT?</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">total_produk / ongkir / diskon</span></span><span class="col-type">INT</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">total_bayar / kurir / resi</span></span><span class="col-type">INT / VARCHAR</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">status / bukti_bayar</span></span><span class="col-type">VARCHAR</span></div>
+        </div>
+      </div>
+
+      <div class="entity" id="t-order_items">
+        <div class="ent-head th-amber"><span class="ent-name">order_items</span><span class="ent-sub">Detail Pesanan</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">order_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">product_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">variant_id</span></span><span class="col-type">BIGINT?</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">qty / harga_satuan / subtotal</span></span><span class="col-type">INT</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">tipe_harga</span></span><span class="col-type">enduser | reseller</span></div>
+        </div>
+      </div>
+
+      <div class="entity" id="t-stock_mutations">
+        <div class="ent-head th-purple"><span class="ent-name">stock_mutations</span><span class="ent-sub">Mutasi 2-Kantong</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">product_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">variant_id</span></span><span class="col-type">BIGINT?</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">tipe</span></span><span class="col-type">masuk | keluar</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">sumber_stok</span></span><span class="col-type">gudang | katalog</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">qty / sebelum → sesudah</span></span><span class="col-type">INT</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">keterangan / foto_bukti</span></span><span class="col-type">VARCHAR?</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARIS 3: RETUR, ULASAN, PENERIMAAN 4-TAHAP, RINCIAN QC -->
+    <div class="row-bottom">
+      <div class="col-stack">
+        <div class="entity" id="t-returs">
+          <div class="ent-head th-rose"><span class="ent-name">returs</span><span class="ent-sub">Pengajuan Retur</span></div>
+          <div class="ent-body">
+            <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+            <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">order_id</span></span><span class="col-type">BIGINT</span></div>
+            <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">user_id</span></span><span class="col-type">BIGINT</span></div>
+            <div class="field"><span class="field-left"><span class="col-name">kategori / alasan / status</span></span><span class="col-type">diajukan→selesai</span></div>
+          </div>
+        </div>
+
+        <div class="summary-card" id="summary-card">
+          <h3>Ringkasan 4 Alur Bisnis Utama</h3>
+          <ul>
+            <li><b>1. Gudang 4-Tahap:</b> Admin catat <code>penerimaan</code> (<code>blind_count</code>) → Notif ke Staff Gudang → Cek fisik <code>penerimaan_items</code> (<code>menunggu_acc</code>) → Admin ACC / Hitung Ulang → masuk <code>stok_gudang</code>.</li>
+            <li><b>2. Rilis 2-Kantong:</b> Admin rilis dari <code>stok_gudang</code> ke <code>stok</code> katalog pembeli.</li>
+            <li><b>3. Belanja &amp; Bayar:</b> <code>carts</code> → <code>orders</code> + <code>order_items</code> (+ <code>vouchers</code>) terkunci ACID &amp; tercatat di <code>stock_mutations</code>.</li>
+            <li><b>4. Purna Jual:</b> Order <code>selesai</code> bisa ajukan <code>returs</code> atau tulis <code>reviews</code>. (10 tabel pendukung lainnya ada di <code>LRS_BUBEE_LENGKAP</code>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="entity" id="t-reviews">
+        <div class="ent-head th-rose"><span class="ent-name">reviews</span><span class="ent-sub">Ulasan Pembeli</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">order_id</span></span><span class="col-type">BIGINT (UK)</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">product_id</span></span><span class="col-type">BIGINT (UK)</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">user_id</span></span><span class="col-type">BIGINT (UK)</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">rating / ulasan / foto</span></span><span class="col-type">1–5 / TEXT</span></div>
+        </div>
+      </div>
+
+      <div class="entity hub" id="t-penerimaan" style="border-color:#7C3AED">
+        <div class="ent-head th-purple"><span class="ent-name">penerimaan</span><span class="ent-sub">Barang Masuk 4-Tahap</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row new-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">user_id / assigned_to</span></span><span class="col-type">Admin / PIC Gudang</span></div>
+          <div class="field fk-row new-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">verified_by / approved_by</span></span><span class="col-type">QC / Admin ACC</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">no_surat_jalan / supplier</span></span><span class="col-type">VARCHAR</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">blind_count / catatan_acc</span></span><span class="col-type">BOOL / TEXT?</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">status</span></span><span class="col-type">dicatat|ulang|acc|sah|selisih</span></div>
+        </div>
+      </div>
+
+      <div class="entity" id="t-penerimaan_items">
+        <div class="ent-head th-purple"><span class="ent-name">penerimaan_items</span><span class="ent-sub">Rincian QC Fisik</span></div>
+        <div class="ent-body">
+          <div class="field pk-row"><span class="field-left"><span class="tag tag-pk">PK</span><span class="col-name">id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">penerimaan_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">product_id</span></span><span class="col-type">BIGINT</span></div>
+          <div class="field fk-row"><span class="field-left"><span class="tag tag-fk">FK</span><span class="col-name">variant_id</span></span><span class="col-type">BIGINT? (Wajib varian)</span></div>
+          <div class="field"><span class="field-left"><span class="col-name">qty_klaim / qty_lolos</span></span><span class="col-type">INT</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">rusak / kurang / salah / lebih</span></span><span class="col-type">INT (4 Selisih)</span></div>
+          <div class="field new-row"><span class="field-left"><span class="col-name">catatan / foto_bukti</span></span><span class="col-type">VARCHAR?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="leg-group">
+      <span class="leg-item"><span class="tag tag-pk">PK</span> Kunci Utama</span>
+      <span class="leg-item"><span class="tag tag-fk">FK</span> Kunci Asing</span>
+      <span class="leg-item"><span class="tag tag-uk">UK</span> Kunci Unik</span>
+      <span class="leg-item"><b>──||──</b> Satu (1)</span>
+      <span class="leg-item"><b>──o|──</b> Opsional (0..1)</span>
+      <span class="leg-item"><b>──|&lt;──</b> Banyak (1..N)</span>
+      <span class="leg-item"><b>──o&lt;──</b> Nol/Banyak (0..N)</span>
+    </div>
+    <div style="color:#475569;font-size:12px;">100% Sesuai Skema MySQL Aktual <code>bubee_db</code> • Selaras 1-ke-1 dengan ERD Notasi Chen Bubee</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const canvas = document.getElementById('erd-canvas');
+  const svg = document.getElementById('erd-lines');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs = {}, parent = null) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function getBox(id) {
+    const cr = canvas.getBoundingClientRect();
+    const r = document.getElementById('t-' + id).getBoundingClientRect();
+    return {
+      x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height,
+      r: r.right - cr.left, b: r.bottom - cr.top,
+      cx: r.left - cr.left + r.width / 2, cy: r.top - cr.top + r.height / 2
+    };
+  }
+
+  function drawCrowMarker(g, px, py, dir, type, color) {
+    const s = 12, w = 7.5;
+    const ux = dir === 'R' ? -1 : dir === 'L' ? 1 : 0;
+    const uy = dir === 'D' ? -1 : dir === 'U' ? 1 : 0;
+    const vx = -uy, vy = ux;
+    if (type === '1' || type === '0..1') {
+      const b1x = px + ux * 7, b1y = py + uy * 7;
+      el('line', { x1: b1x - vx * w, y1: b1y - vy * w, x2: b1x + vx * w, y2: b1y + vy * w, stroke: color, 'stroke-width': 2.3, 'stroke-linecap': 'round' }, g);
+      if (type === '1') {
+        const b2x = px + ux * 12, b2y = py + uy * 12;
+        el('line', { x1: b2x - vx * w, y1: b2y - vy * w, x2: b2x + vx * w, y2: b2y + vy * w, stroke: color, 'stroke-width': 2.3, 'stroke-linecap': 'round' }, g);
+      } else {
+        el('circle', { cx: px + ux * 16, cy: py + uy * 16, r: 4, fill: '#FFFFFF', stroke: color, 'stroke-width': 2.1 }, g);
+      }
+    } else if (type === '1..N' || type === '0..N') {
+      const fx = px + ux * s, fy = py + uy * s;
+      el('line', { x1: fx, y1: fy, x2: px - vx * w, y2: py - vy * w, stroke: color, 'stroke-width': 2.3, 'stroke-linecap': 'round' }, g);
+      el('line', { x1: fx, y1: fy, x2: px + vx * w, y2: py + vy * w, stroke: color, 'stroke-width': 2.3, 'stroke-linecap': 'round' }, g);
+      el('line', { x1: fx, y1: fy, x2: px, y2: py, stroke: color, 'stroke-width': 2.3, 'stroke-linecap': 'round' }, g);
+      if (type === '1..N') {
+        const bx = px + ux * 15, by = py + uy * 15;
+        el('line', { x1: bx - vx * w, y1: by - vy * w, x2: bx + vx * w, y2: by + vy * w, stroke: color, 'stroke-width': 2.3, 'stroke-linecap': 'round' }, g);
+      } else {
+        el('circle', { cx: px + ux * 18, cy: py + uy * 18, r: 4, fill: '#FFFFFF', stroke: color, 'stroke-width': 2.1 }, g);
+      }
+    }
+  }
+
+  function roundedPath(pts, rad = 10) {
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+      const dx1 = x1 - x0, dy1 = y1 - y0, dx2 = x2 - x1, dy2 = y2 - y1;
+      const len1 = Math.hypot(dx1, dy1), len2 = Math.hypot(dx2, dy2);
+      const r = Math.min(rad, len1 / 2, len2 / 2);
+      if (r < 1) { d += ` L ${x1} ${y1}`; continue; }
+      d += ` L ${x1 - (dx1 / len1) * r} ${y1 - (dy1 / len1) * r} Q ${x1} ${y1} ${x1 + (dx2 / len2) * r} ${y1 + (dy2 / len2) * r}`;
+    }
+    const last = pts[pts.length - 1];
+    return d + ` L ${last[0]} ${last[1]}`;
+  }
+
+  function drawRel(cfg) {
+    const g = el('g', {}, svg);
+    const d = roundedPath(cfg.pts, 10);
+    el('path', { d, fill: 'none', stroke: '#F8FAFC', 'stroke-width': 7.2, 'stroke-linejoin': 'round' }, g);
+    el('path', { d, fill: 'none', stroke: cfg.color, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, g);
+    if (cfg.startType) drawCrowMarker(g, cfg.pts[0][0], cfg.pts[0][1], cfg.startDir, cfg.startType, cfg.color);
+    if (cfg.endType) drawCrowMarker(g, cfg.pts[cfg.pts.length - 1][0], cfg.pts[cfg.pts.length - 1][1], cfg.endDir, cfg.endType, cfg.color);
+    if (cfg.label && cfg.labelPos) {
+      const [lx, ly] = cfg.labelPos;
+      const w = cfg.label.length * 6.2 + 16;
+      el('rect', { x: lx - w / 2, y: ly - 10.5, width: w, height: 21, rx: 10.5, class: 'rel-label-bg', stroke: cfg.color }, g);
+      const t = el('text', { x: lx, y: ly + 3.8, 'text-anchor': 'middle', class: 'rel-label-txt', fill: cfg.color }, g);
+      t.textContent = cfg.label;
+    }
+  }
+
+  function renderAll() {
+    svg.innerHTML = '';
+    const cr = canvas.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
+
+    const B = {};
+    ['users','app_notifications','carts','products','product_variants','vouchers','orders','order_items','stock_mutations','returs','reviews','penerimaan','penerimaan_items']
+      .forEach(id => B[id] = getBox(id));
+
+    const topCor = 28;
+    const c12 = (Math.max(B.app_notifications.b, B.carts.b, B.products.b, B.product_variants.b) + Math.min(B.vouchers.y, B.orders.y, B.order_items.y, B.stock_mutations.y)) / 2;
+    const c23 = (Math.max(B.vouchers.b, B.orders.b, B.order_items.b, B.stock_mutations.b) + Math.min(B.returs.y, B.reviews.y, B.penerimaan.y, B.penerimaan_items.y)) / 2;
+    const g12 = (B.users.r + B.carts.x) / 2;
+    const leftBusX = 36;
+    const rightBusX = B.product_variants.r + 58;
+    const sumR = document.getElementById('summary-card').getBoundingClientRect();
+    const sumBottom = sumR.bottom - cr.top;
+    const bottomBusY = Math.max(sumBottom, B.reviews.b, B.penerimaan.b, B.penerimaan_items.b) + 38;
+
+    const BLUE = '#2563EB', AMBER = '#D97706', GREEN = '#059669', TEAL = '#0D9488', PURPLE = '#7C3AED';
+
+    // Row 1 direct relations
+    // users -> app_notifications (vertical inside Col 1)
+    drawRel({
+      color: BLUE, startType: '1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [[B.users.cx, B.users.b], [B.app_notifications.cx, B.app_notifications.y]],
+      label: '1 : N Notif', labelPos: [B.users.cx, (B.users.b + B.app_notifications.y) / 2]
+    });
+    // users -> carts
+    drawRel({
+      color: BLUE, startType: '1', startDir: 'L', endType: '0..N', endDir: 'R',
+      pts: [[B.users.r, B.carts.cy], [B.carts.x, B.carts.cy]],
+      label: '1 : N', labelPos: [(B.users.r + B.carts.x) / 2, B.carts.cy - 16]
+    });
+    // products -> carts
+    drawRel({
+      color: GREEN, startType: '1', startDir: 'R', endType: '0..N', endDir: 'L',
+      pts: [[B.products.x, B.carts.cy], [B.carts.r, B.carts.cy]],
+      label: '1 : N', labelPos: [(B.products.x + B.carts.r) / 2, B.carts.cy - 16]
+    });
+    // products -> product_variants
+    drawRel({
+      color: GREEN, startType: '1', startDir: 'L', endType: '1..N', endDir: 'R',
+      pts: [[B.products.r, B.product_variants.cy], [B.product_variants.x, B.product_variants.cy]],
+      label: '1 : N', labelPos: [(B.products.r + B.product_variants.x) / 2, B.product_variants.cy - 16]
+    });
+    // product_variants -> carts (top highway)
+    drawRel({
+      color: TEAL, startType: '0..1', startDir: 'D', endType: '0..N', endDir: 'D',
+      pts: [[B.product_variants.cx, B.product_variants.y], [B.product_variants.cx, topCor], [B.carts.cx, topCor], [B.carts.cx, B.carts.y]],
+      label: '0..1 : N Varian di Keranjang', labelPos: [B.products.cx, topCor]
+    });
+
+    // Corridor 1-2
+    // users -> orders (from users right-bottom down into orders top)
+    drawRel({
+      color: BLUE, startType: '1', startDir: 'L', endType: '0..N', endDir: 'D',
+      pts: [[B.users.r, B.users.b - 18], [g12, B.users.b - 18], [g12, c12 - 22], [B.orders.cx, c12 - 22], [B.orders.cx, B.orders.y]],
+      label: '1 : N Membuat Pesanan', labelPos: [B.carts.cx - 40, c12 - 22]
+    });
+    // products -> order_items (straight down!)
+    drawRel({
+      color: GREEN, startType: '1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [[B.products.cx - 35, B.products.b], [B.products.cx - 35, B.order_items.y]],
+      label: '1 : N Terjual', labelPos: [B.products.cx - 35, c12 - 14]
+    });
+    // product_variants -> order_items
+    drawRel({
+      color: TEAL, startType: '0..1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [[B.product_variants.cx - 80, B.product_variants.b], [B.product_variants.cx - 80, c12 - 24], [B.order_items.cx + 75, c12 - 24], [B.order_items.cx + 75, B.order_items.y]]
+    });
+    // products -> stock_mutations
+    drawRel({
+      color: GREEN, startType: '1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [[B.products.cx + 80, B.products.b], [B.products.cx + 80, c12 + 22], [B.stock_mutations.cx - 80, c12 + 22], [B.stock_mutations.cx - 80, B.stock_mutations.y]],
+      label: 'Mutasi 2-Kantong', labelPos: [(B.products.cx + 80 + B.stock_mutations.cx - 80) / 2, c12 + 22]
+    });
+    // product_variants -> stock_mutations (straight down!)
+    drawRel({
+      color: TEAL, startType: '0..1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [[B.product_variants.cx + 25, B.product_variants.b], [B.product_variants.cx + 25, B.stock_mutations.y]],
+      label: 'Mutasi Varian', labelPos: [B.product_variants.cx + 25, c12 - 12]
+    });
+
+    // Gutter between Col 2 & Col 3 for products -> reviews & products -> penerimaan_items
+    const g23 = B.orders.r + 22;
+    const g34 = (B.order_items.r + B.stock_mutations.x) / 2;
+
+    // products -> reviews (via g23 — drawn BEFORE orders->order_items so 1:N pill stays crisp)
+    drawRel({
+      color: GREEN, startType: '1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [
+        [B.products.cx - 110, B.products.b],
+        [B.products.cx - 110, c12 + 34],
+        [g23, c12 + 34],
+        [g23, c23 - 20],
+        [B.reviews.cx + 100, c23 - 20],
+        [B.reviews.cx + 100, B.reviews.y]
+      ]
+    });
+
+    // Row 2 horizontals
+    drawRel({
+      color: AMBER, startType: '0..1', startDir: 'L', endType: '0..N', endDir: 'R',
+      pts: [[B.vouchers.r, B.vouchers.cy], [B.orders.x, B.vouchers.cy]],
+      label: '0..1 : N', labelPos: [(B.vouchers.r + B.orders.x) / 2, B.vouchers.cy - 16]
+    });
+    drawRel({
+      color: AMBER, startType: '1', startDir: 'L', endType: '1..N', endDir: 'R',
+      pts: [[B.orders.r, B.order_items.cy], [B.order_items.x, B.order_items.cy]],
+      label: '1 : N', labelPos: [B.order_items.x - 24, B.order_items.cy - 22]
+    });
+
+    // Corridor 2-3
+    // orders -> returs
+    drawRel({
+      color: AMBER, startType: '1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [[B.orders.cx - 70, B.orders.b], [B.orders.cx - 70, c23 - 18], [B.returs.cx + 40, c23 - 18], [B.returs.cx + 40, B.returs.y]],
+      label: '1 : N Ajukan Retur', labelPos: [(B.orders.cx - 70 + B.returs.cx + 40) / 2, c23 - 18]
+    });
+    // orders -> reviews (straight down!)
+    drawRel({
+      color: AMBER, startType: '1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [[B.orders.cx + 30, B.orders.b], [B.orders.cx + 30, B.reviews.y]],
+      label: '1 : N Ulasan (selesai)', labelPos: [B.orders.cx + 30, c23 + 12]
+    });
+
+    // products -> penerimaan_items (via g34)
+    drawRel({
+      color: GREEN, startType: '1', startDir: 'U', endType: '0..N', endDir: 'D',
+      pts: [
+        [B.products.cx + 135, B.products.b],
+        [B.products.cx + 135, c12 + 38],
+        [g34, c12 + 38],
+        [g34, c23 + 18],
+        [B.penerimaan_items.cx - 70, c23 + 18],
+        [B.penerimaan_items.cx - 70, B.penerimaan_items.y]
+      ],
+      label: 'Masuk Gudang', labelPos: [(g34 + B.penerimaan_items.cx - 70) / 2, c23 + 18]
+    });
+
+    // product_variants -> penerimaan_items (via clean right outer bus!)
+    drawRel({
+      color: TEAL, startType: '0..1', startDir: 'L', endType: '0..N', endDir: 'L',
+      pts: [
+        [B.product_variants.r, B.product_variants.cy],
+        [rightBusX, B.product_variants.cy],
+        [rightBusX, B.penerimaan_items.cy],
+        [B.penerimaan_items.r, B.penerimaan_items.cy]
+      ],
+      label: 'QC Varian', labelPos: [rightBusX, c23]
+    });
+
+    // Row 3 horizontal: penerimaan -> penerimaan_items
+    drawRel({
+      color: PURPLE, startType: '1', startDir: 'L', endType: '1..N', endDir: 'R',
+      pts: [[B.penerimaan.r, B.penerimaan.cy], [B.penerimaan_items.x, B.penerimaan.cy]],
+      label: '1 : N', labelPos: [(B.penerimaan.r + B.penerimaan_items.x) / 2, B.penerimaan.cy - 16]
+    });
+
+    // Left Blue Spine: users -> returs, reviews, penerimaan (4 FK peran)
+    drawRel({
+      color: BLUE, startType: '1', startDir: 'R', endType: '0..N', endDir: 'R',
+      pts: [
+        [B.users.x, B.users.cy],
+        [leftBusX, B.users.cy],
+        [leftBusX, B.returs.cy],
+        [B.returs.x, B.returs.cy]
+      ]
+    });
+    drawRel({
+      color: BLUE, startType: null, startDir: 'R', endType: '0..N', endDir: 'U',
+      pts: [
+        [leftBusX, B.returs.cy],
+        [leftBusX, bottomBusY],
+        [B.reviews.cx, bottomBusY],
+        [B.reviews.cx, B.reviews.b]
+      ]
+    });
+    drawRel({
+      color: BLUE, startType: null, startDir: 'R', endType: '0..N', endDir: 'U',
+      pts: [
+        [B.reviews.cx, bottomBusY],
+        [B.penerimaan.cx, bottomBusY],
+        [B.penerimaan.cx, B.penerimaan.b]
+      ],
+      label: 'users → returs, reviews & penerimaan (4 FK: Catat, PIC, QC, ACC)',
+      labelPos: [(B.reviews.cx + B.penerimaan.cx) / 2, bottomBusY]
+    });
+  }
+
+  window.addEventListener('load', renderAll);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(renderAll);
+})();
+</script>
+</body>
+</html>

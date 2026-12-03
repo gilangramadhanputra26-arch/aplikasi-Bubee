@@ -1,263 +1,68 @@
-<mxfile host="app.diagrams.net" modified="2026-11-15T09:10:00.000Z" agent="Antigravity" version="24.0.0" type="device">
-  <diagram id="bubee-erd-core" name="ERD Core Bubee">
-    <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" background="#F8FAFC" math="0" shadow="0">
+<mxfile host="app.diagrams.net" modified="2026-12-03T12:35:00.000Z" agent="Antigravity" version="24.0.0" type="device">
+  <diagram id="bubee-erd-chen" name="ERD Chen Bubee">
+    <mxGraphModel dx="1960" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="1160" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-
-        <!-- TITLE HEADER -->
-        <mxCell id="title" value="&lt;b style=&quot;font-size:24px;&quot;&gt;ENTITY RELATIONSHIP DIAGRAM (ERD) - BUBEE E-COMMERCE&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px;color:#64748B;&quot;&gt;Model Inti 7 Entitas Transaksi &amp;amp; Katalog (Notasi Crow&#39;s Foot Relasional Modern)&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1">
-          <mxGeometry x="327" y="40" width="1000" height="60" as="geometry" />
-        </mxCell>
-
-        <!-- ================= ENTITAS USERS ================= -->
-        <mxCell id="ent_users" value="users" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#1D4ED8;fontColor=#ffffff;strokeColor=#1E40AF;rounded=1;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="160" width="240" height="230" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f1" value="PK  id : bigint" style="text;strokeColor=none;fillColor=#EFF6FF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#1E3A8A;" vertex="1" parent="ent_users">
-          <mxGeometry y="30" width="240" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f2" value="    name : varchar(255)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users">
-          <mxGeometry y="56" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f3" value="UK  email : varchar(255)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#0369A1;fontStyle=1;" vertex="1" parent="ent_users">
-          <mxGeometry y="80" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f4" value="    password : varchar(255)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users">
-          <mxGeometry y="104" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f5" value="    role : enum('admin','reseller','enduser')" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#15803D;fontStyle=1;" vertex="1" parent="ent_users">
-          <mxGeometry y="128" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f6" value="    hp : varchar(20)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users">
-          <mxGeometry y="152" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f7" value="    alamat : text" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_users">
-          <mxGeometry y="176" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="u_f8" value="    created_at : timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#64748B;" vertex="1" parent="ent_users">
-          <mxGeometry y="200" width="240" height="26" as="geometry" />
-        </mxCell>
-
-        <!-- ================= ENTITAS CARTS ================= -->
-        <mxCell id="ent_carts" value="carts" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#7C3AED;fontColor=#ffffff;strokeColor=#6D28D9;rounded=1;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="460" y="180" width="230" height="180" as="geometry" />
-        </mxCell>
-        <mxCell id="c_f1" value="PK  id : bigint" style="text;strokeColor=none;fillColor=#F5F3FF;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#5B21B6;" vertex="1" parent="ent_carts">
-          <mxGeometry y="30" width="230" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="c_f2" value="FK  user_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1D4ED8;fontStyle=1;" vertex="1" parent="ent_carts">
-          <mxGeometry y="56" width="230" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="c_f3" value="FK  product_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#047857;fontStyle=1;" vertex="1" parent="ent_carts">
-          <mxGeometry y="80" width="230" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="c_f4" value="FK  variant_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#047857;fontStyle=1;" vertex="1" parent="ent_carts">
-          <mxGeometry y="104" width="230" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="c_f5" value="    qty : int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_carts">
-          <mxGeometry y="128" width="230" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="c_f6" value="    updated_at : timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#64748B;" vertex="1" parent="ent_carts">
-          <mxGeometry y="152" width="230" height="26" as="geometry" />
-        </mxCell>
-
-        <!-- ================= ENTITAS PRODUCTS ================= -->
-        <mxCell id="ent_products" value="products" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#059669;fontColor=#ffffff;strokeColor=#047857;rounded=1;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="840" y="160" width="240" height="230" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f1" value="PK  id : bigint" style="text;strokeColor=none;fillColor=#ECFDF5;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#065F46;" vertex="1" parent="ent_products">
-          <mxGeometry y="30" width="240" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f2" value="    nama : varchar(255)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_products">
-          <mxGeometry y="56" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f3" value="    kategori : varchar(100)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_products">
-          <mxGeometry y="80" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f4" value="    foto : varchar(255)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_products">
-          <mxGeometry y="104" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f5" value="    stok : int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_products">
-          <mxGeometry y="128" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f6" value="    berat_gram : int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_products">
-          <mxGeometry y="152" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f7" value="    is_active : boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_products">
-          <mxGeometry y="176" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="p_f8" value="    created_at : timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#64748B;" vertex="1" parent="ent_products">
-          <mxGeometry y="200" width="240" height="26" as="geometry" />
-        </mxCell>
-
-        <!-- ================= ENTITAS PRODUCT_VARIANTS ================= -->
-        <mxCell id="ent_variants" value="product_variants" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#059669;fontColor=#ffffff;strokeColor=#047857;rounded=1;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="1220" y="160" width="260" height="230" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f1" value="PK  id : bigint" style="text;strokeColor=none;fillColor=#ECFDF5;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#065F46;" vertex="1" parent="ent_variants">
-          <mxGeometry y="30" width="260" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f2" value="FK  product_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#047857;fontStyle=1;" vertex="1" parent="ent_variants">
-          <mxGeometry y="56" width="260" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f3" value="    ukuran : varchar(20) [mL/Size]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#B45309;fontStyle=1;" vertex="1" parent="ent_variants">
-          <mxGeometry y="80" width="260" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f4" value="    warna : varchar(30)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_variants">
-          <mxGeometry y="104" width="260" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f5" value="    stok : int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_variants">
-          <mxGeometry y="128" width="260" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f6" value="    harga_enduser : decimal(12,2)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_variants">
-          <mxGeometry y="152" width="260" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f7" value="    harga_reseller : decimal(12,2)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_variants">
-          <mxGeometry y="176" width="260" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="v_f8" value="UK  sku : varchar(100)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#0369A1;fontStyle=1;" vertex="1" parent="ent_variants">
-          <mxGeometry y="200" width="260" height="26" as="geometry" />
-        </mxCell>
-
-        <!-- ================= ENTITAS ORDERS ================= -->
-        <mxCell id="ent_orders" value="orders" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#D97706;fontColor=#ffffff;strokeColor=#B45309;rounded=1;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="550" width="250" height="230" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f1" value="PK  id : bigint" style="text;strokeColor=none;fillColor=#FFFBEB;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#92400E;" vertex="1" parent="ent_orders">
-          <mxGeometry y="30" width="250" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f2" value="UK  kode_order : varchar(50)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#0369A1;fontStyle=1;" vertex="1" parent="ent_orders">
-          <mxGeometry y="56" width="250" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f3" value="FK  user_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1D4ED8;fontStyle=1;" vertex="1" parent="ent_orders">
-          <mxGeometry y="80" width="250" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f4" value="    total_bayar : decimal(14,2)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;" vertex="1" parent="ent_orders">
-          <mxGeometry y="104" width="250" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f5" value="    status : enum('menunggu', ...)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#D97706;" vertex="1" parent="ent_orders">
-          <mxGeometry y="128" width="250" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f6" value="    kurir : varchar(50)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_orders">
-          <mxGeometry y="152" width="250" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f7" value="    resi : varchar(100)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_orders">
-          <mxGeometry y="176" width="250" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="o_f8" value="    created_at : timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#64748B;" vertex="1" parent="ent_orders">
-          <mxGeometry y="200" width="250" height="26" as="geometry" />
-        </mxCell>
-
-        <!-- ================= ENTITAS ORDER_ITEMS ================= -->
-        <mxCell id="ent_order_items" value="order_items" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#D97706;fontColor=#ffffff;strokeColor=#B45309;rounded=1;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="660" y="550" width="240" height="210" as="geometry" />
-        </mxCell>
-        <mxCell id="oi_f1" value="PK  id : bigint" style="text;strokeColor=none;fillColor=#FFFBEB;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#92400E;" vertex="1" parent="ent_order_items">
-          <mxGeometry y="30" width="240" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="oi_f2" value="FK  order_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#B45309;fontStyle=1;" vertex="1" parent="ent_order_items">
-          <mxGeometry y="56" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="oi_f3" value="FK  product_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#047857;fontStyle=1;" vertex="1" parent="ent_order_items">
-          <mxGeometry y="80" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="oi_f4" value="FK  variant_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#047857;fontStyle=1;" vertex="1" parent="ent_order_items">
-          <mxGeometry y="104" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="oi_f5" value="    qty : int" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_order_items">
-          <mxGeometry y="128" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="oi_f6" value="    harga_satuan : decimal(12,2)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_order_items">
-          <mxGeometry y="152" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="oi_f7" value="    subtotal : decimal(14,2)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_order_items">
-          <mxGeometry y="176" width="240" height="26" as="geometry" />
-        </mxCell>
-
-        <!-- ================= ENTITAS REVIEWS ================= -->
-        <mxCell id="ent_reviews" value="reviews" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fillColor=#E11D48;fontColor=#ffffff;strokeColor=#BE123C;rounded=1;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="1220" y="550" width="240" height="210" as="geometry" />
-        </mxCell>
-        <mxCell id="r_f1" value="PK  id : bigint" style="text;strokeColor=none;fillColor=#FFE4E6;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#9F1239;" vertex="1" parent="ent_reviews">
-          <mxGeometry y="30" width="240" height="26" as="geometry" />
-        </mxCell>
-        <mxCell id="r_f2" value="FK  order_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#B45309;fontStyle=1;" vertex="1" parent="ent_reviews">
-          <mxGeometry y="56" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="r_f3" value="FK  user_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#1D4ED8;fontStyle=1;" vertex="1" parent="ent_reviews">
-          <mxGeometry y="80" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="r_f4" value="FK  product_id : bigint" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#047857;fontStyle=1;" vertex="1" parent="ent_reviews">
-          <mxGeometry y="104" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="r_f5" value="    rating : tinyint (1-5)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontStyle=1;fontColor=#B45309;" vertex="1" parent="ent_reviews">
-          <mxGeometry y="128" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="r_f6" value="    komentar : text" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;" vertex="1" parent="ent_reviews">
-          <mxGeometry y="152" width="240" height="24" as="geometry" />
-        </mxCell>
-        <mxCell id="r_f7" value="    created_at : timestamp" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=8;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontColor=#64748B;" vertex="1" parent="ent_reviews">
-          <mxGeometry y="176" width="240" height="26" as="geometry" />
-        </mxCell>
-
-        <!-- ================= RELASI CROW'S FOOT ================= -->
-        <!-- users (1) to carts (N) -->
-        <mxCell id="rel_u_c" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#1D4ED8;strokeWidth=2.5;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;" edge="1" parent="1" source="ent_users" target="ent_carts">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- users (1) to orders (N) -->
-        <mxCell id="rel_u_o" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#1D4ED8;strokeWidth=2.5;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;" edge="1" parent="1" source="ent_users" target="ent_orders">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- products (1) to product_variants (N) -->
-        <mxCell id="rel_p_v" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#059669;strokeWidth=2.5;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;" edge="1" parent="1" source="ent_products" target="ent_variants">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- product_variants (1) to carts (N) -->
-        <mxCell id="rel_v_c" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#7C3AED;strokeWidth=2;dashed=1;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;" edge="1" parent="1" source="ent_variants" target="ent_carts">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1350" y="130" />
-              <mxPoint x="575" y="130" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <!-- orders (1) to order_items (N) -->
-        <mxCell id="rel_o_oi" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#D97706;strokeWidth=2.5;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;" edge="1" parent="1" source="ent_orders" target="ent_order_items">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-
-        <!-- product_variants (1) to order_items (N) -->
-        <mxCell id="rel_v_oi" value="1 : N" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#059669;strokeWidth=2.5;startArrow=ERone;endArrow=ERmany;startFill=0;endFill=0;" edge="1" parent="1" source="ent_variants" target="ent_order_items">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1350" y="470" />
-              <mxPoint x="1050" y="470" />
-              <mxPoint x="1050" y="655" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <!-- orders (1) to reviews (1) -->
-        <mxCell id="rel_o_r" value="1 : 1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;strokeColor=#E11D48;strokeWidth=2;dashed=1;startArrow=ERone;endArrow=ERone;startFill=0;endFill=0;" edge="1" parent="1" source="ent_orders" target="ent_reviews">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="205" y="830" />
-              <mxPoint x="1340" y="830" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-
-        <!-- LEGENDA / KETERANGAN KARDINALITAS -->
-        <mxCell id="legend_box" value="&lt;b&gt;KETERANGAN KARDINALITAS (CROW&#39;S FOOT):&lt;/b&gt;&lt;br&gt;&lt;b style=&quot;color:#1D4ED8;&quot;&gt;1 ───&amp;lt; N&lt;/b&gt; : Relasi One-to-Many (Contoh: 1 User dapat memiliki banyak Pesanan / Item Keranjang)&lt;br&gt;&lt;b style=&quot;color:#E11D48;&quot;&gt;1 ─── 1&lt;/b&gt; : Relasi One-to-One (1 Pesanan selesai dapat memiliki 1 Ulasan Penilaian)&lt;br&gt;&lt;b style=&quot;color:#047857;&quot;&gt;PK&lt;/b&gt; = Primary Key (Kunci Utama Unik) | &lt;b style=&quot;color:#0369A1;&quot;&gt;UK&lt;/b&gt; = Unique Key | &lt;b style=&quot;color:#B45309;&quot;&gt;FK&lt;/b&gt; = Foreign Key (Kunci Tamu Penghubung)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;align=left;spacingLeft=15;fontSize=12;shadow=1;" vertex="1" parent="1">
-          <mxGeometry x="80" y="870" width="1400" height="90" as="geometry" />
-        </mxCell>
-
+        <mxCell id="ctitle" value="&lt;b style=&quot;font-size:22px;&quot;&gt;DIAGRAM HUBUNGAN ENTITAS (ERD) NOTASI CHEN — APLIKASI BUBEE&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#475569;&quot;&gt;13 Entitas Utama &amp; 15 Relasi • E-Commerce, Kemitraan Reseller, Notifikasi Real-Time &amp; Pengelolaan Gudang 4-Tahap ACC&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" vertex="1" parent="1"><mxGeometry x="300" y="25" width="1340" height="65" as="geometry" /></mxCell>
+        <mxCell id="e_notif" value="NOTIFIKASI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="100" y="180" width="170" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_user" value="PENGGUNA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="510" y="180" width="180" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_cart" value="KERANJANG" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="920" y="180" width="170" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_prod" value="PRODUK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1320" y="180" width="170" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_vouch" value="VOUCHER" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="100" y="520" width="170" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_order" value="PESANAN" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="510" y="520" width="180" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_odet" value="DETAIL_PESANAN" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="910" y="520" width="190" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_var" value="VARIAN_PRODUK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1310" y="520" width="190" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_mut" value="MUTASI_STOK" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1700" y="520" width="180" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_ret" value="RETUR" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="310" y="880" width="160" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_rev" value="ULASAN" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="670" y="880" width="160" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_pen" value="PENERIMAAN_BARANG" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1080" y="880" width="220" height="56" as="geometry" /></mxCell>
+        <mxCell id="e_opn" value="STOK_OPNAME" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2.5;fontStyle=1;fontSize=13;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1560" y="880" width="190" height="56" as="geometry" /></mxCell>
+        <mxCell id="r1" value="MENERIMA" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="325" y="178" width="120" height="60" as="geometry" /></mxCell>
+        <mxCell id="r1_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_user" target="r1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r1_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r1" target="e_notif"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r2" value="MEMILIKI" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="735" y="178" width="120" height="60" as="geometry" /></mxCell>
+        <mxCell id="r2_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_user" target="r2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r2_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r2" target="e_cart"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r3" value="MEMBUAT" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="535" y="345" width="130" height="64" as="geometry" /></mxCell>
+        <mxCell id="r3_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_user" target="r3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r3_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r3" target="e_order"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r4" value="DITERAPKAN PADA" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="315" y="516" width="140" height="64" as="geometry" /></mxCell>
+        <mxCell id="r4_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_vouch" target="r4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r4_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r4" target="e_order"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r5" value="MEMILIKI" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1340" y="345" width="130" height="64" as="geometry" /></mxCell>
+        <mxCell id="r5_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_prod" target="r5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r5_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r5" target="e_var"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r6" value="MEMUAT" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="935" y="345" width="130" height="62" as="geometry" /></mxCell>
+        <mxCell id="r6_a" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_cart" target="r6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r6_b" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r6" target="e_var"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r7" value="TERDIRI DARI" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="730" y="516" width="130" height="64" as="geometry" /></mxCell>
+        <mxCell id="r7_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_order" target="r7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r7_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r7" target="e_odet"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r8" value="DIPESAN DALAM" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1130" y="516" width="140" height="64" as="geometry" /></mxCell>
+        <mxCell id="r8_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_var" target="r8"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r8_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r8" target="e_odet"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r9" value="TERCATAT DI" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1535" y="516" width="130" height="64" as="geometry" /></mxCell>
+        <mxCell id="r9_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_var" target="r9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r9_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r9" target="e_mut"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r10" value="DIAJUKAN RETUR" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="325" y="700" width="140" height="62" as="geometry" /></mxCell>
+        <mxCell id="r10_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_order" target="r10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r10_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r10" target="e_ret"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r11" value="MENDAPAT" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="690" y="700" width="130" height="60" as="geometry" /></mxCell>
+        <mxCell id="r11_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_order" target="r11"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r11_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r11" target="e_rev"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r12" value="DIPERIKSA FISIK" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1120" y="700" width="145" height="64" as="geometry" /></mxCell>
+        <mxCell id="r12_a" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_var" target="r12"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r12_b" value="M" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r12" target="e_pen"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r13" value="DIHITUNG FISIK" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1585" y="700" width="140" height="64" as="geometry" /></mxCell>
+        <mxCell id="r13_a" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_var" target="r13"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r13_b" value="M" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r13" target="e_opn"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r14" value="MENGELOLA (Catat/QC/ACC)" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1110" y="1020" width="165" height="68" as="geometry" /></mxCell>
+        <mxCell id="r14_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_user" target="r14"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r14_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r14" target="e_pen"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r15" value="MENJALANKAN" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=11;fontColor=#0F172A;" vertex="1" parent="1"><mxGeometry x="1580" y="1020" width="150" height="64" as="geometry" /></mxCell>
+        <mxCell id="r15_a" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="e_user" target="r15"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="r15_b" value="N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0F172A;strokeWidth=2;endArrow=none;fontStyle=1;fontSize=12;" edge="1" parent="1" source="r15" target="e_opn"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
