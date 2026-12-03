@@ -8,9 +8,9 @@
   @page { size: A4 landscape; margin: 0; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     background: #FFFFFF;
-    color: #0F172A;
+    color: #111827;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -28,12 +28,13 @@
   }
   .sheet:last-child { page-break-after: auto; break-after: auto; }
 
-  /* HERO HEADER */
+  /* HERO HEADER — AKADEMIK BERSIH 2 WARNA */
   .hero {
-    background: linear-gradient(125deg, #06133A 0%, #0B2A6B 52%, #1D4ED8 100%);
+    background: #2F4F73;
     color: #FFFFFF;
-    border-radius: 14px;
-    padding: 16px 22px;
+    border: 1.5px solid #1F2937;
+    border-radius: 0;
+    padding: 14px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -41,105 +42,105 @@
   }
   .pill {
     display: inline-block;
-    background: rgba(255,255,255,0.14);
-    border: 1px solid rgba(255,255,255,0.28);
-    color: #A5F3FC;
-    font-size: 8.5pt;
-    font-weight: 800;
-    letter-spacing: 0.08em;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #E2E8F0;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    padding: 3px 10px;
-    border-radius: 999px;
-    margin-bottom: 6px;
+    padding: 2px 8px;
+    border-radius: 0;
+    margin-bottom: 5px;
   }
-  .hero h1 { font-size: 18pt; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
-  .hero p { font-size: 9pt; color: rgba(255,255,255,0.86); margin-top: 4px; }
+  .hero h1 { font-size: 17pt; font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; }
+  .hero p { font-size: 8.8pt; color: #E2E8F0; margin-top: 4px; }
   .kpi-row { display: flex; gap: 8px; flex-shrink: 0; }
   .kpi {
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.24);
-    border-radius: 10px;
-    padding: 8px 13px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 0;
+    padding: 7px 12px;
     text-align: center;
-    min-width: 68px;
+    min-width: 66px;
   }
-  .kpi b { display: block; font-size: 14pt; font-weight: 800; line-height: 1; }
-  .kpi span { font-size: 7pt; color: #BAE6FD; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi b { display: block; font-size: 13.5pt; font-weight: 700; line-height: 1; }
+  .kpi span { font-size: 6.8pt; color: #E2E8F0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 
   /* PAGE HEADER FOR DIAGRAM PAGES */
   .bar-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 2px solid #0F172A;
+    border-bottom: 2px solid #1F2937;
     padding-bottom: 6px;
     margin-bottom: 6px;
   }
-  .bar-head h2 { font-size: 13pt; font-weight: 800; color: #0F172A; }
-  .bar-head p { font-size: 8.2pt; color: #475569; margin-top: 2px; }
+  .bar-head h2 { font-size: 12.5pt; font-weight: 700; color: #111827; }
+  .bar-head p { font-size: 8.2pt; color: #4B5563; margin-top: 2px; }
   .tag-page {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 8pt;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 7.8pt;
     font-weight: 700;
-    background: #EFF6FF;
-    color: #1D4ED8;
-    border: 1px solid #BFDBFE;
-    padding: 4px 10px;
-    border-radius: 999px;
+    background: #F3F4F6;
+    color: #1F2937;
+    border: 1px solid #9CA3AF;
+    padding: 3px 9px;
+    border-radius: 0;
     white-space: nowrap;
   }
 
   /* CONTENT GRID */
   .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; margin-top: 10px; flex: 1; }
   .card {
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-radius: 12px;
-    padding: 12px 14px;
+    background: #FFFFFF;
+    border: 1.2px solid #9CA3AF;
+    border-radius: 0;
+    padding: 11px 14px;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
   .card h3 {
-    font-size: 10pt;
-    font-weight: 800;
-    color: #0F172A;
-    border-bottom: 1.5px solid #E2E8F0;
-    padding-bottom: 5px;
+    font-size: 9.6pt;
+    font-weight: 700;
+    color: #111827;
+    border-bottom: 1.5px solid #1F2937;
+    padding-bottom: 4px;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
   }
   .list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-  .list li { font-size: 8.3pt; line-height: 1.42; color: #1E293B; }
-  .list li b { color: #0F172A; }
+  .list li { font-size: 8.3pt; line-height: 1.42; color: #1F2937; }
+  .list li b { color: #000000; }
 
   code {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 7.7pt;
-    background: #E2E8F0;
-    color: #0F172A;
-    padding: 1px 4px;
-    border-radius: 4px;
+    font-family: 'Courier New', monospace;
+    font-size: 7.8pt;
+    background: #F3F4F6;
+    color: #111827;
+    padding: 1px 3px;
+    border: 1px solid #E5E7EB;
   }
 
   table { width: 100%; border-collapse: collapse; font-size: 7.9pt; }
   th {
-    background: #0F172A;
+    background: #2F4F73;
     color: #FFFFFF;
     text-align: left;
     padding: 5px 7px;
     font-weight: 700;
     font-size: 7.5pt;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
   }
   td {
-    border-bottom: 1px solid #E2E8F0;
+    border-bottom: 1px solid #D1D5DB;
     padding: 4.5px 7px;
     vertical-align: top;
     line-height: 1.35;
-    color: #1E293B;
+    color: #1F2937;
   }
-  tr:nth-child(even) td { background: #FFFFFF; }
+  tr:nth-child(even) td { background: #F9FAFB; }
 
   /* DIAGRAM FRAME */
   .diagram-frame {
@@ -148,8 +149,8 @@
     align-items: center;
     justify-content: center;
     background: #FFFFFF;
-    border: 1px solid #CBD5E1;
-    border-radius: 10px;
+    border: 1px solid #9CA3AF;
+    border-radius: 0;
     padding: 4px;
     overflow: hidden;
     min-height: 0;
@@ -161,7 +162,7 @@
     display: block;
   }
 
-  /* ZONE GRID PAGE 5 */
+  /* ZONE GRID PAGE 5 — 2 WARNA AKADEMIK */
   .zone-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -170,38 +171,38 @@
     margin-top: 6px;
   }
   .zcard {
-    border-radius: 10px;
-    border: 1.2px solid #CBD5E1;
+    border-radius: 0;
+    border: 1.2px solid #9CA3AF;
     padding: 8px 10px;
     background: #FFFFFF;
   }
   .zhead {
-    font-size: 8.4pt;
-    font-weight: 800;
+    font-size: 8.3pt;
+    font-weight: 700;
     color: #FFFFFF;
     padding: 4px 9px;
-    border-radius: 6px;
+    border-radius: 0;
     margin-bottom: 6px;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
   }
-  .z-blue .zhead   { background: #1D4ED8; }
-  .z-amber .zhead  { background: #B45309; }
-  .z-green .zhead  { background: #047857; }
-  .z-purple .zhead { background: #6D28D9; }
+  .z-blue .zhead   { background: #2F4F73; }
+  .z-amber .zhead  { background: #555555; }
+  .z-green .zhead  { background: #2F4F73; }
+  .z-purple .zhead { background: #555555; }
   .zcard table td { padding: 3.2px 5px; font-size: 7.5pt; }
-  .zcard table th { padding: 3.5px 5px; font-size: 7.2pt; background: #334155; }
+  .zcard table th { padding: 3.5px 5px; font-size: 7.2pt; background: #374151; }
 
   .rule-strip {
     margin-top: 7px;
-    background: #F8FAFC;
-    border: 1px solid #CBD5E1;
-    border-left: 4px solid #1D4ED8;
-    border-radius: 8px;
+    background: #F9FAFB;
+    border: 1px solid #9CA3AF;
+    border-left: 4px solid #2F4F73;
+    border-radius: 0;
     padding: 7px 12px;
     font-size: 7.8pt;
     line-height: 1.4;
-    color: #1E293B;
+    color: #1F2937;
   }
 
   .foot {
@@ -250,10 +251,10 @@
     </div>
 
     <div class="card">
-      <h3>Aturan Pemisahan ERD (Chen) vs LRS (Crow's Foot)</h3>
+      <h3>Aturan Pemisahan ERD (Chen) vs LRS</h3>
       <ul class="list">
         <li><b>ERD (Notasi Chen Klasik — Halaman 2):</b> Model konseptual bisnis dengan <b>13 Entitas</b> dan <b>15 Relasi</b> kata kerja Bahasa Indonesia. Kunci Utama (PK) digarisbawahi, <b>tanpa Foreign Key</b>, dan relasi <code>M : N</code> tetap berupa belah ketupat dengan atribut relasi.</li>
-        <li><b>LRS (Logical Record Structure — Halaman 3 &amp; 4):</b> Transformasi fisik menjadi tabel MySQL (<code>snake_case</code>) lengkap dengan <b>PK</b>, <b>FK</b>, <b>UK</b>, relasi logis <code>LOG</code> (OTP email), tipe data aktual, serta pemecahan seluruh relasi <code>M : N</code> menjadi tabel penghubung.</li>
+        <li><b>LRS (Logical Record Structure — Halaman 3 &amp; 4):</b> Transformasi fisik menjadi tabel MySQL (<code>snake_case</code>) dengan format <b>Tebal (PK)</b>, <i>Miring (FK)</i>, garis panah kardinalitas <code>1</code> ke <code>N</code>, serta pemecahan seluruh relasi <code>M : N</code> menjadi tabel penghubung.</li>
       </ul>
       <table>
         <thead>
@@ -300,7 +301,7 @@
   <div class="bar-head">
     <div>
       <h2>2. Logical Record Structure (LRS) Ringkas — 13 Tabel Inti</h2>
-      <p>Versi presentasi yang selaras 1-ke-1 dengan ERD Chen: menampilkan 13 tabel inti transaksi &amp; gudang beserta 24 Foreign Key dan kardinalitas Notasi Crow's Foot.</p>
+      <p>Versi presentasi yang selaras 1-ke-1 dengan ERD: menampilkan 13 tabel inti transaksi &amp; gudang beserta 24 Foreign Key dengan notasi standar LRS (PK tebal, FK miring, garis panah 1 ke N).</p>
     </div>
     <span class="tag-page">LRS RINGKAS • 13 TABEL • 24 FK</span>
   </div>

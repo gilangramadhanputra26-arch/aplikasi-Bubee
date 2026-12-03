@@ -26,9 +26,9 @@ Seluruh file terbaru tersimpan di folder `DOKUMENTASI_ERD_LRS\`:
 1. **ERD (Entity Relationship Diagram — Notasi Chen):**
    - Menggambarkan **model konseptual bisnis** memakai **Persegi Panjang (Entitas)**, **Belah Ketupat (Relasi / kata kerja aktif)**, dan **Elips (Atribut)** dengan garis bawah pada Kunci Utama (PK).
    - **Tidak mencantumkan Foreign Key (FK)**, dan relasi Banyak-ke-Banyak (`M : N`) masih berbentuk belah ketupat dengan atribut relasi (misalnya `DIPERIKSA_FISIK` antara `PENERIMAAN_BARANG` dan `VARIAN_PRODUK`).
-2. **LRS (Logical Record Structure — Notasi Crow's Foot):**
+2. **LRS (Logical Record Structure):**
    - Merupakan **hasil transformasi ERD menjadi tabel fisik basis data** (`snake_case` sesuai MySQL `bubee_db`).
-   - Menampilkan **Primary Key (PK)**, **Foreign Key (FK)** beserta garis referensi kardinalitas (`1`, `0..1`, `1..N`, `0..N`), **Unique Key (UK)**, dan tipe data aktual.
+   - Menampilkan **Primary Key (`PK`, cetak tebal)**, **Foreign Key (`FK`, cetak miring)** beserta garis panah kardinalitas **`1` → `N`** (garis penuh untuk relasi utama, garis putus-putus untuk relasi opsional/sekunder/logis).
    - Setiap relasi **`M : N`** pada ERD dipecah menjadi **tabel penghubung (associative table)** di LRS:
      - `PENERIMAAN_BARANG` ↔ `VARIAN_PRODUK` (`M : N`) → menjadi tabel **`penerimaan_items`**
      - `STOK_OPNAME` ↔ `VARIAN_PRODUK` (`M : N`) → menjadi tabel **`opname_items`**
