@@ -231,11 +231,12 @@ class GudangPortalTest extends TestCase
         $this->assertSame(0, (int) $variant->stok_gudang);
         $this->assertTrue(AppNotification::where('user_id', $this->gudang->id)->where('tipe', 'qc_hitung_ulang')->where('level', 'bahaya')->exists());
 
-        // Staff Gudang A sees Admin's recount note & re-submits QC (existing foto_bukti retained)
+        // Staff Gudang A sees Admin's recount note & existing foto_bukti indicator, then re-submits QC
         $this->actingAs($this->gudang)->withSession(['tampilan' => 'web'])
             ->get('/gudang/penerimaan/'.$p->id)
             ->assertOk()
-            ->assertSee('Tolong cek ulang dus belakang');
+            ->assertSee('Tolong cek ulang dus belakang')
+            ->assertSee('Foto bukti sebelumnya tersimpan');
 
         $this->actingAs($this->gudang)->post('/gudang/penerimaan/'.$p->id.'/verifikasi', [
             'hasil' => [$item->id => ['lolos' => 70, 'rusak' => 2, 'salah' => 0, 'catatan' => 'Sudah hitung ulang, tetap 2 penyok & 5 kurang']],
@@ -488,5 +489,143 @@ class GudangPortalTest extends TestCase
         // Admin mark all read works
         $this->actingAs($this->admin)->postJson('/notif/baca-semua')->assertOk();
         $this->assertSame(0, AppNotification::where('user_id', $this->admin->id)->whereNull('read_at')->count());
+    }
+
+    public function test_mandatory_variant_selection_and_edit_penerimaan_rules(): void
+    {
+        // Product A has 2 variants (multi-variant -> MUST choose variant_id)
+        $prodMulti = Product::create([
+            'nama' => 'Tumbler Multi Varian',
+            'deskripsi' => 'Uji Varian',
+            'kategori' => 'Tumbler',
+            'berat_gram' => 250,
+            'stok' => 0,
+            'stok_gudang' => 0,
+            'harga_enduser' => 120000,
+            'harga_reseller' => 90000,
+            'min_reseller' => 6,
+            'is_active' => true,
+        ]);
+        $varPink = $prodMulti->variants()->create(['ukuran' => '500ml', 'warna' => 'Pink', 'stok' => 0, 'stok_gudang' => 0, 'sku' => 'MV-PINK']);
+        $varHitam = $prodMulti->variants()->create(['ukuran' => '500ml', 'warna' => 'Hitam', 'stok' => 0, 'stok_gudang' => 0, 'sku' => 'MV-HITAM']);
+
+        // Product B has 1 variant (single-variant -> auto-assigned if variant_id omitted)
+        $prodSingle = Product::create([
+            'nama' => 'Tumbler Single Varian',
+            'deskripsi' => 'Uji Tunggal',
+            'kategori' => 'Tumbler',
+            'berat_gram' => 250,
+            'stok' => 0,
+            'stok_gudang' => 0,
+            'harga_enduser' => 100000,
+            'harga_reseller' => 75000,
+            'min_reseller' => 6,
+            'is_active' => true,
+        ]);
+        $varOnly = $prodSingle->variants()->create(['ukuran' => '750ml', 'warna' => 'Silver', 'stok' => 0, 'stok_gudang' => 0, 'sku' => 'SV-1']);
+
+        // Poin 1a: Multi-variant product WITHOUT variant_id MUST fail!
+        $this->actingAs($this->admin)->post('/admin/penerimaan', [
+            'no_surat_jalan' => 'SJ-FAIL-VAR',
+            'supplier' => 'PT Uji',
+            'blind_count' => 1,
+            'items' => [
+                ['product_id' => $prodMulti->id, 'variant_id' => '', 'qty_klaim' => 10],
+            ],
+        ])->assertSessionHasErrors('items');
+        $this->assertDatabaseMissing('penerimaan', ['no_surat_jalan' => 'SJ-FAIL-VAR']);
+
+        // Poin 1b: Single-variant product WITHOUT variant_id auto-fills single variant + valid multi-variant succeeds
+        $this->actingAs($this->admin)->post('/admin/penerimaan', [
+            'no_surat_jalan' => 'SJ-EDIT-001',
+            'supplier' => 'PT Awal',
+            'assigned_to' => $this->gudang->id,
+            'foto_surat_jalan' => $this->fakePhoto('sj-awal.png'),
+            'blind_count' => 1,
+            'items' => [
+                ['product_id' => $prodMulti->id, 'variant_id' => $varPink->id, 'qty_klaim' => 12],
+                ['product_id' => $prodSingle->id, 'variant_id' => '', 'qty_klaim' => 5],
+            ],
+        ])->assertRedirect();
+
+        $p = Penerimaan::with('items')->where('no_surat_jalan', 'SJ-EDIT-001')->firstOrFail();
+        $this->assertSame(2, $p->items->count());
+        $singleItem = $p->items->firstWhere('product_id', $prodSingle->id);
+        $this->assertSame($varOnly->id, (int) $singleItem->variant_id);
+        $fotoAwal = $p->foto_surat_jalan;
+        $this->assertNotNull($fotoAwal);
+
+        // Poin 3a & 4: Edit page opens cleanly on Web & HP while status is 'dicatat' and shows 4-stage flow
+        foreach (['web', 'hp'] as $mode) {
+            $this->actingAs($this->admin)->withSession(['tampilan' => $mode])
+                ->get('/admin/penerimaan/'.$p->id)
+                ->assertOk()
+                ->assertSee('Edit Surat Jalan');
+            $this->actingAs($this->admin)->withSession(['tampilan' => $mode])
+                ->get('/admin/penerimaan/'.$p->id.'/edit')
+                ->assertOk()
+                ->assertSee('SJ-EDIT-001')
+                ->assertSee('SIMPAN PERUBAHAN SURAT JALAN');
+        }
+        $this->actingAs($this->admin)->withSession(['tampilan' => 'web'])
+            ->get('/admin/penerimaan/baru')
+            ->assertOk()
+            ->assertSee('3 ACC Admin')
+            ->assertSee('4 Stok Ready');
+
+        // Edit rejects multi-variant without variant_id
+        $this->actingAs($this->admin)->put('/admin/penerimaan/'.$p->id, [
+            'no_surat_jalan' => 'SJ-EDIT-001-REV',
+            'blind_count' => 1,
+            'items' => [
+                ['product_id' => $prodMulti->id, 'variant_id' => '', 'qty_klaim' => 20],
+            ],
+        ])->assertSessionHasErrors('items');
+
+        // Valid edit updates header, items, PIC, preserves foto_surat_jalan & notifies new PIC (Staff Gudang B)
+        $this->actingAs($this->admin)->put('/admin/penerimaan/'.$p->id, [
+            'no_surat_jalan' => 'SJ-EDIT-001-REV',
+            'supplier' => 'PT Revisi',
+            'assigned_to' => $this->gudangB->id,
+            'catatan_admin' => 'Cek dus warna hitam',
+            'blind_count' => 1,
+            'items' => [
+                ['product_id' => $prodMulti->id, 'variant_id' => $varHitam->id, 'qty_klaim' => 25],
+            ],
+        ])->assertRedirect('/admin/penerimaan/'.$p->id);
+
+        $p->refresh()->load('items');
+        $this->assertSame('SJ-EDIT-001-REV', $p->no_surat_jalan);
+        $this->assertSame('PT Revisi', $p->supplier);
+        $this->assertSame($this->gudangB->id, (int) $p->assigned_to);
+        $this->assertSame($fotoAwal, $p->foto_surat_jalan); // preserved!
+        $this->assertSame(1, $p->items->count());
+        $this->assertSame($varHitam->id, (int) $p->items->first()->variant_id);
+        $this->assertSame(25, (int) $p->items->first()->qty_klaim);
+        $this->assertTrue(AppNotification::where('user_id', $this->gudangB->id)->where('tipe', 'tugas_qc')->exists());
+
+        // Poin 3b: Once Staff Gudang B submits QC -> Edit is STRICTLY LOCKED (both menunggu_acc & hitung_ulang)
+        $it = $p->items->first();
+        $this->actingAs($this->gudangB)->post('/gudang/penerimaan/'.$p->id.'/verifikasi', [
+            'hasil' => [$it->id => ['lolos' => 25, 'rusak' => 0, 'salah' => 0]],
+        ])->assertRedirect('/gudang/penerimaan/'.$p->id);
+
+        $this->actingAs($this->admin)->get('/admin/penerimaan/'.$p->id.'/edit')
+            ->assertRedirect('/admin/penerimaan/'.$p->id)
+            ->assertSessionHasErrors('edit');
+        $this->actingAs($this->admin)->put('/admin/penerimaan/'.$p->id, [
+            'no_surat_jalan' => 'SJ-HACK',
+            'items' => [['product_id' => $prodMulti->id, 'variant_id' => $varHitam->id, 'qty_klaim' => 99]],
+        ])->assertRedirect('/admin/penerimaan/'.$p->id)
+            ->assertSessionHasErrors('edit');
+        $this->assertSame('SJ-EDIT-001-REV', $p->fresh()->no_surat_jalan);
+
+        // Even during hitung_ulang, edit remains locked so Admin cannot silently change claims mid-recount
+        $this->actingAs($this->admin)->post('/admin/penerimaan/'.$p->id.'/hitung-ulang', [
+            'catatan_acc' => 'Cek ulang lagi warna hitamnya',
+        ])->assertRedirect('/admin/penerimaan/'.$p->id);
+        $this->actingAs($this->admin)->get('/admin/penerimaan/'.$p->id.'/edit')
+            ->assertRedirect('/admin/penerimaan/'.$p->id)
+            ->assertSessionHasErrors('edit');
     }
 }

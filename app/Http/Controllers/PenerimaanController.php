@@ -73,11 +73,16 @@ class PenerimaanController extends Controller
     {
         $products = Product::with('variants')->orderBy('nama')->get();
         $staffGudang = User::where('role', 'gudang')->orderBy('name')->get();
+        $penerimaan = null;
 
-        return web_view('penerimaan-form', compact('products', 'staffGudang'));
+        return web_view('penerimaan-form', compact('products', 'staffGudang', 'penerimaan'));
     }
 
-    public function store(Request $r)
+    /**
+     * Validasi header & baris barang untuk Catat Baru maupun Edit Surat Jalan.
+     * Poin 1: Produk lama yang memiliki varian WAJIB dipilih variannya (auto-pilih bila cuma 1 varian).
+     */
+    protected function validasiDanSiapkanItem(Request $r): array
     {
         $r->validate([
             'no_surat_jalan' => 'required|max:50',
@@ -99,28 +104,93 @@ class PenerimaanController extends Controller
         if ($r->filled('assigned_to')) {
             $isGudang = User::where('id', $r->assigned_to)->where('role', 'gudang')->exists();
             if (! $isGudang) {
-                return back()->withErrors(['assigned_to' => 'Petugas yang ditugaskan harus memiliki role Gudang.'])->withInput();
+                return ['error' => ['assigned_to' => 'Petugas yang ditugaskan harus memiliki role Gudang.']];
             }
         }
 
         $bersih = [];
-        foreach ($r->items as $idx => $it) {
+        foreach (array_values($r->items) as $idx => $it) {
             $isBaru = ! empty($it['is_baru']);
+            $variantId = ! empty($it['variant_id']) ? (int) $it['variant_id'] : null;
+
             if ($isBaru) {
                 if (empty(trim($it['nama_baru'] ?? ''))) {
-                    return back()->withErrors(['items' => 'Baris '.($idx + 1).': nama barang baru wajib diisi.'])->withInput();
+                    return ['error' => ['items' => 'Baris '.($idx + 1).': nama barang baru wajib diisi.']];
                 }
-            } elseif (empty($it['product_id'])) {
-                return back()->withErrors(['items' => 'Baris '.($idx + 1).': pilih barang yang sudah ada ATAU centang "barang baru".'])->withInput();
-            }
-            if (! empty($it['variant_id']) && empty($isBaru)) {
-                $ok = ProductVariant::where('id', $it['variant_id'])->where('product_id', $it['product_id'])->exists();
-                if (! $ok) {
-                    return back()->withErrors(['items' => 'Baris '.($idx + 1).': varian tidak cocok dengan barangnya.'])->withInput();
+                $variantId = null;
+            } else {
+                if (empty($it['product_id'])) {
+                    return ['error' => ['items' => 'Baris '.($idx + 1).': pilih barang yang sudah ada ATAU centang "barang baru".']];
+                }
+
+                $prodId = (int) $it['product_id'];
+                if ($variantId !== null) {
+                    $ok = ProductVariant::where('id', $variantId)->where('product_id', $prodId)->exists();
+                    if (! $ok) {
+                        return ['error' => ['items' => 'Baris '.($idx + 1).': varian tidak cocok dengan barangnya.']];
+                    }
+                } else {
+                    $varianProduk = ProductVariant::where('product_id', $prodId)->pluck('id');
+                    if ($varianProduk->count() === 1) {
+                        $variantId = (int) $varianProduk->first();
+                    } elseif ($varianProduk->count() > 1) {
+                        return ['error' => ['items' => 'Baris '.($idx + 1).': wajib memilih varian (ukuran/warna) untuk produk ini.']];
+                    }
                 }
             }
-            $bersih[] = $it + ['_is_baru' => $isBaru];
+
+            $bersih[] = array_merge($it, [
+                'variant_id' => $variantId,
+                '_is_baru' => $isBaru,
+            ]);
         }
+
+        return ['bersih' => $bersih];
+    }
+
+    protected function simpanBarisItem(Penerimaan $p, array $bersih, string $noSuratJalan): void
+    {
+        foreach ($bersih as $it) {
+            $productId = $it['product_id'] ?? null;
+            $variantId = $it['variant_id'] ?? null;
+            if (! empty($it['_is_baru'])) {
+                $produk = Product::create([
+                    'nama' => trim($it['nama_baru']),
+                    'deskripsi' => 'Dibuat dari catat kedatangan '.$noSuratJalan,
+                    'kategori' => 'Tumbler',
+                    'berat_gram' => 250,
+                    'stok' => 0,
+                    'stok_gudang' => 0,
+                    'harga_enduser' => (int) ($it['harga_enduser'] ?? 0),
+                    'harga_reseller' => (int) ($it['harga_reseller'] ?? $it['harga_enduser'] ?? 0),
+                    'min_reseller' => 6,
+                    'is_active' => false,
+                ]);
+                $productId = $produk->id;
+                $variantId = $produk->variants()->create([
+                    'ukuran' => 'All Size',
+                    'warna' => '-',
+                    'stok' => 0,
+                    'stok_gudang' => 0,
+                    'sku' => 'BB-'.$produk->id.'-1',
+                ])->id;
+            }
+            PenerimaanItem::create([
+                'penerimaan_id' => $p->id,
+                'product_id' => $productId,
+                'variant_id' => $variantId,
+                'qty_klaim' => (int) $it['qty_klaim'],
+            ]);
+        }
+    }
+
+    public function store(Request $r)
+    {
+        $hasil = $this->validasiDanSiapkanItem($r);
+        if (isset($hasil['error'])) {
+            return back()->withErrors($hasil['error'])->withInput();
+        }
+        $bersih = $hasil['bersih'];
 
         $fotoSjPath = $r->hasFile('foto_surat_jalan')
             ? $r->file('foto_surat_jalan')->store('surat-jalan', 'public')
@@ -139,38 +209,7 @@ class PenerimaanController extends Controller
                 'blind_count' => $blindCount,
                 'status_klaim' => 'tidak_ada',
             ]);
-            foreach ($bersih as $it) {
-                $productId = $it['product_id'] ?? null;
-                $variantId = $it['variant_id'] ?? null;
-                if (! empty($it['_is_baru'])) {
-                    $produk = Product::create([
-                        'nama' => trim($it['nama_baru']),
-                        'deskripsi' => 'Dibuat dari catat kedatangan '.$r->no_surat_jalan,
-                        'kategori' => 'Tumbler',
-                        'berat_gram' => 250,
-                        'stok' => 0,
-                        'stok_gudang' => 0,
-                        'harga_enduser' => (int) ($it['harga_enduser'] ?? 0),
-                        'harga_reseller' => (int) ($it['harga_reseller'] ?? $it['harga_enduser'] ?? 0),
-                        'min_reseller' => 6,
-                        'is_active' => false,
-                    ]);
-                    $productId = $produk->id;
-                    $variantId = $produk->variants()->create([
-                        'ukuran' => 'All Size',
-                        'warna' => '-',
-                        'stok' => 0,
-                        'stok_gudang' => 0,
-                        'sku' => 'BB-'.$produk->id.'-1',
-                    ])->id;
-                }
-                PenerimaanItem::create([
-                    'penerimaan_id' => $p->id,
-                    'product_id' => $productId,
-                    'variant_id' => $variantId,
-                    'qty_klaim' => (int) $it['qty_klaim'],
-                ]);
-            }
+            $this->simpanBarisItem($p, $bersih, $r->no_surat_jalan);
 
             return $p;
         });
@@ -202,6 +241,93 @@ class PenerimaanController extends Controller
         ActivityLog::catat('terima_catat', $p->no_surat_jalan, count($bersih).' item ('.$modeLabel.', menunggu cek QC gudang)', 'stok', null, '/admin/penerimaan/'.$p->id);
 
         return redirect('/admin/penerimaan/'.$p->id)->with('ok', 'Kedatangan dicatat & notifikasi langsung dikirim ke Portal Gudang! Stok belum bertambah sampai QC & ACC Admin.');
+    }
+
+    public function edit(Penerimaan $penerimaan)
+    {
+        if ($penerimaan->status !== 'dicatat') {
+            return redirect('/admin/penerimaan/'.$penerimaan->id)
+                ->withErrors(['edit' => 'Surat jalan yang sudah dicek gudang tidak dapat diedit lagi.']);
+        }
+
+        $penerimaan->load(['items.product', 'items.variant']);
+        $products = Product::with('variants')->orderBy('nama')->get();
+        $staffGudang = User::where('role', 'gudang')->orderBy('name')->get();
+
+        return web_view('penerimaan-form', compact('products', 'staffGudang', 'penerimaan'));
+    }
+
+    public function update(Request $r, Penerimaan $penerimaan)
+    {
+        if ($penerimaan->status !== 'dicatat') {
+            return redirect('/admin/penerimaan/'.$penerimaan->id)
+                ->withErrors(['edit' => 'Surat jalan yang sudah dicek gudang tidak dapat diedit lagi.']);
+        }
+
+        $hasil = $this->validasiDanSiapkanItem($r);
+        if (isset($hasil['error'])) {
+            return back()->withErrors($hasil['error'])->withInput();
+        }
+        $bersih = $hasil['bersih'];
+
+        $fotoSjPath = $r->hasFile('foto_surat_jalan')
+            ? $r->file('foto_surat_jalan')->store('surat-jalan', 'public')
+            : $penerimaan->foto_surat_jalan;
+        $blindCount = $r->has('blind_count') ? $r->boolean('blind_count') : false;
+
+        $updated = DB::transaction(function () use ($r, $penerimaan, $bersih, $fotoSjPath, $blindCount) {
+            $fresh = Penerimaan::lockForUpdate()->findOrFail($penerimaan->id);
+            if ($fresh->status !== 'dicatat') {
+                return null;
+            }
+
+            $fresh->update([
+                'assigned_to' => $r->filled('assigned_to') ? (int) $r->assigned_to : null,
+                'no_surat_jalan' => $r->no_surat_jalan,
+                'supplier' => $r->supplier,
+                'catatan_admin' => $r->catatan_admin ?: null,
+                'foto_surat_jalan' => $fotoSjPath,
+                'blind_count' => $blindCount,
+            ]);
+
+            $fresh->items()->delete();
+            $this->simpanBarisItem($fresh, $bersih, $r->no_surat_jalan);
+
+            return $fresh;
+        });
+
+        if ($updated === null) {
+            return redirect('/admin/penerimaan/'.$penerimaan->id)
+                ->withErrors(['edit' => 'Surat jalan sudah diproses gudang dan tidak dapat diedit lagi.']);
+        }
+
+        $modeLabel = $updated->blind_count ? 'Mode Blind Count' : 'Mode Normal';
+        $pesanNotif = "Admin memperbarui daftar surat jalan {$updated->no_surat_jalan} (".($updated->supplier ?: 'Supplier').') • '.count($bersih)." jenis barang ({$modeLabel})."
+            .($updated->catatan_admin ? " Instruksi: {$updated->catatan_admin}" : ' Silakan periksa daftar terbaru sebelum cek fisik.');
+
+        if ($updated->assigned_to) {
+            AppNotification::kirimKeUser(
+                (int) $updated->assigned_to,
+                'tugas_qc',
+                'Perubahan Tugas QC: '.$updated->no_surat_jalan,
+                $pesanNotif,
+                '/gudang/penerimaan/'.$updated->id,
+                'waspada'
+            );
+        } else {
+            AppNotification::kirimKeRole(
+                'gudang',
+                'tugas_qc',
+                'Perubahan Kedatangan Barang: '.$updated->no_surat_jalan,
+                $pesanNotif,
+                '/gudang/penerimaan/'.$updated->id,
+                'waspada'
+            );
+        }
+
+        ActivityLog::catat('terima_edit', $updated->no_surat_jalan, count($bersih).' item ('.$modeLabel.', surat jalan diperbarui sebelum QC)', 'stok', null, '/admin/penerimaan/'.$updated->id);
+
+        return redirect('/admin/penerimaan/'.$updated->id)->with('ok', 'Catatan kedatangan diperbarui & notifikasi pembaruan dikirim ke Portal Gudang.');
     }
 
     public function show(Penerimaan $penerimaan)

@@ -71,7 +71,7 @@
         @csrf
         <div class="space-y-4">
             @foreach($penerimaan->items as $idx => $it)
-            <div class="qc-blind-row bg-white rounded-3xl shadow-card p-5 border border-slate-100">
+            <div class="qc-blind-row bg-white rounded-3xl shadow-card p-5 border border-slate-100" data-has-foto="{{ $it->foto_bukti ? '1' : '0' }}">
                 <div class="flex items-start justify-between flex-wrap gap-3 pb-3 mb-3 border-b border-slate-100">
                     <div>
                         <div class="font-extrabold text-base text-slate-900">
@@ -120,6 +120,12 @@
                     <label class="block">
                         <span class="foto-label block text-[11px] font-bold text-slate-500 mb-1">Foto Bukti (opsional bila semua bagus)</span>
                         <input type="file" name="foto_bukti[{{ $it->id }}]" accept="image/*" capture="environment" class="qcb-foto w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-slate-50">
+                        @if($it->foto_bukti)
+                            <a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-700 underline">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                                <span>Foto bukti sebelumnya tersimpan — Lihat ↗ (unggah baru hanya jika ingin mengganti)</span>
+                            </a>
+                        @endif
                     </label>
                 </div>
             </div>
@@ -144,11 +150,16 @@
                 const salah = parseInt(row.querySelector('.qcb-salah').value, 10) || 0;
                 const foto = row.querySelector('.qcb-foto');
                 const lbl = row.querySelector('.foto-label');
-                const wajib = (rusak + salah) > 0;
+                const hasFoto = row.dataset.hasFoto === '1';
+                const perluFoto = (rusak + salah) > 0;
+                const wajib = perluFoto && !hasFoto;
                 foto.required = wajib;
                 if (wajib) {
                     lbl.innerHTML = '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB (ada rusak/salah!) *</span></span>';
                     foto.classList.add('border-rose-400', 'bg-rose-50');
+                } else if (perluFoto && hasFoto) {
+                    lbl.innerHTML = '<span class="inline-flex items-center gap-1 text-emerald-700 font-extrabold"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Foto bukti sebelumnya sudah tersimpan (opsional unggah pengganti)</span></span>';
+                    foto.classList.remove('border-rose-400', 'bg-rose-50');
                 } else {
                     lbl.textContent = 'Foto Bukti (opsional bila semua bagus)';
                     foto.classList.remove('border-rose-400', 'bg-rose-50');
@@ -193,7 +204,7 @@
                 $vLebih = old("hasil.{$it->id}.lebih", 0);
                 $vCat = old("hasil.{$it->id}.catatan", '');
             @endphp
-            <div class="qc-row bg-white rounded-3xl shadow-card p-5 border border-slate-100" data-klaim="{{ $it->qty_klaim }}">
+            <div class="qc-row bg-white rounded-3xl shadow-card p-5 border border-slate-100" data-klaim="{{ $it->qty_klaim }}" data-has-foto="{{ $it->foto_bukti ? '1' : '0' }}">
                 <div class="flex items-start justify-between flex-wrap gap-3 pb-3 mb-3 border-b border-slate-100">
                     <div>
                         <div class="font-extrabold text-base text-slate-900">{{ $idx + 1 }}. {{ $it->product->nama ?? 'Produk #'.$it->product_id }}</div>
@@ -225,7 +236,7 @@
 
                 <div class="grid gap-3 sm:grid-cols-2 mt-3 pt-3 border-t border-slate-100">
                     <label class="block"><span class="block text-[11px] font-bold text-slate-500 mb-1">Catatan QC (opsional)</span><input type="text" name="hasil[{{ $it->id }}][catatan]" value="{{ $vCat }}" maxlength="200" placeholder="Keterangan jika ada cacat/selisih..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs"></label>
-                    <label class="block"><span class="foto-label-n block text-[11px] font-bold text-slate-500 mb-1">Foto Bukti (wajib bila ada rusak/salah)</span><input type="file" name="foto_bukti[{{ $it->id }}]" accept="image/*" capture="environment" class="qc-foto-n w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-slate-50"></label>
+                    <label class="block"><span class="foto-label-n block text-[11px] font-bold text-slate-500 mb-1">Foto Bukti (wajib bila ada rusak/salah)</span><input type="file" name="foto_bukti[{{ $it->id }}]" accept="image/*" capture="environment" class="qc-foto-n w-full text-xs border border-slate-200 rounded-xl px-2.5 py-1.5 bg-slate-50">@if($it->foto_bukti)<a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-700 underline"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Foto bukti sebelumnya tersimpan — Lihat ↗ (unggah baru untuk mengganti)</span></a>@endif</label>
                 </div>
             </div>
             @endforeach
@@ -261,9 +272,15 @@
 
                 const foto = row.querySelector('.qc-foto-n');
                 const flbl = row.querySelector('.foto-label-n');
-                const wajib = (rusak + salah) > 0;
+                const hasFoto = row.dataset.hasFoto === '1';
+                const perluFoto = (rusak + salah) > 0;
+                const wajib = perluFoto && !hasFoto;
                 foto.required = wajib;
-                flbl.innerHTML = wajib ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB (ada rusak/salah!) *</span></span>' : 'Foto Bukti (wajib bila ada rusak/salah)';
+                flbl.innerHTML = wajib
+                    ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB (ada rusak/salah!) *</span></span>'
+                    : (perluFoto && hasFoto
+                        ? '<span class="inline-flex items-center gap-1 text-emerald-700 font-extrabold"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Foto bukti sebelumnya tersimpan (opsional unggah pengganti)</span></span>'
+                        : 'Foto Bukti (wajib bila ada rusak/salah)');
 
                 const pill = row.querySelector('.qc-status-pill');
                 if (sum === klaim) {

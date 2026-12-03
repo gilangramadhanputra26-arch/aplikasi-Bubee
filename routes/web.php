@@ -159,6 +159,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/penerimaan', [PenerimaanController::class, 'index']);
         Route::get('/penerimaan/baru', [PenerimaanController::class, 'create']);
         Route::post('/penerimaan', [PenerimaanController::class, 'store']);
+        Route::get('/penerimaan/{penerimaan}/edit', [PenerimaanController::class, 'edit']);
+        Route::put('/penerimaan/{penerimaan}', [PenerimaanController::class, 'update']);
         Route::get('/penerimaan/{penerimaan}', [PenerimaanController::class, 'show']);
         Route::post('/penerimaan/{penerimaan}/verifikasi', [PenerimaanController::class, 'verify']);
         Route::post('/penerimaan/{penerimaan}/acc', [PenerimaanController::class, 'accAdmin']);

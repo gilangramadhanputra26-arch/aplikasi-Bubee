@@ -38,6 +38,12 @@
     </div>
     @if($penerimaan->bisaDicekGudang())
     <div class="flex gap-2 flex-wrap">
+        @if($penerimaan->status === 'dicatat')
+        <a href="/admin/penerimaan/{{ $penerimaan->id }}/edit" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-purple-100 border border-purple-300 text-purple-900 hover:bg-purple-200" style="text-decoration:none">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Edit Surat Jalan</span>
+        </a>
+        @endif
         <a href="https://wa.me/{{ \App\Services\WaNotifier::normalize($penerimaan->assignee->hp ?? '') }}?text={{ urlencode($penerimaan->teksTugasWa()) }}" target="_blank" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50" style="text-decoration:none">
             <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
             <span>Kirim ke WA Petugas ↗</span>

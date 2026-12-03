@@ -1,5 +1,8 @@
 @extends('layouts.web-admin')
-@section('title','Catat Kedatangan')
+@php
+    $isEdit = isset($penerimaan) && $penerimaan !== null;
+@endphp
+@section('title', $isEdit ? 'Edit Kedatangan '.$penerimaan->no_surat_jalan : 'Catat Kedatangan')
 @section('content')
 @php
 $productsPayload = $products->map(function($p) {
@@ -19,69 +22,112 @@ $productsPayload = $products->map(function($p) {
         })->values(),
     ];
 })->values();
+
+$initialItemsPayload = [];
+if (old('items')) {
+    foreach (array_values(old('items')) as $oi) {
+        $initialItemsPayload[] = [
+            'is_baru' => !empty($oi['is_baru']),
+            'product_id' => !empty($oi['product_id']) ? (int) $oi['product_id'] : null,
+            'variant_id' => !empty($oi['variant_id']) ? (int) $oi['variant_id'] : null,
+            'nama_baru' => $oi['nama_baru'] ?? '',
+            'harga_enduser' => $oi['harga_enduser'] ?? '',
+            'harga_reseller' => $oi['harga_reseller'] ?? '',
+            'qty_klaim' => $oi['qty_klaim'] ?? '',
+        ];
+    }
+} elseif ($isEdit) {
+    foreach ($penerimaan->items as $it) {
+        $initialItemsPayload[] = [
+            'is_baru' => false,
+            'product_id' => (int) $it->product_id,
+            'variant_id' => $it->variant_id ? (int) $it->variant_id : null,
+            'nama_baru' => '',
+            'harga_enduser' => '',
+            'harga_reseller' => '',
+            'qty_klaim' => (int) $it->qty_klaim,
+        ];
+    }
+}
 @endphp
 
 <div class="max-w-3xl">
-    <a href="/admin/penerimaan" class="text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center gap-1 mb-2 inline-flex" style="text-decoration:none">
+    <a href="{{ $isEdit ? '/admin/penerimaan/'.$penerimaan->id : '/admin/penerimaan' }}" class="text-xs font-bold text-purple-700 hover:text-purple-900 flex items-center gap-1 mb-2 inline-flex" style="text-decoration:none">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-        Kembali ke Riwayat Barang Masuk
+        {{ $isEdit ? 'Kembali ke Detail Surat Jalan' : 'Kembali ke Riwayat Barang Masuk' }}
     </a>
 
-    <div class="flex items-center justify-between mb-2">
+    <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
         <h1 class="font-extrabold text-2xl text-slate-900 flex items-center gap-2.5">
             <span class="w-9 h-9 rounded-2xl bg-purple-100 text-purple-900 flex items-center justify-center shrink-0 shadow-xs">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
             </span>
-            <span>Catat Kedatangan Barang</span>
+            <span>{{ $isEdit ? 'Edit Catatan Kedatangan' : 'Catat Kedatangan Barang' }}</span>
         </h1>
-        <div class="flex gap-1.5 text-[11px] font-extrabold">
-            <span class="px-3 py-1 rounded-full bg-purple-900 text-white shadow-xs">1 Catat</span>
-            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-400">2 Verifikasi QC</span>
-            <span class="px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-400">3 Stok +</span>
+        <div class="flex gap-1.5 flex-wrap text-[11px] font-extrabold">
+            <span class="px-2.5 py-1 rounded-full bg-purple-900 text-white shadow-xs">1 Catat</span>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-400">2 Cek Gudang</span>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-400">3 ACC Admin</span>
+            <span class="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-400">4 Stok Ready</span>
         </div>
     </div>
-    <div class="text-xs text-slate-500 mb-4">Langkah 1: isi surat jalan &rarr; cari barang & varian &rarr; isi kuantitas. Stok fisik gudang <b>belum bertambah</b> sampai verifikasi QC fisik selesai.</div>
+    <div class="text-xs text-slate-500 mb-4">
+        @if($isEdit)
+            Mode Edit (khusus sebelum dicek Staff Gudang). Perubahan akan langsung memperbarui antrean gudang dan mengirim notifikasi.
+        @else
+            Langkah 1: isi surat jalan &rarr; pilih barang &amp; varian &rarr; isi kuantitas. Stok fisik gudang <b>belum bertambah</b> sampai Staff Gudang selesai cek fisik dan <b>di-ACC oleh Admin</b>.
+        @endif
+    </div>
 
-    <form method="POST" action="/admin/penerimaan" enctype="multipart/form-data" id="form-penerimaan" class="bg-white rounded-3xl shadow-card p-6 space-y-4 border border-slate-100">
+    <form method="POST" action="{{ $isEdit ? '/admin/penerimaan/'.$penerimaan->id : '/admin/penerimaan' }}" enctype="multipart/form-data" id="form-penerimaan" class="bg-white rounded-3xl shadow-card p-6 space-y-4 border border-slate-100">
         @csrf
+        @if($isEdit) @method('PUT') @endif
 
         {{-- Info Waktu Server Otomatis (Anti-Manipulasi) --}}
         <div class="flex items-center justify-between flex-wrap gap-2 px-4 py-2.5 rounded-2xl bg-purple-50 border border-purple-200/70 text-xs text-purple-900">
-            <span class="font-bold inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Waktu Pencatatan Otomatis Server (WIB):</span></span>
-            <span class="font-mono font-extrabold">{{ now()->translatedFormat('l, d M Y • H:i') }} WIB</span>
+            <span class="font-bold inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>{{ $isEdit ? 'Dicatat Pertama Kali (WIB):' : 'Waktu Pencatatan Otomatis Server (WIB):' }}</span></span>
+            <span class="font-mono font-extrabold">{{ ($isEdit ? $penerimaan->created_at : now())->translatedFormat('l, d M Y • H:i') }} WIB</span>
         </div>
 
         {{-- Info Surat Jalan, Supplier & Penugasan Gudang --}}
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 bg-slate-50/80 rounded-2xl border border-slate-200/80">
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">No. Surat Jalan Supplier <span class="text-rose-500">*</span></label>
-                <input name="no_surat_jalan" placeholder="Contoh: SJ-2026/XI/001" maxlength="50" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-purple-600 transition" required value="{{ old('no_surat_jalan') }}">
+                <input name="no_surat_jalan" placeholder="Contoh: SJ-2026/XI/001" maxlength="50" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-purple-600 transition" required value="{{ old('no_surat_jalan', $isEdit ? $penerimaan->no_surat_jalan : '') }}">
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nama Supplier / Ekspedisi (Opsional)</label>
-                <input name="supplier" placeholder="Contoh: TYESO Official / CV Maju Lancar" maxlength="100" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-purple-600 transition" value="{{ old('supplier') }}">
+                <input name="supplier" placeholder="Contoh: TYESO Official / CV Maju Lancar" maxlength="100" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-purple-600 transition" value="{{ old('supplier', $isEdit ? $penerimaan->supplier : '') }}">
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tugaskan ke Petugas Gudang (PIC)</label>
+                @php $curAssigned = (string) old('assigned_to', $isEdit ? ($penerimaan->assigned_to ?? '') : ''); @endphp
                 <select name="assigned_to" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition">
                     <option value="">Semua Staff Gudang (Antrean Bersama)</option>
                     @foreach($staffGudang ?? [] as $sg)
-                        <option value="{{ $sg->id }}" {{ (string) old('assigned_to') === (string) $sg->id ? 'selected' : '' }}>{{ $sg->name }} ({{ $sg->email }})</option>
+                        <option value="{{ $sg->id }}" {{ $curAssigned === (string) $sg->id ? 'selected' : '' }}>{{ $sg->name }} ({{ $sg->email }})</option>
                     @endforeach
                 </select>
             </div>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Foto Surat Jalan Asli (Opsional, maks 2MB)</label>
                 <input type="file" name="foto_surat_jalan" accept="image/*" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-700">
+                @if($isEdit && $penerimaan->foto_surat_jalan)
+                    <a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-purple-700 underline">
+                        <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Foto tersimpan (unggah baru untuk mengganti) ↗</span>
+                    </a>
+                @endif
             </div>
             <div class="md:col-span-2">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Catatan / Instruksi Khusus untuk Staff Gudang (Opsional)</label>
-                <input name="catatan_admin" placeholder="Contoh: Cek tutup tumbler warna hitam & pastikan segel dus ke-3 utuh" maxlength="500" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" value="{{ old('catatan_admin') }}">
+                <input name="catatan_admin" placeholder="Contoh: Cek tutup tumbler warna hitam & pastikan segel dus ke-3 utuh" maxlength="500" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" value="{{ old('catatan_admin', $isEdit ? $penerimaan->catatan_admin : '') }}">
             </div>
             <div class="md:col-span-2 pt-2 border-t border-slate-200/80">
                 <input type="hidden" name="blind_count" value="0">
+                @php $curBlind = old('blind_count', $isEdit ? ($penerimaan->blind_count ? '1' : '0') : '1'); @endphp
                 <label class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 cursor-pointer select-none">
-                    <input type="checkbox" name="blind_count" value="1" {{ old('blind_count', '1') == '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                    <input type="checkbox" name="blind_count" value="1" {{ (string) $curBlind === '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
                     <div class="text-xs">
                         <div class="font-extrabold text-emerald-900 inline-flex items-center gap-1.5"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Aktifkan Mode Blind Count (Anti-Curang — Disarankan)</span></div>
                         <div class="text-[11px] text-emerald-800 mt-0.5">Jumlah klaim surat jalan & foto surat jalan disembunyikan dari Staff Gudang. Petugas wajib menghitung fisik barang lalu sistem mencocokkan kurang/lebih secara otomatis.</div>
@@ -172,7 +218,8 @@ $productsPayload = $products->map(function($p) {
                                 <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                     <svg class="w-4 h-4 text-purple-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
                                     <span>Pilih Varian (Ukuran / Warna):</span>
-                                    <span class="text-[10px] text-slate-400 font-normal">(opsional jika tanpa varian)</span>
+                                    <span class="text-rose-500">*</span>
+                                    <span class="text-[10px] text-slate-400 font-normal">(wajib bila produk punya varian)</span>
                                 </label>
                                 <span class="var-badge-info text-[10px] font-bold text-purple-700"></span>
                             </div>
@@ -249,7 +296,7 @@ $productsPayload = $products->map(function($p) {
                 <span>Tambah Baris Barang Lain</span>
             </button>
             <button type="submit" class="w-full text-white font-extrabold py-3.5 rounded-2xl shadow-lg transition hover:opacity-95 text-xs tracking-wide cursor-pointer" style="background:linear-gradient(90deg,#4c1d95,#ec4899)">
-                SIMPAN CATATAN KEDATANGAN
+                {{ $isEdit ? 'SIMPAN PERUBAHAN SURAT JALAN' : 'SIMPAN CATATAN KEDATANGAN' }}
             </button>
         </div>
     </form>
@@ -258,6 +305,8 @@ $productsPayload = $products->map(function($p) {
 <script>
 (function(){
     const PRODUCTS = @json($productsPayload);
+    const INITIAL_ITEMS = @json($initialItemsPayload);
+    const form = document.getElementById('form-penerimaan');
     const wrap = document.getElementById('baris-wrap');
     let nextIndex = 1;
 
@@ -277,6 +326,7 @@ $productsPayload = $products->map(function($p) {
         const prodIdVal = row.querySelector('.prod-id-val');
         const prodInputWrap = row.querySelector('.prod-input-wrap');
 
+        const varContainer = row.querySelector('.varian-container');
         const varBadgeInfo = row.querySelector('.var-badge-info');
         const varFilterWrap = row.querySelector('.var-filter-wrap');
         const varFilterInput = row.querySelector('.var-filter-input');
@@ -292,6 +342,13 @@ $productsPayload = $products->map(function($p) {
         let selectedVariantId = '';
         let focusedItemIndex = -1;
 
+        function clearVariantError() {
+            if (varContainer) {
+                varContainer.classList.remove('border-rose-400', 'bg-rose-50');
+                varContainer.classList.add('border-slate-200/70', 'bg-slate-50');
+            }
+        }
+
         // Toggle Barang Baru vs Lama
         function toggleBaru() {
             const isBaru = cbBaru.checked;
@@ -301,6 +358,8 @@ $productsPayload = $products->map(function($p) {
                 prodIdVal.required = false;
                 prodIdVal.value = '';
                 varIdVal.value = '';
+                varIdVal.dataset.required = '0';
+                clearVariantError();
                 const nb = row.querySelector('input[name*="[nama_baru]"]');
                 if (nb) nb.required = true;
             } else {
@@ -335,7 +394,6 @@ $productsPayload = $products->map(function($p) {
 
             prodDropdownCount.textContent = matched.length + ' barang tersedia' + (q ? ' untuk "' + q + '"' : '');
 
-            // Tampilkan maksimal 25 item
             const displayList = matched.slice(0, 25);
             displayList.forEach((p, i) => {
                 const itemEl = document.createElement('div');
@@ -370,11 +428,10 @@ $productsPayload = $products->map(function($p) {
         }
 
         // Pilih produk
-        function selectProduct(p) {
+        function selectProduct(p, preselectVariantId = null) {
             selectedProduct = p;
             prodIdVal.value = p.id;
 
-            // Update UI terpilih
             prodSelectedNama.textContent = p.nama;
             const varCount = p.variants ? p.variants.length : 0;
             prodSelectedMeta.textContent = `Total Stok Saat Ini: ${p.stok} pcs • ${varCount > 0 ? varCount + ' varian tersedia' : 'Tanpa varian khusus'}`;
@@ -384,11 +441,9 @@ $productsPayload = $products->map(function($p) {
             prodDropdown.classList.add('hidden');
             prodClearBtn.style.display = 'none';
 
-            // Siapkan Varian
-            setupVariants(p);
+            setupVariants(p, preselectVariantId);
         }
 
-        // Ganti produk (reset pilihan produk)
         btnGantiProd.addEventListener('click', () => {
             selectedProduct = null;
             prodIdVal.value = '';
@@ -399,15 +454,16 @@ $productsPayload = $products->map(function($p) {
             prodCari.focus();
             renderSearchResults('');
 
-            // Reset varian
             resetVariants();
         });
 
-        // Setup varian berdasarkan produk yang dipilih
-        function setupVariants(p) {
+        // Setup varian berdasarkan produk yang dipilih (Poin 1: wajib pilih jika punya varian)
+        function setupVariants(p, preselectVariantId = null) {
             varIdVal.value = '';
+            varIdVal.dataset.required = '0';
             selectedVariantId = '';
             varPillsList.innerHTML = '';
+            clearVariantError();
 
             const variants = p.variants || [];
 
@@ -420,22 +476,23 @@ $productsPayload = $products->map(function($p) {
                 return;
             }
 
-            if (variants.length === 1 && variants[0].label === 'All Size') {
+            if (variants.length === 1) {
                 varIdVal.value = variants[0].id;
+                selectedVariantId = variants[0].id;
                 varPlaceholder.style.display = 'flex';
-                varPlaceholder.innerHTML = `<span class="inline-flex items-center gap-1 text-purple-900 font-bold"><svg class="w-3.5 h-3.5 text-purple-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Varian Standar: All Size</span> <span class="text-slate-400 font-normal ml-1">(Stok: ${variants[0].stok})</span>`;
+                varPlaceholder.innerHTML = `<span class="inline-flex items-center gap-1 text-purple-900 font-bold"><svg class="w-3.5 h-3.5 text-purple-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Varian Otomatis: ${variants[0].label}</span> <span class="text-slate-400 font-normal ml-1">(Stok: ${variants[0].stok})</span>`;
                 varFilterWrap.style.display = 'none';
                 varPillsList.style.display = 'none';
-                varBadgeInfo.textContent = 'All Size (Stok ' + variants[0].stok + ')';
+                varBadgeInfo.textContent = variants[0].label + ' (Stok ' + variants[0].stok + ')';
                 return;
             }
 
-            // Ada multiple varian: tampilkan tombol pill
+            // Multiple varian: WAJIB pilih salah satu (tidak ada opsi kosongkan/bebas)
+            varIdVal.dataset.required = '1';
             varPlaceholder.style.display = 'none';
             varPillsList.style.display = 'flex';
-            varBadgeInfo.textContent = variants.length + ' varian';
+            varBadgeInfo.textContent = 'Wajib pilih dari ' + variants.length + ' varian';
 
-            // Tampilkan search box varian jika varian lebih dari 4
             if (variants.length > 4) {
                 varFilterWrap.style.display = 'block';
                 varFilterInput.value = '';
@@ -443,17 +500,6 @@ $productsPayload = $products->map(function($p) {
                 varFilterWrap.style.display = 'none';
             }
 
-            // Opsi: "Tanpa Varian / Bebas"
-            const btnNone = document.createElement('button');
-            btnNone.type = 'button';
-            btnNone.className = 'var-pill-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:border-purple-300 transition flex items-center gap-1.5 cursor-pointer';
-            btnNone.innerHTML = '<span>— Kosongkan / Bebas —</span>';
-            btnNone.addEventListener('click', () => {
-                selectVariant('', btnNone);
-            });
-            varPillsList.appendChild(btnNone);
-
-            // Render pill untuk tiap varian
             variants.forEach(v => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
@@ -469,12 +515,17 @@ $productsPayload = $products->map(function($p) {
                     selectVariant(v.id, btn);
                 });
                 varPillsList.appendChild(btn);
+
+                if (preselectVariantId && String(preselectVariantId) === String(v.id)) {
+                    selectVariant(v.id, btn);
+                }
             });
         }
 
         function selectVariant(vid, activeBtn) {
             selectedVariantId = vid;
             varIdVal.value = vid;
+            clearVariantError();
 
             varPillsList.querySelectorAll('.var-pill-btn').forEach(btn => {
                 btn.classList.remove('bg-purple-900', 'text-white', 'border-purple-900', 'shadow-xs');
@@ -503,7 +554,9 @@ $productsPayload = $products->map(function($p) {
 
         function resetVariants() {
             varIdVal.value = '';
+            varIdVal.dataset.required = '0';
             selectedVariantId = '';
+            clearVariantError();
             varPillsList.innerHTML = '';
             varPillsList.style.display = 'none';
             varFilterWrap.style.display = 'none';
@@ -512,7 +565,6 @@ $productsPayload = $products->map(function($p) {
             varBadgeInfo.textContent = '';
         }
 
-        // Event listener pencarian produk
         prodCari.addEventListener('focus', () => {
             renderSearchResults(prodCari.value);
         });
@@ -530,7 +582,6 @@ $productsPayload = $products->map(function($p) {
             prodCari.focus();
         });
 
-        // Keyboard navigation (Arrow Up / Down / Enter)
         prodCari.addEventListener('keydown', (e) => {
             const items = prodResultsList.querySelectorAll('.prod-item');
             if (!items.length) return;
@@ -566,7 +617,6 @@ $productsPayload = $products->map(function($p) {
             });
         }
 
-        // Quick Qty Buttons (+10, +20, etc.)
         quickBtns.forEach(btn => {
             btn.addEventListener('click', () => {
                 const add = parseInt(btn.getAttribute('data-add'), 10) || 0;
@@ -576,7 +626,6 @@ $productsPayload = $products->map(function($p) {
             });
         });
 
-        // Hapus baris
         if (btnHapus) {
             btnHapus.addEventListener('click', () => {
                 const totalBaris = wrap.querySelectorAll('.baris').length;
@@ -586,9 +635,31 @@ $productsPayload = $products->map(function($p) {
                 }
             });
         }
+
+        // Helper untuk mengisi ulang baris pada Mode Edit / validation error
+        row._applyInitial = function(item) {
+            if (!item) return;
+            if (item.is_baru) {
+                cbBaru.checked = true;
+                toggleBaru();
+                const nb = row.querySelector('input[name*="[nama_baru]"]');
+                const he = row.querySelector('input[name*="[harga_enduser]"]');
+                const hr = row.querySelector('input[name*="[harga_reseller]"]');
+                if (nb) nb.value = item.nama_baru || '';
+                if (he) he.value = item.harga_enduser || '';
+                if (hr) hr.value = item.harga_reseller || '';
+            } else if (item.product_id) {
+                const found = PRODUCTS.find(p => String(p.id) === String(item.product_id));
+                if (found) {
+                    selectProduct(found, item.variant_id || null);
+                }
+            }
+            if (item.qty_klaim !== '' && item.qty_klaim !== null && item.qty_klaim !== undefined) {
+                qtyInput.value = item.qty_klaim;
+            }
+        };
     }
 
-    // Tutup dropdown saat klik di luar
     document.addEventListener('click', (e) => {
         wrap.querySelectorAll('.baris').forEach(row => {
             const searchContainer = row.querySelector('.prod-search-container');
@@ -599,7 +670,6 @@ $productsPayload = $products->map(function($p) {
         });
     });
 
-    // Renumbering baris
     function renumberRows() {
         const rows = wrap.querySelectorAll('.baris');
         rows.forEach((row, i) => {
@@ -620,8 +690,7 @@ $productsPayload = $products->map(function($p) {
         });
     }
 
-    // Tambah baris baru
-    document.getElementById('tambah-baris-btn').addEventListener('click', () => {
+    function appendNewRow(focusSearch = true) {
         const firstRow = wrap.querySelector('.baris');
         const clone = firstRow.cloneNode(true);
         const newIdx = nextIndex++;
@@ -648,20 +717,68 @@ $productsPayload = $products->map(function($p) {
         clone.querySelector('.var-pills-list').style.display = 'none';
         clone.querySelector('.var-filter-wrap').style.display = 'none';
         clone.querySelector('.var-badge-info').textContent = '';
+        const vVal = clone.querySelector('.var-id-val');
+        if (vVal) vVal.dataset.required = '0';
 
         wrap.appendChild(clone);
         initRow(clone);
         renumberRows();
 
-        const newSearch = clone.querySelector('.prod-cari');
-        if (newSearch) {
-            newSearch.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            newSearch.focus();
+        if (focusSearch) {
+            const newSearch = clone.querySelector('.prod-cari');
+            if (newSearch) {
+                newSearch.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                newSearch.focus();
+            }
+        }
+        return clone;
+    }
+
+    document.getElementById('tambah-baris-btn').addEventListener('click', () => {
+        appendNewRow(true);
+    });
+
+    // Validasi wajib pilih barang & varian saat submit (Poin 1)
+    form?.addEventListener('submit', (e) => {
+        const rows = wrap.querySelectorAll('.baris');
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            const isBaru = row.querySelector('.is-baru')?.checked;
+            if (isBaru) continue;
+
+            const prodVal = row.querySelector('.prod-id-val')?.value;
+            if (!prodVal) {
+                e.preventDefault();
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                alert('Baris ' + (i + 1) + ': silakan pilih barang terlebih dahulu.');
+                return;
+            }
+
+            const varInput = row.querySelector('.var-id-val');
+            if (varInput && varInput.dataset.required === '1' && !varInput.value) {
+                e.preventDefault();
+                const vc = row.querySelector('.varian-container');
+                if (vc) {
+                    vc.classList.remove('border-slate-200/70', 'bg-slate-50');
+                    vc.classList.add('border-rose-400', 'bg-rose-50');
+                }
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                alert('Baris ' + (i + 1) + ': wajib memilih varian (ukuran/warna) untuk produk ini.');
+                return;
+            }
         }
     });
 
-    // Inisialisasi baris awal
-    initRow(wrap.querySelector('.baris'));
+    // Inisialisasi baris awal & prefill Mode Edit / old input
+    const firstRow = wrap.querySelector('.baris');
+    initRow(firstRow);
+    if (Array.isArray(INITIAL_ITEMS) && INITIAL_ITEMS.length > 0) {
+        firstRow._applyInitial(INITIAL_ITEMS[0]);
+        for (let i = 1; i < INITIAL_ITEMS.length; i++) {
+            const r = appendNewRow(false);
+            r._applyInitial(INITIAL_ITEMS[i]);
+        }
+    }
 })();
 </script>
 @endsection

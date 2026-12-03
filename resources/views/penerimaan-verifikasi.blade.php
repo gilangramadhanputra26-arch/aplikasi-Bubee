@@ -137,7 +137,13 @@
 @else
 <div class="rounded-2xl bg-sky-50 border border-sky-200 p-3 text-xs text-sky-900 mb-3">
     <b class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Menunggu Cek QC Gudang.</span></b> Surat jalan sudah tampil di Portal Gudang.
-    <a href="/gudang/penerimaan/{{ $penerimaan->id }}" class="block mt-2 text-center py-2 rounded-xl bg-emerald-600 text-white font-extrabold" style="text-decoration:none">Buka di Portal Gudang →</a>
+    <div class="grid grid-cols-2 gap-2 mt-2">
+        <a href="/admin/penerimaan/{{ $penerimaan->id }}/edit" class="inline-flex items-center justify-center gap-1 py-2 rounded-xl bg-purple-100 border border-purple-300 text-purple-900 font-extrabold" style="text-decoration:none">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>Edit Surat Jalan</span>
+        </a>
+        <a href="/gudang/penerimaan/{{ $penerimaan->id }}" class="text-center py-2 rounded-xl bg-emerald-600 text-white font-extrabold" style="text-decoration:none">Portal Gudang →</a>
+    </div>
 </div>
 @endif
 <form method="POST" action="/admin/penerimaan/{{ $penerimaan->id }}" onsubmit="return confirm('Batalkan catatan kedatangan ini?')">@csrf @method('DELETE')

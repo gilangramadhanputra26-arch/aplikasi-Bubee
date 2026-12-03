@@ -48,7 +48,7 @@
     <form method="POST" action="/gudang/penerimaan/{{ $penerimaan->id }}/verifikasi" enctype="multipart/form-data" id="form-qc-bm" class="space-y-3">
         @csrf
         @foreach($penerimaan->items as $idx => $it)
-        <div class="qbm-row bg-white rounded-2xl shadow-card p-3.5 border border-slate-100">
+        <div class="qbm-row bg-white rounded-2xl shadow-card p-3.5 border border-slate-100" data-has-foto="{{ $it->foto_bukti ? '1' : '0' }}">
             <div class="font-extrabold text-xs text-slate-900">{{ $idx + 1 }}. {{ $it->product->nama ?? 'Produk' }}</div>
             @if($it->variant)<div class="text-[11px] text-slate-500 mb-2">{{ $it->variant->label() }}</div>@endif
 
@@ -70,6 +70,9 @@
             <div class="mt-2">
                 <label class="qbm-flbl text-[10px] font-bold text-slate-500 block mb-0.5">Foto Bukti (wajib bila rusak/salah)</label>
                 <input type="file" name="foto_bukti[{{ $it->id }}]" accept="image/*" capture="environment" class="qbm-foto w-full text-[11px]">
+                @if($it->foto_bukti)
+                    <a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-emerald-700 underline">Foto sebelumnya tersimpan — Lihat ↗ (unggah baru untuk mengganti)</a>
+                @endif
             </div>
         </div>
         @endforeach
@@ -83,9 +86,15 @@
     (function() {
         function syncM() {
             document.querySelectorAll('.qbm-row').forEach(r => {
-                const w = ((parseInt(r.querySelector('.qbm-rusak').value, 10) || 0) + (parseInt(r.querySelector('.qbm-salah').value, 10) || 0)) > 0;
+                const perlu = ((parseInt(r.querySelector('.qbm-rusak').value, 10) || 0) + (parseInt(r.querySelector('.qbm-salah').value, 10) || 0)) > 0;
+                const hasFoto = r.dataset.hasFoto === '1';
+                const w = perlu && !hasFoto;
                 r.querySelector('.qbm-foto').required = w;
-                r.querySelector('.qbm-flbl').innerHTML = w ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB *</span></span>' : 'Foto Bukti (wajib bila rusak/salah)';
+                r.querySelector('.qbm-flbl').innerHTML = w
+                    ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB *</span></span>'
+                    : (perlu && hasFoto
+                        ? '<span class="inline-flex items-center gap-1 text-emerald-700 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Foto bukti sebelumnya tersimpan</span></span>'
+                        : 'Foto Bukti (wajib bila rusak/salah)');
             });
         }
         document.querySelectorAll('.qbm-in').forEach(i => i.addEventListener('input', syncM));
@@ -102,7 +111,7 @@
     <form method="POST" action="/gudang/penerimaan/{{ $penerimaan->id }}/verifikasi" enctype="multipart/form-data" id="form-qc-m" class="space-y-3">
         @csrf
         @foreach($penerimaan->items as $idx => $it)
-        <div class="qc-row-m bg-white rounded-2xl shadow-card p-3.5 border border-slate-100" data-klaim="{{ $it->qty_klaim }}">
+        <div class="qc-row-m bg-white rounded-2xl shadow-card p-3.5 border border-slate-100" data-klaim="{{ $it->qty_klaim }}" data-has-foto="{{ $it->foto_bukti ? '1' : '0' }}">
             <div class="flex items-start justify-between gap-2 mb-2">
                 <div>
                     <div class="font-extrabold text-xs text-slate-900">{{ $idx + 1 }}. {{ $it->product->nama ?? 'Produk' }}</div>
@@ -122,6 +131,9 @@
             <div class="mt-2">
                 <label class="qm-flbl text-[10px] font-bold text-slate-500 block mb-0.5">Foto Bukti (wajib bila rusak/salah)</label>
                 <input type="file" name="foto_bukti[{{ $it->id }}]" accept="image/*" capture="environment" class="qm-foto w-full text-[11px]">
+                @if($it->foto_bukti)
+                    <a href="/storage/{{ $it->foto_bukti }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-emerald-700 underline">Foto sebelumnya tersimpan — Lihat ↗ (unggah baru untuk mengganti)</a>
+                @endif
             </div>
         </div>
         @endforeach
@@ -141,9 +153,15 @@
                 const ku = parseInt(r.querySelector('.qm-kurang').value, 10) || 0;
                 const sa = parseInt(r.querySelector('.qm-salah').value, 10) || 0;
                 const sum = l + ru + ku + sa;
-                const w = (ru + sa) > 0;
+                const perlu = (ru + sa) > 0;
+                const hasFoto = r.dataset.hasFoto === '1';
+                const w = perlu && !hasFoto;
                 r.querySelector('.qm-foto').required = w;
-                r.querySelector('.qm-flbl').innerHTML = w ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB *</span></span>' : 'Foto Bukti (wajib bila rusak/salah)';
+                r.querySelector('.qm-flbl').innerHTML = w
+                    ? '<span class="inline-flex items-center gap-1 text-rose-600 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>FOTO BUKTI WAJIB *</span></span>'
+                    : (perlu && hasFoto
+                        ? '<span class="inline-flex items-center gap-1 text-emerald-700 font-extrabold"><svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>Foto bukti sebelumnya tersimpan</span></span>'
+                        : 'Foto Bukti (wajib bila rusak/salah)');
                 const pill = r.querySelector('.qc-pill-m');
                 if (sum === k) {
                     pill.className = 'qc-pill-m text-[11px] font-extrabold px-2.5 py-1 rounded-lg inline-block mb-2 ' + (ru+ku+sa===0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');

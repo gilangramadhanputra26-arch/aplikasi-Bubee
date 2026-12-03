@@ -1,6 +1,9 @@
 @extends('layouts.admin')
-@section('title','Catat Kedatangan')
-@section('back', '/admin/penerimaan')
+@php
+    $isEdit = isset($penerimaan) && $penerimaan !== null;
+@endphp
+@section('title', $isEdit ? 'Edit '.$penerimaan->no_surat_jalan : 'Catat Kedatangan')
+@section('back', $isEdit ? '/admin/penerimaan/'.$penerimaan->id : '/admin/penerimaan')
 @section('content')
 @php
 $productsPayload = $products->map(function($p) {
@@ -20,40 +23,79 @@ $productsPayload = $products->map(function($p) {
         })->values(),
     ];
 })->values();
+
+$initialItemsPayload = [];
+if (old('items')) {
+    foreach (array_values(old('items')) as $oi) {
+        $initialItemsPayload[] = [
+            'is_baru' => !empty($oi['is_baru']),
+            'product_id' => !empty($oi['product_id']) ? (int) $oi['product_id'] : null,
+            'variant_id' => !empty($oi['variant_id']) ? (int) $oi['variant_id'] : null,
+            'nama_baru' => $oi['nama_baru'] ?? '',
+            'harga_enduser' => $oi['harga_enduser'] ?? '',
+            'harga_reseller' => $oi['harga_reseller'] ?? '',
+            'qty_klaim' => $oi['qty_klaim'] ?? '',
+        ];
+    }
+} elseif ($isEdit) {
+    foreach ($penerimaan->items as $it) {
+        $initialItemsPayload[] = [
+            'is_baru' => false,
+            'product_id' => (int) $it->product_id,
+            'variant_id' => $it->variant_id ? (int) $it->variant_id : null,
+            'nama_baru' => '',
+            'harga_enduser' => '',
+            'harga_reseller' => '',
+            'qty_klaim' => (int) $it->qty_klaim,
+        ];
+    }
+}
 @endphp
 
 <div class="flex items-center gap-2 mb-1">
     <div class="w-8 h-8 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center shrink-0">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
     </div>
-    <h1 class="font-extrabold text-lg text-slate-900">Catat Kedatangan</h1>
+    <h1 class="font-extrabold text-lg text-slate-900">{{ $isEdit ? 'Edit Kedatangan' : 'Catat Kedatangan' }}</h1>
 </div>
-<div class="text-xs text-slate-500 mb-2">Langkah: (1) Isi surat jalan &rarr; (2) Cari barang & varian &rarr; (3) Verifikasi QC fisik.</div>
+<div class="text-xs text-slate-500 mb-2">
+    @if($isEdit)
+        Edit sebelum dicek Staff Gudang. Daftar terbaru langsung muncul di Portal Gudang.
+    @else
+        Alur: (1) Catat &rarr; (2) Cek Gudang &rarr; (3) ACC Admin &rarr; (4) Stok Ready.
+    @endif
+</div>
 
-<form method="POST" action="/admin/penerimaan" enctype="multipart/form-data" id="form-penerimaan" class="glass rounded-3xl shadow-card p-4 space-y-3 text-sm">
+<form method="POST" action="{{ $isEdit ? '/admin/penerimaan/'.$penerimaan->id : '/admin/penerimaan' }}" enctype="multipart/form-data" id="form-penerimaan" class="glass rounded-3xl shadow-card p-4 space-y-3 text-sm">
     @csrf
+    @if($isEdit) @method('PUT') @endif
 
     <div class="px-3 py-2 rounded-2xl bg-purple-50 border border-purple-200 text-[11px] font-bold text-purple-900 flex justify-between items-center">
         <span class="inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>Dicatat:</span></span>
-        <span class="font-mono">{{ now()->format('d M Y • H:i') }} WIB</span>
+        <span class="font-mono">{{ ($isEdit ? $penerimaan->created_at : now())->format('d M Y • H:i') }} WIB</span>
     </div>
 
-    <input name="no_surat_jalan" placeholder="No. surat jalan supplier *" maxlength="50" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" required value="{{ old('no_surat_jalan') }}">
-    <input name="supplier" placeholder="Supplier (opsional, cth: TYESO Official)" maxlength="100" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" value="{{ old('supplier') }}">
+    <input name="no_surat_jalan" placeholder="No. surat jalan supplier *" maxlength="50" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" required value="{{ old('no_surat_jalan', $isEdit ? $penerimaan->no_surat_jalan : '') }}">
+    <input name="supplier" placeholder="Supplier (opsional, cth: TYESO Official)" maxlength="100" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-600 transition" value="{{ old('supplier', $isEdit ? $penerimaan->supplier : '') }}">
+    @php $curAssignedM = (string) old('assigned_to', $isEdit ? ($penerimaan->assigned_to ?? '') : ''); @endphp
     <select name="assigned_to" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-slate-800">
         <option value="">Tugaskan: Semua Staff Gudang</option>
         @foreach($staffGudang ?? [] as $sg)
-            <option value="{{ $sg->id }}" {{ (string) old('assigned_to') === (string) $sg->id ? 'selected' : '' }}>PIC: {{ $sg->name }}</option>
+            <option value="{{ $sg->id }}" {{ $curAssignedM === (string) $sg->id ? 'selected' : '' }}>PIC: {{ $sg->name }}</option>
         @endforeach
     </select>
-    <input name="catatan_admin" placeholder="Instruksi khusus untuk gudang (opsional)" maxlength="500" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800" value="{{ old('catatan_admin') }}">
+    <input name="catatan_admin" placeholder="Instruksi khusus untuk gudang (opsional)" maxlength="500" class="w-full bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 text-xs text-slate-800" value="{{ old('catatan_admin', $isEdit ? $penerimaan->catatan_admin : '') }}">
     <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5">
         <label class="block text-[11px] font-bold text-slate-600 mb-1">Foto Surat Jalan Asli (opsional)</label>
         <input type="file" name="foto_surat_jalan" accept="image/*" class="w-full text-[11px]">
+        @if($isEdit && $penerimaan->foto_surat_jalan)
+            <a href="/storage/{{ $penerimaan->foto_surat_jalan }}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-purple-700 underline">Foto tersimpan (unggah baru untuk mengganti) ↗</a>
+        @endif
     </div>
     <input type="hidden" name="blind_count" value="0">
+    @php $curBlindM = old('blind_count', $isEdit ? ($penerimaan->blind_count ? '1' : '0') : '1'); @endphp
     <label class="flex items-start gap-2 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs">
-        <input type="checkbox" name="blind_count" value="1" {{ old('blind_count', '1') == '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded">
+        <input type="checkbox" name="blind_count" value="1" {{ (string) $curBlindM === '1' ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded">
         <div>
             <div class="font-extrabold text-emerald-900 inline-flex items-center gap-1"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Mode Blind Count (Anti-Curang)</span></div>
             <div class="text-[10px] text-emerald-800">Sembunyikan angka klaim dari Staff Gudang agar wajib hitung fisik nyata.</div>
@@ -129,6 +171,7 @@ $productsPayload = $products->map(function($p) {
                         <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                             <svg class="w-4 h-4 text-purple-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7l10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
                             <span>Pilih Varian (Ukuran / Warna):</span>
+                            <span class="text-rose-500">*</span>
                         </label>
                         <span class="var-badge-info text-[10px] font-bold text-purple-700"></span>
                     </div>
@@ -188,13 +231,15 @@ $productsPayload = $products->map(function($p) {
         + Tambah Baris Barang
     </button>
     <button type="submit" class="w-full text-white font-extrabold py-3 rounded-2xl shadow-md text-xs tracking-wide cursor-pointer" style="background:linear-gradient(90deg,#4c1d95,#ec4899)">
-        SIMPAN CATATAN KEDATANGAN
+        {{ $isEdit ? 'SIMPAN PERUBAHAN SURAT JALAN' : 'SIMPAN CATATAN KEDATANGAN' }}
     </button>
 </form>
 
 <script>
 (function(){
     const PRODUCTS = @json($productsPayload);
+    const INITIAL_ITEMS = @json($initialItemsPayload);
+    const form = document.getElementById('form-penerimaan');
     const wrap = document.getElementById('baris-wrap');
     let nextIndex = 1;
 
@@ -214,6 +259,7 @@ $productsPayload = $products->map(function($p) {
         const prodIdVal = row.querySelector('.prod-id-val');
         const prodInputWrap = row.querySelector('.prod-input-wrap');
 
+        const varContainer = row.querySelector('.varian-container');
         const varBadgeInfo = row.querySelector('.var-badge-info');
         const varFilterWrap = row.querySelector('.var-filter-wrap');
         const varFilterInput = row.querySelector('.var-filter-input');
@@ -225,6 +271,13 @@ $productsPayload = $products->map(function($p) {
         const quickBtns = row.querySelectorAll('.btn-qty-quick');
         const btnHapus = row.querySelector('.btn-hapus-baris');
 
+        function clearVariantError() {
+            if (varContainer) {
+                varContainer.classList.remove('border-rose-400', 'bg-rose-50');
+                varContainer.classList.add('border-slate-200/70', 'bg-slate-50');
+            }
+        }
+
         function toggleBaru() {
             const isBaru = cbBaru.checked;
             if (isBaru) {
@@ -233,6 +286,8 @@ $productsPayload = $products->map(function($p) {
                 prodIdVal.required = false;
                 prodIdVal.value = '';
                 varIdVal.value = '';
+                varIdVal.dataset.required = '0';
+                clearVariantError();
                 const nb = row.querySelector('input[name*="[nama_baru]"]');
                 if (nb) nb.required = true;
             } else {
@@ -283,7 +338,7 @@ $productsPayload = $products->map(function($p) {
             prodDropdown.classList.remove('hidden');
         }
 
-        function selectProduct(p) {
+        function selectProduct(p, preselectVariantId = null) {
             prodIdVal.value = p.id;
             prodSelectedNama.textContent = p.nama;
             const varCount = p.variants ? p.variants.length : 0;
@@ -294,7 +349,7 @@ $productsPayload = $products->map(function($p) {
             prodDropdown.classList.add('hidden');
             prodClearBtn.style.display = 'none';
 
-            setupVariants(p);
+            setupVariants(p, preselectVariantId);
         }
 
         btnGantiProd.addEventListener('click', () => {
@@ -308,9 +363,11 @@ $productsPayload = $products->map(function($p) {
             resetVariants();
         });
 
-        function setupVariants(p) {
+        function setupVariants(p, preselectVariantId = null) {
             varIdVal.value = '';
+            varIdVal.dataset.required = '0';
             varPillsList.innerHTML = '';
+            clearVariantError();
             const variants = p.variants || [];
 
             if (variants.length === 0) {
@@ -322,19 +379,21 @@ $productsPayload = $products->map(function($p) {
                 return;
             }
 
-            if (variants.length === 1 && variants[0].label === 'All Size') {
+            if (variants.length === 1) {
                 varIdVal.value = variants[0].id;
                 varPlaceholder.style.display = 'flex';
-                varPlaceholder.innerHTML = `<span class="inline-flex items-center gap-1 text-purple-900 font-bold"><svg class="w-3.5 h-3.5 text-purple-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Varian Standar: All Size</span> <span class="text-slate-400 font-normal ml-1">(Stok: ${variants[0].stok})</span>`;
+                varPlaceholder.innerHTML = `<span class="inline-flex items-center gap-1 text-purple-900 font-bold"><svg class="w-3.5 h-3.5 text-purple-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Varian Otomatis: ${variants[0].label}</span> <span class="text-slate-400 font-normal ml-1">(Stok: ${variants[0].stok})</span>`;
                 varFilterWrap.style.display = 'none';
                 varPillsList.style.display = 'none';
-                varBadgeInfo.textContent = 'All Size';
+                varBadgeInfo.textContent = variants[0].label;
                 return;
             }
 
+            // Multiple varian: wajib pilih salah satu
+            varIdVal.dataset.required = '1';
             varPlaceholder.style.display = 'none';
             varPillsList.style.display = 'flex';
-            varBadgeInfo.textContent = variants.length + ' varian';
+            varBadgeInfo.textContent = 'Wajib pilih (' + variants.length + ')';
 
             if (variants.length > 4) {
                 varFilterWrap.style.display = 'block';
@@ -342,13 +401,6 @@ $productsPayload = $products->map(function($p) {
             } else {
                 varFilterWrap.style.display = 'none';
             }
-
-            const btnNone = document.createElement('button');
-            btnNone.type = 'button';
-            btnNone.className = 'var-pill-btn px-2.5 py-1 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 cursor-pointer';
-            btnNone.textContent = '— Bebas / Kosongkan —';
-            btnNone.addEventListener('click', () => selectVariant('', btnNone));
-            varPillsList.appendChild(btnNone);
 
             variants.forEach(v => {
                 const btn = document.createElement('button');
@@ -358,11 +410,16 @@ $productsPayload = $products->map(function($p) {
                 btn.innerHTML = `${v.label} <span class="text-[10px] text-slate-400 font-normal">(${v.stok})</span>`;
                 btn.addEventListener('click', () => selectVariant(v.id, btn));
                 varPillsList.appendChild(btn);
+
+                if (preselectVariantId && String(preselectVariantId) === String(v.id)) {
+                    selectVariant(v.id, btn);
+                }
             });
         }
 
         function selectVariant(vid, activeBtn) {
             varIdVal.value = vid;
+            clearVariantError();
             varPillsList.querySelectorAll('.var-pill-btn').forEach(btn => {
                 btn.classList.remove('bg-purple-900', 'text-white', 'border-purple-900');
                 btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
@@ -384,6 +441,8 @@ $productsPayload = $products->map(function($p) {
 
         function resetVariants() {
             varIdVal.value = '';
+            varIdVal.dataset.required = '0';
+            clearVariantError();
             varPillsList.innerHTML = '';
             varPillsList.style.display = 'none';
             varFilterWrap.style.display = 'none';
@@ -420,6 +479,28 @@ $productsPayload = $products->map(function($p) {
                 }
             });
         }
+
+        row._applyInitial = function(item) {
+            if (!item) return;
+            if (item.is_baru) {
+                cbBaru.checked = true;
+                toggleBaru();
+                const nb = row.querySelector('input[name*="[nama_baru]"]');
+                const he = row.querySelector('input[name*="[harga_enduser]"]');
+                const hr = row.querySelector('input[name*="[harga_reseller]"]');
+                if (nb) nb.value = item.nama_baru || '';
+                if (he) he.value = item.harga_enduser || '';
+                if (hr) hr.value = item.harga_reseller || '';
+            } else if (item.product_id) {
+                const found = PRODUCTS.find(p => String(p.id) === String(item.product_id));
+                if (found) {
+                    selectProduct(found, item.variant_id || null);
+                }
+            }
+            if (item.qty_klaim !== '' && item.qty_klaim !== null && item.qty_klaim !== undefined) {
+                qtyInput.value = item.qty_klaim;
+            }
+        };
     }
 
     document.addEventListener('click', (e) => {
@@ -442,11 +523,11 @@ $productsPayload = $products->map(function($p) {
                 if (input.name) input.name = input.name.replace(/items\[\d+\]/, `items[${i}]`);
             });
             const btnHapus = row.querySelector('.btn-hapus-baris');
-            if (btnHapus) btnHapus.style.display = rows.length > 1 ? 'block' : 'none';
+            if (btnHapus) btnHapus.style.display = rows.length > 1 ? 'flex' : 'none';
         });
     }
 
-    document.getElementById('tambah-baris-btn').addEventListener('click', () => {
+    function appendNewRow() {
         const firstRow = wrap.querySelector('.baris');
         const clone = firstRow.cloneNode(true);
         const newIdx = nextIndex++;
@@ -470,13 +551,54 @@ $productsPayload = $products->map(function($p) {
         clone.querySelector('.var-pills-list').style.display = 'none';
         clone.querySelector('.var-filter-wrap').style.display = 'none';
         clone.querySelector('.var-badge-info').textContent = '';
+        const vVal = clone.querySelector('.var-id-val');
+        if (vVal) vVal.dataset.required = '0';
 
         wrap.appendChild(clone);
         initRow(clone);
         renumberRows();
+        return clone;
+    }
+
+    document.getElementById('tambah-baris-btn').addEventListener('click', () => {
+        appendNewRow();
     });
 
-    initRow(wrap.querySelector('.baris'));
+    form?.addEventListener('submit', (e) => {
+        const rows = wrap.querySelectorAll('.baris');
+        for (let i = 0; i < rows.length; i++) {
+            const row = rows[i];
+            if (row.querySelector('.is-baru')?.checked) continue;
+            if (!row.querySelector('.prod-id-val')?.value) {
+                e.preventDefault();
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                alert('Baris ' + (i + 1) + ': silakan pilih barang terlebih dahulu.');
+                return;
+            }
+            const varInput = row.querySelector('.var-id-val');
+            if (varInput && varInput.dataset.required === '1' && !varInput.value) {
+                e.preventDefault();
+                const vc = row.querySelector('.varian-container');
+                if (vc) {
+                    vc.classList.remove('border-slate-200/70', 'bg-slate-50');
+                    vc.classList.add('border-rose-400', 'bg-rose-50');
+                }
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                alert('Baris ' + (i + 1) + ': wajib memilih varian (ukuran/warna) untuk produk ini.');
+                return;
+            }
+        }
+    });
+
+    const firstRow = wrap.querySelector('.baris');
+    initRow(firstRow);
+    if (Array.isArray(INITIAL_ITEMS) && INITIAL_ITEMS.length > 0) {
+        firstRow._applyInitial(INITIAL_ITEMS[0]);
+        for (let i = 1; i < INITIAL_ITEMS.length; i++) {
+            const r = appendNewRow();
+            r._applyInitial(INITIAL_ITEMS[i]);
+        }
+    }
 })();
 </script>
 @endsection
