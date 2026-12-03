@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EERD Spesialisasi (Opsi B) — Aplikasi Bubee</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #FFFFFF;
+    font-family: 'Plus Jakarta Sans', Arial, Helvetica, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  svg#chen-erd {
+    display: block;
+    background: #FFFFFF;
+    width: 3680px;
+    height: 2260px;
+  }
+  .title-main { font-size: 31px; font-weight: 800; fill: #0F172A; letter-spacing: 0.02em; }
+  .title-sub  { font-size: 16px; font-weight: 600; fill: #334155; }
+  .ent-rect   { fill: #FFFFFF; stroke: #0F172A; stroke-width: 3px; }
+  .sub-ent-rect { fill: #F8FAFC; stroke: #0F172A; stroke-width: 2.8px; }
+  .ent-txt    { font-size: 17px; font-weight: 800; fill: #0F172A; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.025em; }
+  .sub-ent-txt { font-size: 16px; font-weight: 800; fill: #0F172A; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.025em; }
+  .rel-dia    { fill: #FFFFFF; stroke: #0F172A; stroke-width: 2.5px; }
+  .rel-txt    { font-size: 13.4px; font-weight: 800; fill: #0F172A; text-anchor: middle; dominant-baseline: central; }
+  .attr-oval  { fill: #FFFFFF; stroke: #0F172A; stroke-width: 2.1px; }
+  .attr-txt   { font-size: 13.4px; font-weight: 700; fill: #0F172A; text-anchor: middle; dominant-baseline: central; }
+  .attr-pk    { text-decoration: underline; font-weight: 800; }
+  .sub-oval   { fill: #FFFFFF; stroke: #334155; stroke-width: 1.8px; }
+  .sub-txt    { font-size: 12px; font-weight: 700; fill: #1E293B; text-anchor: middle; dominant-baseline: central; }
+  .conn-line  { fill: none; stroke: #0F172A; stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+  .attr-line  { fill: none; stroke: #334155; stroke-width: 1.9px; stroke-linecap: round; }
+  .spec-circle { fill: #FFFFFF; stroke: #0F172A; stroke-width: 2.8px; }
+  .spec-txt   { font-size: 20px; font-weight: 800; fill: #0F172A; text-anchor: middle; dominant-baseline: central; }
+  .subset-arc { fill: none; stroke: #0F172A; stroke-width: 2.5px; stroke-linecap: round; }
+  .card-txt   { font-size: 16px; font-weight: 800; fill: #0F172A; text-anchor: middle; dominant-baseline: central; }
+  .card-bg    { fill: #FFFFFF; }
+  .spine-tag-bg  { fill: #FFFFFF; stroke: #0F172A; stroke-width: 1.6px; rx: 9; }
+  .spine-tag-txt { font-size: 12.2px; font-weight: 800; fill: #0F172A; text-anchor: middle; dominant-baseline: central; }
+  .leg-box    { fill: #FFFFFF; stroke: #0F172A; stroke-width: 2px; rx: 12; }
+  .leg-title  { font-size: 14.5px; font-weight: 800; fill: #0F172A; }
+  .leg-txt    { font-size: 12.6px; font-weight: 600; fill: #1E293B; dominant-baseline: central; }
+  .note-box   { fill: #F8FAFC; stroke: #94A3B8; stroke-width: 1.6px; rx: 10; }
+  .note-txt   { font-size: 12.4px; font-weight: 600; fill: #334155; }
+
+  @page { size: 3680px 2260px; margin: 0; }
+  @media print {
+    body { padding: 0; }
+    svg#chen-erd { width: 100%; height: auto; }
+  }
+</style>
+</head>
+<body>
+<svg id="chen-erd" viewBox="0 0 3680 2260" xmlns="http://www.w3.org/2000/svg">
+  <!-- JUDUL (100% BAHASA INDONESIA) -->
+  <text x="1840" y="54" text-anchor="middle" class="title-main">DIAGRAM HUBUNGAN ENTITAS LANJUTAN (EERD) — APLIKASI BUBEE</text>
+  <text x="1840" y="85" text-anchor="middle" class="title-sub">Notasi Chen + Spesialisasi Peran Saling Lepas • 13 Entitas Utama, 3 Sub-Entitas Peran &amp; 16 Relasi (Penjualan Daring, Kemitraan Grosir, Notifikasi &amp; Gudang 4 Tahap)</text>
+  <line x1="56" y1="108" x2="3624" y2="108" stroke="#0F172A" stroke-width="1.8" />
+
+  <!-- LAYERS -->
+  <g id="layer-lines"></g>
+  <g id="layer-shapes"></g>
+  <g id="layer-labels"></g>
+
+  <!-- KETERANGAN NOTASI EERD (Kanan Atas) -->
+  <g transform="translate(3145, 138)">
+    <rect x="0" y="0" width="478" height="544" class="leg-box" />
+    <text x="22" y="34" class="leg-title">KETERANGAN NOTASI EERD (CHEN)</text>
+    <line x1="20" y1="48" x2="458" y2="48" stroke="#0F172A" stroke-width="1.4" />
+
+    <!-- Persegi Entitas -->
+    <rect x="24" y="64" width="96" height="34" class="ent-rect" style="stroke-width:2.2" />
+    <text x="72" y="81" class="ent-txt" style="font-size:11px">ENTITAS</text>
+    <text x="138" y="81" class="leg-txt">Entitas Utama / Entitas Induk</text>
+
+    <!-- Sub-Entitas -->
+    <rect x="24" y="112" width="96" height="34" class="sub-ent-rect" style="stroke-width:2.2" />
+    <text x="72" y="129" class="sub-ent-txt" style="font-size:10.5px">SUB-ENTITAS</text>
+    <text x="138" y="129" class="leg-txt">Peran Turunan (Spesialisasi)</text>
+
+    <!-- Simbol Spesialisasi Saling Lepas -->
+    <line x1="69" y1="158" x2="69" y2="177" stroke="#0F172A" stroke-width="2" />
+    <line x1="75" y1="158" x2="75" y2="177" stroke="#0F172A" stroke-width="2" />
+    <circle cx="72" cy="192" r="15" class="spec-circle" style="stroke-width:2.2" />
+    <text x="72" y="192" class="spec-txt" style="font-size:13.5px">d</text>
+    <line x1="72" y1="207" x2="72" y2="232" stroke="#0F172A" stroke-width="2" />
+    <path d="M 62 217 A 10 10 0 0 0 82 217" class="subset-arc" style="stroke-width:2" />
+    <text x="138" y="184" class="leg-txt">Spesialisasi Total Saling Lepas (d)</text>
+    <text x="138" y="204" class="leg-txt" style="font-size:11.5px;fill:#475569">Tiap pengguna punya 1 peran utama;</text>
+    <text x="138" y="222" class="leg-txt" style="font-size:11.5px;fill:#475569">di LRS digabung ke 1 tabel pengguna</text>
+
+    <!-- Belah Ketupat -->
+    <polygon points="72,248 120,272 72,296 24,272" class="rel-dia" style="stroke-width:2.1" />
+    <text x="72" y="272" class="rel-txt" style="font-size:10px">RELASI</text>
+    <text x="138" y="272" class="leg-txt">Hubungan Antar Entitas (Kata Kerja)</text>
+
+    <!-- Elips Kunci Utama -->
+    <ellipse cx="72" cy="326" rx="50" ry="18" class="attr-oval" style="stroke-width:2" />
+    <text x="72" y="326" class="attr-txt attr-pk" style="font-size:10.5px">id_kunci</text>
+    <text x="138" y="326" class="leg-txt">Kunci Utama (Atribut Penentu)</text>
+
+    <!-- Elips Atribut -->
+    <ellipse cx="72" cy="374" rx="50" ry="18" class="attr-oval" style="stroke-width:2" />
+    <text x="72" y="374" class="attr-txt" style="font-size:10.5px">atribut</text>
+    <text x="138" y="374" class="leg-txt">Atribut Entitas / Atribut Relasi</text>
+
+    <!-- Cabang Pilihan Nilai -->
+    <ellipse cx="72" cy="416" rx="34" ry="12" class="attr-oval" style="stroke-width:1.6" />
+    <text x="72" y="416" class="attr-txt" style="font-size:9px">status</text>
+    <line x1="56" y1="426" x2="40" y2="444" stroke="#334155" stroke-width="1.5" />
+    <line x1="88" y1="426" x2="104" y2="444" stroke="#334155" stroke-width="1.5" />
+    <ellipse cx="38" cy="452" rx="26" ry="10" class="sub-oval" style="stroke-width:1.4" />
+    <text x="38" y="452" class="sub-txt" style="font-size:8.5px">nilai A</text>
+    <ellipse cx="106" cy="452" rx="26" ry="10" class="sub-oval" style="stroke-width:1.4" />
+    <text x="106" y="452" class="sub-txt" style="font-size:8.5px">nilai B</text>
+    <text x="138" y="434" class="leg-txt">Rincian Pilihan Nilai / Status</text>
+
+    <!-- Kardinalitas -->
+    <line x1="20" y1="472" x2="458" y2="472" stroke="#CBD5E1" stroke-width="1.2" />
+    <text x="24" y="492" class="leg-txt" style="font-weight:800;font-size:12px">Derajat Kardinalitas:</text>
+    <text x="24" y="512" class="leg-txt" style="font-size:11.6px">• 1 : N (Satu ke Banyak)</text>
+    <text x="24" y="530" class="leg-txt" style="font-size:11.6px">• M : N (Banyak ke Banyak → Tabel Penghubung di LRS)</text>
+  </g>
+
+  <!-- CATATAN LOGIKA ALUR EERD (Kiri Bawah) -->
+  <g transform="translate(158, 1445)">
+    <rect x="0" y="0" width="495" height="456" class="note-box" />
+    <text x="22" y="34" class="leg-title" style="font-size:14px">CATATAN LOGIKA PEMISAHAN PERAN (EERD → LRS)</text>
+    <line x1="20" y1="48" x2="475" y2="48" stroke="#94A3B8" stroke-width="1.2" />
+
+    <text x="22" y="76" class="note-txt" style="font-weight:800;fill:#0F172A">1. Spesialisasi Total Saling Lepas (d) pada PENGGUNA:</text>
+    <text x="22" y="96" class="note-txt">Atribut umum &amp; NOTIFIKASI berada di induk PENGGUNA. Alur tiap peran</text>
+    <text x="22" y="114" class="note-txt">dipisah tegas menjadi 3 sub-entitas agar tidak tumpang tindih:</text>
+    <text x="22" y="134" class="note-txt">• PELANGGAN (pembeli/mitra grosir): KERANJANG, PESANAN, RETUR, ULASAN.</text>
+    <text x="22" y="152" class="note-txt">• ADMIN: catat surat jalan, setujui / minta hitung ulang &amp; rilis katalog.</text>
+    <text x="22" y="170" class="note-txt">• PETUGAS_GUDANG: cek fisik (mode hitung buta) &amp; jalankan STOK_OPNAME.</text>
+
+    <text x="22" y="202" class="note-txt" style="font-weight:800;fill:#0F172A">2. Alur Gudang 4 Tahap Anti-Curang (2 Jalur Terpisah):</text>
+    <text x="22" y="222" class="note-txt">ADMIN mencatat &amp; menyetujui PENERIMAAN_BARANG (id_admin_catat,</text>
+    <text x="22" y="240" class="note-txt">id_admin_setuju), sedangkan PETUGAS_GUDANG memeriksa fisik &amp; bukti</text>
+    <text x="22" y="258" class="note-txt">foto (id_pic_gudang, id_petugas_cek). Stok masuk setelah disetujui Admin.</text>
+
+    <text x="22" y="290" class="note-txt" style="font-weight:800;fill:#0F172A">3. Sistem 2 Kantong Stok &amp; Opname:</text>
+    <text x="22" y="310" class="note-txt">stok_gudang (hasil persetujuan) terpisah dari stok_katalog (tayang jual).</text>
+    <text x="22" y="328" class="note-txt">Opname dijalankan Petugas Gudang dan dapat diawasi Admin.</text>
+
+    <text x="22" y="360" class="note-txt" style="font-weight:800;fill:#0F172A">4. Transformasi EERD ke LRS (Penggabungan Satu Tabel):</text>
+    <text x="22" y="380" class="note-txt">Saat masuk ke LRS, ketiga sub-entitas digabung kembali menjadi 1 tabel</text>
+    <text x="22" y="398" class="note-txt">pengguna dengan kolom pembeda peran (admin, petugas_gudang,</text>
+    <text x="22" y="416" class="note-txt">mitra_grosir, pembeli). Relasi M:N dipecah menjadi tabel penghubung</text>
+    <text x="22" y="434" class="note-txt">(detail_penerimaan, detail_opname) dan Kunci Asing dicantumkan di LRS.</text>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const L_LINES  = document.getElementById('layer-lines');
+  const L_SHAPES = document.getElementById('layer-shapes');
+  const L_LABELS = document.getElementById('layer-labels');
+
+  function el(tag, attrs = {}, parent = null) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function entity(cx, cy, w, h, label, isSub = false) {
+    el('rect', {
+      x: cx - w / 2, y: cy - h / 2, width: w, height: h,
+      class: isSub ? 'sub-ent-rect' : 'ent-rect'
+    }, L_SHAPES);
+    const t = el('text', { x: cx, y: cy, class: isSub ? 'sub-ent-txt' : 'ent-txt' }, L_LABELS);
+    t.textContent = label;
+    return { cx, cy, w, h, l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 };
+  }
+
+  function diamond(cx, cy, rx, ry, label) {
+    const pts = `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`;
+    el('polygon', { points: pts, class: 'rel-dia' }, L_SHAPES);
+    const lines = label.split('\n');
+    const lh = 16;
+    const startY = cy - ((lines.length - 1) * lh) / 2;
+    lines.forEach((ln, i) => {
+      const t = el('text', { x: cx, y: startY + i * lh, class: 'rel-txt' }, L_LABELS);
+      t.textContent = ln;
+    });
+    return { cx, cy, rx, ry, l: cx - rx, r: cx + rx, t: cy - ry, b: cy + ry };
+  }
+
+  function attr(x0, y0, cx, cy, label, opts = {}) {
+    const rx = opts.rx || Math.max(46, label.length * 4.5 + 16);
+    const ry = opts.ry || (opts.sub ? 16 : 19);
+    el('line', { x1: x0, y1: y0, x2: cx, y2: cy, class: 'attr-line' }, L_LINES);
+    el('ellipse', { cx, cy, rx, ry, class: opts.sub ? 'sub-oval' : 'attr-oval' }, L_SHAPES);
+    const t = el('text', {
+      x: cx, y: cy,
+      class: (opts.sub ? 'sub-txt' : 'attr-txt') + (opts.pk ? ' attr-pk' : '')
+    }, L_LABELS);
+    t.textContent = label;
+    return { cx, cy, rx, ry };
+  }
+
+  function line(pts) {
+    const d = pts.map((p, i) => (i === 0 ? 'M' : 'L') + ` ${p[0]} ${p[1]}`).join(' ');
+    el('path', { d, class: 'conn-line' }, L_LINES);
+  }
+
+  function subsetArc(cx, cy, r = 11) {
+    // Busur U menghadap ke atas (menuju Supertype PENGGUNA) sesuai standar EERD Elmasri & Navathe
+    const d = `M ${cx - r} ${cy - 2} A ${r} ${r} 0 0 0 ${cx + r} ${cy - 2}`;
+    el('path', { d, class: 'subset-arc' }, L_SHAPES);
+  }
+
+  function card(x, y, txt) {
+    el('rect', { x: x - 14, y: y - 12, width: 28, height: 24, rx: 5, class: 'card-bg' }, L_SHAPES);
+    const t = el('text', { x, y, class: 'card-txt' }, L_LABELS);
+    t.textContent = txt;
+  }
+
+  function spineTag(x, y, txt) {
+    const w = txt.length * 7.2 + 22;
+    el('rect', { x: x - w / 2, y: y - 13, width: w, height: 26, class: 'spine-tag-bg' }, L_SHAPES);
+    const t = el('text', { x, y, class: 'spine-tag-txt' }, L_LABELS);
+    t.textContent = txt;
+  }
+
+  // =========================================================================
+  // 1. ENTITAS INDUK PENGGUNA + NOTIFIKASI + SPESIALISASI (d) -> 3 SUB-ENTITAS
+  // =========================================================================
+  const NOTIF = entity(380, 285, 178, 70, 'NOTIFIKASI');
+  attr(NOTIF.l, NOTIF.cy, 172, 170, 'id_notifikasi', { pk: true, rx: 62 });
+  attr(NOTIF.l, NOTIF.cy, 152, 232, 'jenis_notif', { rx: 56 });
+  attr(NOTIF.l, NOTIF.cy, 152, 296, 'judul & pesan', { rx: 66 });
+  attr(NOTIF.l, NOTIF.cy, 168, 360, 'waktu_baca', { rx: 60 });
+  const nLvl = attr(NOTIF.cx - 25, NOTIF.b, 260, 428, 'tingkat', { rx: 46 });
+  attr(nLvl.cx, nLvl.cy, 140, 502, 'informasi', { sub: true, rx: 46, ry: 15 });
+  attr(nLvl.cx, nLvl.cy, 260, 514, 'waspada', { sub: true, rx: 48, ry: 15 });
+  attr(nLvl.cx, nLvl.cy, 376, 502, 'bahaya', { sub: true, rx: 44, ry: 15 });
+
+  const PENGGUNA = entity(1080, 285, 192, 72, 'PENGGUNA');
+  attr(PENGGUNA.cx, PENGGUNA.t, 910, 168, 'id_pengguna', { pk: true, rx: 64 });
+  attr(PENGGUNA.cx, PENGGUNA.t, 1036, 150, 'nama', { rx: 42 });
+  attr(PENGGUNA.cx, PENGGUNA.t, 1146, 150, 'surel', { rx: 42 });
+  attr(PENGGUNA.cx, PENGGUNA.t, 1264, 172, 'no_hp', { rx: 44 });
+  attr(PENGGUNA.r, PENGGUNA.cy, 1272, 285, 'peran', { rx: 44 });
+
+  // Relasi R1: PENGGUNA (1) — MENERIMA — (N) NOTIFIKASI
+  const dU_N = diamond(725, 285, 86, 44, 'MENERIMA');
+  line([[NOTIF.r, NOTIF.cy], [dU_N.l, dU_N.cy]]);
+  line([[dU_N.r, dU_N.cy], [PENGGUNA.l, PENGGUNA.cy]]);
+  card(554, 262, 'N');
+  card(898, 262, '1');
+
+  // SIMBOL SPESIALISASI TOTAL SALING LEPAS (d)
+  const specX = 1080, specY = 415, specR = 23;
+  el('line', { x1: specX - 4, y1: PENGGUNA.b, x2: specX - 4, y2: specY - specR, class: 'conn-line' }, L_LINES);
+  el('line', { x1: specX + 4, y1: PENGGUNA.b, x2: specX + 4, y2: specY - specR, class: 'conn-line' }, L_LINES);
+  el('circle', { cx: specX, cy: specY, r: specR, class: 'spec-circle' }, L_SHAPES);
+  const specTxt = el('text', { x: specX, y: specY, class: 'spec-txt' }, L_LABELS);
+  specTxt.textContent = 'd';
+
+  // 3 SUB-ENTITAS PERAN (Y = 548)
+  const GUDANG    = entity(660, 548, 224, 68, 'PETUGAS_GUDANG', true);
+  const ADMIN     = entity(1080, 548, 176, 68, 'ADMIN', true);
+  const PELANGGAN = entity(1460, 548, 194, 68, 'PELANGGAN', true);
+
+  // Cabang dari (d) ke 3 Sub-Entitas + busur subset (U)
+  line([[specX - specR, specY], [GUDANG.cx, specY], [GUDANG.cx, GUDANG.t]]);
+  subsetArc(GUDANG.cx, 468);
+
+  line([[specX, specY + specR], [ADMIN.cx, ADMIN.t]]);
+  subsetArc(ADMIN.cx, 476);
+
+  line([[specX + specR, specY], [PELANGGAN.cx, specY], [PELANGGAN.cx, PELANGGAN.t]]);
+  subsetArc(PELANGGAN.cx, 468);
+
+  // Atribut Khusus PELANGGAN
+  const pelTipe = attr(PELANGGAN.cx + 34, PELANGGAN.t, 1545, 310, 'tipe_pelanggan', { rx: 66 });
+  attr(pelTipe.cx, pelTipe.cy, 1474, 206, 'pembeli', { sub: true, rx: 46, ry: 16 });
+  attr(pelTipe.cx, pelTipe.cy, 1608, 206, 'mitra_grosir', { sub: true, rx: 56, ry: 16 });
+
+  const pelMitra = attr(PELANGGAN.cx + 58, PELANGGAN.t, 1696, 362, 'status_mitra', { rx: 60 });
+  attr(pelMitra.cx, pelMitra.cy, 1705, 260, 'menunggu', { sub: true, rx: 50, ry: 15 });
+  attr(pelMitra.cx, pelMitra.cy, 1808, 294, 'disetujui', { sub: true, rx: 46, ry: 15 });
+  attr(pelMitra.cx, pelMitra.cy, 1824, 358, 'ditolak', { sub: true, rx: 40, ry: 15 });
+
+  attr(PELANGGAN.r - 12, PELANGGAN.t, 1682, 448, 'nama_toko', { rx: 56 });
+
+  // =========================================================================
+  // 2. KERANJANG & PRODUK (BARIS ATAS KANAN)
+  // =========================================================================
+  const KERANJANG = entity(2035, 548, 186, 70, 'KERANJANG');
+  attr(KERANJANG.cx, KERANJANG.t, 1945, 404, 'id_keranjang', { pk: true, rx: 62 });
+  attr(KERANJANG.cx, KERANJANG.t, 2048, 354, 'jumlah', { rx: 46 });
+  attr(KERANJANG.cx, KERANJANG.t, 2162, 404, 'waktu_ubah', { rx: 58 });
+
+  // R2: PELANGGAN (1) — MEMILIKI — (N) KERANJANG
+  const dPel_C = diamond(1748, 548, 86, 44, 'MEMILIKI');
+  line([[PELANGGAN.r, PELANGGAN.cy], [dPel_C.l, dPel_C.cy]]);
+  line([[dPel_C.r, dPel_C.cy], [KERANJANG.l, KERANJANG.cy]]);
+  card(1608, 526, '1');
+  card(1885, 526, 'N');
+
+  const PRODUK = entity(2580, 385, 190, 74, 'PRODUK');
+  attr(PRODUK.cx, PRODUK.t, 2365, 210, 'id_produk', { pk: true, rx: 56 });
+  attr(PRODUK.cx, PRODUK.t, 2505, 176, 'nama_produk', { rx: 64 });
+  attr(PRODUK.cx, PRODUK.t, 2648, 176, 'kategori', { rx: 50 });
+  attr(PRODUK.cx, PRODUK.t, 2792, 210, 'stok_katalog', { rx: 64 });
+  attr(PRODUK.r, PRODUK.cy, 2862, 274, 'stok_gudang', { rx: 64 });
+  attr(PRODUK.r, PRODUK.cy, 2882, 340, 'harga_eceran', { rx: 66 });
+  attr(PRODUK.r, PRODUK.cy, 2882, 406, 'harga_grosir', { rx: 64 });
+  attr(PRODUK.r, PRODUK.cy, 2858, 472, 'berat & dimensi', { rx: 72 });
+  const pStat = attr(PRODUK.r, PRODUK.cy, 2815, 540, 'status_produk', { rx: 66 });
+  attr(pStat.cx, pStat.cy, 2998, 512, 'aktif', { sub: true, rx: 40, ry: 16 });
+  attr(pStat.cx, pStat.cy, 3008, 572, 'draf / nonaktif', { sub: true, rx: 64, ry: 16 });
+
+  // =========================================================================
+  // 3. BARIS 2 (Y = 1050) — VOUCHER, PESANAN, DETAIL_PESANAN, VARIAN_PRODUK, MUTASI_STOK
+  // =========================================================================
+  const VOUCHER = entity(505, 1050, 180, 74, 'VOUCHER');
+  attr(VOUCHER.l, VOUCHER.cy, 286, 895, 'id_voucher', { pk: true, rx: 60 });
+  attr(VOUCHER.l, VOUCHER.cy, 276, 960, 'kode_voucher', { rx: 66 });
+  attr(VOUCHER.l, VOUCHER.cy, 276, 1025, 'nilai_diskon', { rx: 60 });
+  attr(VOUCHER.l, VOUCHER.cy, 280, 1090, 'kuota & pakai', { rx: 66 });
+  const vJenis = attr(VOUCHER.l, VOUCHER.cy, 296, 1162, 'jenis_diskon', { rx: 62 });
+  attr(vJenis.cx, vJenis.cy, 222, 1242, 'persen', { sub: true, rx: 42, ry: 16 });
+  attr(vJenis.cx, vJenis.cy, 342, 1246, 'nominal', { sub: true, rx: 46, ry: 16 });
+
+  const PESANAN = entity(1460, 1050, 190, 74, 'PESANAN');
+  attr(PESANAN.cx - 46, PESANAN.b, 1265, 1192, 'id_pesanan', { pk: true, rx: 60 });
+  attr(PESANAN.l, PESANAN.cy, 1225, 898, 'kode_pesanan', { rx: 66 });
+  const oStat = attr(PESANAN.l, PESANAN.cy, 1205, 960, 'status_pesanan', { rx: 70 });
+  attr(oStat.cx, oStat.cy, 965, 804, 'menunggu_bayar', { sub: true, rx: 72, ry: 16 });
+  attr(oStat.cx, oStat.cy, 954, 858, 'diproses', { sub: true, rx: 48, ry: 16 });
+  attr(oStat.cx, oStat.cy, 954, 912, 'dikirim', { sub: true, rx: 44, ry: 16 });
+  attr(oStat.cx, oStat.cy, 974, 966, 'selesai', { sub: true, rx: 44, ry: 16 });
+  attr(oStat.cx, oStat.cy, 1082, 968, 'batal', { sub: true, rx: 40, ry: 16 });
+  attr(PESANAN.l, PESANAN.cy, 1220, 1126, 'total_bayar', { rx: 60 });
+  attr(PESANAN.l, PESANAN.cy, 1118, 1202, 'ongkir & kurir', { rx: 68 });
+  attr(PESANAN.l, PESANAN.cy, 1140, 1264, 'no_resi', { rx: 48 });
+
+  const DETAIL = entity(2015, 1050, 208, 74, 'DETAIL_PESANAN');
+  attr(DETAIL.cx, DETAIL.b, 1840, 1184, 'id_detail', { pk: true, rx: 54 });
+  const dJenis = attr(DETAIL.cx, DETAIL.b, 1898, 1272, 'jenis_harga', { rx: 60 });
+  attr(dJenis.cx, dJenis.cy, 1822, 1358, 'eceran', { sub: true, rx: 44, ry: 16 });
+  attr(dJenis.cx, dJenis.cy, 1938, 1358, 'grosir', { sub: true, rx: 44, ry: 16 });
+  attr(DETAIL.cx, DETAIL.b, 2048, 1218, 'jumlah', { rx: 46 });
+  attr(DETAIL.cx, DETAIL.b, 2158, 1172, 'harga_satuan', { rx: 66 });
+  attr(DETAIL.cx, DETAIL.b, 2205, 1112, 'subtotal', { rx: 52 });
+
+  const VARIAN = entity(2580, 1050, 224, 74, 'VARIAN_PRODUK');
+  attr(VARIAN.cx + 55, VARIAN.t, 2670, 842, 'id_varian', { pk: true, rx: 54 });
+  attr(VARIAN.cx + 72, VARIAN.t, 2792, 796, 'kode_sku', { rx: 52 });
+  attr(VARIAN.cx + 85, VARIAN.t, 2912, 822, 'ukuran & warna', { rx: 72 });
+  attr(VARIAN.cx + 95, VARIAN.t, 2988, 884, 'stok_katalog', { rx: 64 });
+  attr(VARIAN.cx + 98, VARIAN.t, 2990, 948, 'stok_gudang', { rx: 64 });
+
+  const MUTASI = entity(3245, 1050, 206, 74, 'MUTASI_STOK');
+  attr(MUTASI.cx, MUTASI.t, 3190, 868, 'id_mutasi', { pk: true, rx: 56 });
+  attr(MUTASI.cx, MUTASI.t, 3334, 872, 'jumlah', { rx: 46 });
+  attr(MUTASI.r, MUTASI.cy, 3504, 966, 'stok_awal', { rx: 56 });
+  attr(MUTASI.r, MUTASI.cy, 3504, 1034, 'stok_akhir', { rx: 58 });
+  attr(MUTASI.r, MUTASI.cy, 3506, 1104, 'foto_bukti', { rx: 58 });
+  const mSmb = attr(MUTASI.cx - 34, MUTASI.b, 3160, 1196, 'sumber_stok', { rx: 64 });
+  attr(mSmb.cx, mSmb.cy, 3084, 1284, 'gudang', { sub: true, rx: 44, ry: 16 });
+  attr(mSmb.cx, mSmb.cy, 3194, 1284, 'katalog', { sub: true, rx: 44, ry: 16 });
+  const mJenis = attr(MUTASI.cx + 52, MUTASI.b, 3372, 1196, 'jenis_mutasi', { rx: 64 });
+  attr(mJenis.cx, mJenis.cy, 3320, 1284, 'masuk', { sub: true, rx: 42, ry: 16 });
+  attr(mJenis.cx, mJenis.cy, 3430, 1284, 'keluar', { sub: true, rx: 42, ry: 16 });
+
+  // =========================================================================
+  // 4. BARIS 3 (Y = 1625) — RETUR, ULASAN, PENERIMAAN_BARANG, STOK_OPNAME
+  // =========================================================================
+  const RETUR = entity(1110, 1625, 176, 74, 'RETUR');
+  attr(RETUR.l, RETUR.cy, 912, 1555, 'id_retur', { pk: true, rx: 52 });
+  attr(RETUR.l, RETUR.cy, 902, 1625, 'kategori', { rx: 50 });
+  attr(RETUR.l, RETUR.cy, 914, 1695, 'alasan & foto', { rx: 66 });
+  const rStat = attr(RETUR.cx, RETUR.b, 1110, 1772, 'status_retur', { rx: 62 });
+  attr(rStat.cx, rStat.cy, 938, 1875, 'diajukan', { sub: true, rx: 48, ry: 16 });
+  attr(rStat.cx, rStat.cy, 1052, 1892, 'disetujui', { sub: true, rx: 48, ry: 16 });
+  attr(rStat.cx, rStat.cy, 1168, 1892, 'selesai', { sub: true, rx: 44, ry: 16 });
+  attr(rStat.cx, rStat.cy, 1276, 1875, 'ditolak', { sub: true, rx: 44, ry: 16 });
+
+  const ULASAN = entity(1595, 1625, 176, 74, 'ULASAN');
+  attr(ULASAN.cx, ULASAN.b, 1478, 1772, 'id_ulasan', { pk: true, rx: 54 });
+  attr(ULASAN.cx, ULASAN.b, 1608, 1796, 'nilai_bintang', { rx: 64 });
+  attr(ULASAN.cx, ULASAN.b, 1742, 1766, 'isi_ulasan', { rx: 54 });
+  attr(ULASAN.r, ULASAN.cy, 1798, 1655, 'foto_ulasan', { rx: 58 });
+
+  const MASUK = entity(2310, 1625, 256, 74, 'PENERIMAAN_BARANG');
+  attr(MASUK.l, MASUK.cy, 2015, 1542, 'id_penerimaan', { pk: true, rx: 68 });
+  attr(MASUK.l, MASUK.cy, 2002, 1608, 'no_surat_jalan', { rx: 70 });
+  attr(MASUK.l, MASUK.cy, 2005, 1674, 'pemasok', { rx: 52 });
+  attr(MASUK.l, MASUK.cy, 1995, 1742, 'mode_hitung_buta', { rx: 80 });
+  attr(MASUK.r, MASUK.cy, 2612, 1545, 'waktu_catat & setuju', { rx: 86 });
+  attr(MASUK.r, MASUK.cy, 2610, 1612, 'catatan_setuju', { rx: 66 });
+  const mStat = attr(MASUK.r, MASUK.cy, 2595, 1692, 'status_cek', { rx: 54 });
+  attr(mStat.cx, mStat.cy, 2556, 1794, 'menunggu_cek', { sub: true, rx: 60, ry: 15 });
+  attr(mStat.cx, mStat.cy, 2700, 1808, 'menunggu_setuju', { sub: true, rx: 68, ry: 15 });
+  attr(mStat.cx, mStat.cy, 2790, 1756, 'hitung_ulang', { sub: true, rx: 56, ry: 15 });
+  attr(mStat.cx, mStat.cy, 2784, 1694, 'disetujui / selisih', { sub: true, rx: 66, ry: 15 });
+
+  const OPNAME = entity(3140, 1625, 206, 74, 'STOK_OPNAME');
+  attr(OPNAME.l, OPNAME.cy, 2956, 1580, 'id_opname', { pk: true, rx: 54 });
+  attr(OPNAME.l, OPNAME.cy, 2956, 1656, 'cakupan', { rx: 48 });
+  attr(OPNAME.r, OPNAME.cy - 14, 3386, 1556, 'tanggal_sesi', { rx: 60 });
+  const opSmb = attr(OPNAME.r, OPNAME.cy + 2, 3386, 1625, 'sumber_stok', { rx: 60 });
+  attr(opSmb.cx, opSmb.cy, 3558, 1594, 'gudang', { sub: true, rx: 42, ry: 15 });
+  attr(opSmb.cx, opSmb.cy, 3558, 1644, 'katalog', { sub: true, rx: 42, ry: 15 });
+  const opStat = attr(OPNAME.r, OPNAME.cy + 18, 3386, 1712, 'status_sesi', { rx: 58 });
+  attr(opStat.cx, opStat.cy, 3558, 1694, 'berjalan', { sub: true, rx: 44, ry: 15 });
+  attr(opStat.cx, opStat.cy, 3558, 1744, 'selesai', { sub: true, rx: 42, ry: 15 });
+
+  // =========================================================================
+  // 5. RELASI UTAMA (R3 - R16 — ZERO CROSSING!)
+  // =========================================================================
+
+  // R3: PELANGGAN (1) — MEMBUAT — (N) PESANAN
+  const dPel_O = diamond(1460, 795, 92, 48, 'MEMBUAT');
+  line([[PELANGGAN.cx, PELANGGAN.b], [dPel_O.cx, dPel_O.t]]);
+  line([[dPel_O.cx, dPel_O.b], [PESANAN.cx, PESANAN.t]]);
+  card(1484, 660, '1');
+  card(1484, 932, 'N');
+
+  // R4: VOUCHER (1) — DITERAPKAN PADA — (N) PESANAN
+  const dV_O = diamond(835, 1050, 106, 52, 'DITERAPKAN\nPADA');
+  line([[VOUCHER.r, VOUCHER.cy], [dV_O.l, dV_O.cy]]);
+  line([[dV_O.r, dV_O.cy], [PESANAN.l, PESANAN.cy]]);
+  card(658, 1026, '1');
+  card(1265, 1026, 'N');
+
+  // R5: PRODUK (1) — MEMILIKI — (N) VARIAN_PRODUK
+  const dP_V = diamond(2580, 720, 88, 48, 'MEMILIKI');
+  line([[PRODUK.cx, PRODUK.b], [dP_V.cx, dP_V.t]]);
+  line([[dP_V.cx, dP_V.b], [VARIAN.cx, VARIAN.t]]);
+  card(2604, 550, '1');
+  card(2604, 912, 'N');
+
+  // R6: KERANJANG (N) — MEMUAT — (1) VARIAN_PRODUK
+  const dC_V = diamond(2035, 785, 92, 48, 'MEMUAT');
+  line([[KERANJANG.cx, KERANJANG.b], [dC_V.cx, dC_V.t]]);
+  line([[dC_V.cx, dC_V.b], [dC_V.cx, 882], [2495, 882], [2495, VARIAN.t]]);
+  card(2059, 658, 'N');
+  card(2472, 952, '1');
+
+  // R7: PESANAN (1) — TERDIRI DARI — (N) DETAIL_PESANAN
+  const dO_OI = diamond(1735, 1050, 94, 48, 'TERDIRI\nDARI');
+  line([[PESANAN.r, PESANAN.cy], [dO_OI.l, dO_OI.cy]]);
+  line([[dO_OI.r, dO_OI.cy], [DETAIL.l, DETAIL.cy]]);
+  card(1596, 1026, '1');
+  card(1868, 1026, 'N');
+
+  // R8: VARIAN_PRODUK (1) — DIPESAN DALAM — (N) DETAIL_PESANAN
+  const dOI_V = diamond(2295, 1050, 98, 48, 'DIPESAN\nDALAM');
+  line([[DETAIL.r, DETAIL.cy], [dOI_V.l, dOI_V.cy]]);
+  line([[dOI_V.r, dOI_V.cy], [VARIAN.l, VARIAN.cy]]);
+  card(2156, 1026, 'N');
+  card(2430, 1026, '1');
+
+  // R9: VARIAN_PRODUK (1) — TERCATAT DI — (N) MUTASI_STOK
+  const dV_M = diamond(2915, 1050, 98, 48, 'TERCATAT\nDI');
+  line([[VARIAN.r, VARIAN.cy], [dV_M.l, dV_M.cy]]);
+  line([[dV_M.r, dV_M.cy], [MUTASI.l, MUTASI.cy]]);
+  card(2754, 1026, '1');
+  card(3078, 1026, 'N');
+
+  // R10: PESANAN (1) — DIAJUKAN RETUR — (N) RETUR
+  const dO_R = diamond(1110, 1390, 98, 50, 'DIAJUKAN\nRETUR');
+  line([[PESANAN.cx - 32, PESANAN.b], [PESANAN.cx - 32, 1285], [1110, 1285], [1110, dO_R.t]]);
+  line([[dO_R.cx, dO_R.b], [RETUR.cx, RETUR.t]]);
+  card(1404, 1175, '1');
+  card(1134, 1515, 'N');
+
+  // R11: PESANAN (1) — MENDAPAT — (N) ULASAN
+  const dO_Rev = diamond(1595, 1390, 92, 48, 'MENDAPAT');
+  line([[PESANAN.cx + 32, PESANAN.b], [PESANAN.cx + 32, 1285], [1595, 1285], [1595, dO_Rev.t]]);
+  line([[dO_Rev.cx, dO_Rev.b], [ULASAN.cx, ULASAN.t]]);
+  card(1516, 1175, '1');
+  card(1619, 1515, 'N');
+
+  // R12: VARIAN_PRODUK (N) — DIPERIKSA FISIK — (M) PENERIMAAN_BARANG
+  const dV_Pen = diamond(2310, 1355, 112, 54, 'DIPERIKSA\nFISIK');
+  line([[VARIAN.cx - 45, VARIAN.b], [VARIAN.cx - 45, 1222], [2310, 1222], [2310, dV_Pen.t]]);
+  line([[dV_Pen.cx, dV_Pen.b], [MASUK.cx, MASUK.t]]);
+  card(2508, 1158, 'N');
+  card(2336, 1515, 'M');
+  attr(dV_Pen.l, dV_Pen.cy, 2116, 1304, 'jml_klaim', { rx: 54 });
+  attr(dV_Pen.l, dV_Pen.cy, 2100, 1366, 'lolos/rusak/kurang', { rx: 80 });
+  attr(dV_Pen.l, dV_Pen.cy, 2114, 1428, 'salah/lebih & foto', { rx: 76 });
+
+  // R13: VARIAN_PRODUK (N) — DIHITUNG FISIK — (M) STOK_OPNAME
+  const dV_Op = diamond(3140, 1355, 108, 54, 'DIHITUNG\nFISIK');
+  line([[VARIAN.cx + 45, VARIAN.b], [VARIAN.cx + 45, 1222], [3140, 1222], [3140, dV_Op.t]]);
+  line([[dV_Op.cx, dV_Op.b], [OPNAME.cx, OPNAME.t]]);
+  card(2652, 1158, 'N');
+  card(3166, 1515, 'M');
+  attr(dV_Op.l, dV_Op.cy, 2892, 1326, 'stok_sistem', { rx: 60 });
+  attr(dV_Op.l, dV_Op.cy, 2878, 1392, 'stok_fisik & foto', { rx: 76 });
+
+  // =========================================================================
+  // 6. JALUR KHUSUS ADMIN & STAFF_GUDANG (DUA KORIDOR PARALEL — 0 BERSILANGAN!)
+  // =========================================================================
+  // R14: ADMIN (1) — MENCATAT & MENYETUJUI — (N) PENERIMAAN_BARANG (Koridor Dalam: X=104, Y=2115)
+  const adminX = 104, adminY = 2115;
+  const dAdm_Pen = diamond(2155, 1960, 134, 54, 'MENCATAT &\nMENYETUJUI');
+  line([
+    [ADMIN.cx, ADMIN.b],
+    [ADMIN.cx, 692],
+    [adminX, 692],
+    [adminX, adminY],
+    [dAdm_Pen.cx, adminY],
+    [dAdm_Pen.cx, dAdm_Pen.b]
+  ]);
+  line([
+    [dAdm_Pen.cx, dAdm_Pen.t],
+    [dAdm_Pen.cx, 1790],
+    [MASUK.cx - 60, 1790],
+    [MASUK.cx - 60, MASUK.b]
+  ]);
+  card(1106, 634, '1');
+  card(2224, 1720, 'N');
+  spineTag(1440, adminY, 'Jalur Wewenang ADMIN (Catat Surat Jalan & Persetujuan / Hitung Ulang)');
+
+  // R15 & R16: PETUGAS_GUDANG (1) — MEMERIKSA FISIK — (N) PENERIMAAN_BARANG
+  //            & PETUGAS_GUDANG (1) — MENJALANKAN — (N) STOK_OPNAME
+  const gudX = 52, gudY = 2188;
+  const dGud_Pen = diamond(2465, 1960, 122, 54, 'MEMERIKSA\nFISIK');
+  const dGud_Op  = diamond(3140, 1960, 108, 52, 'MENJALANKAN');
+  line([
+    [GUDANG.cx, GUDANG.b],
+    [GUDANG.cx, 642],
+    [gudX, 642],
+    [gudX, gudY],
+    [dGud_Op.cx, gudY],
+    [dGud_Op.cx, dGud_Op.b]
+  ]);
+  line([[dGud_Pen.cx, gudY], [dGud_Pen.cx, dGud_Pen.b]]);
+  line([
+    [dGud_Pen.cx, dGud_Pen.t],
+    [dGud_Pen.cx, 1790],
+    [MASUK.cx + 60, 1790],
+    [MASUK.cx + 60, MASUK.b]
+  ]);
+  line([[dGud_Op.cx, dGud_Op.t], [OPNAME.cx, OPNAME.b]]);
+  card(686, 616, '1');
+  card(2396, 1720, 'N');
+  card(3166, 1795, 'N');
+  spineTag(1440, gudY, 'Jalur Operasional PETUGAS_GUDANG (Pemeriksaan Fisik & Pelaksana Stok Opname)');
+})();
+</script>
+</body>
+</html>

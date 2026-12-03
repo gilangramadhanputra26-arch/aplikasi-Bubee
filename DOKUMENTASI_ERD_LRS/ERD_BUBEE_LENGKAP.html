@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Logical Record Structure (LRS) Lengkap — Aplikasi Bubee</title>
+<title>Struktur Rekaman Logis (LRS) Lengkap — Aplikasi Bubee</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -20,7 +20,7 @@
   }
   .doc-title {
     text-align: center;
-    font-size: 30px;
+    font-size: 29px;
     font-weight: 700;
     letter-spacing: 0.02em;
     color: #000000;
@@ -71,7 +71,6 @@
     gap: 20px;
   }
 
-  /* Kotak Tabel LRS Klasik Akademik — 2 Warna Redup, Sudut Tajam, Tanpa Shadow */
   .tbl {
     background: #FFFFFF;
     border: 1.5px solid #1F2937;
@@ -149,114 +148,114 @@
 </head>
 <body>
 <div class="page">
-  <div class="doc-title">LOGICAL RECORD STRUCTURE (LRS) LENGKAP — APLIKASI BUBEE</div>
-  <div class="doc-sub">23 Tabel Domain Aktual MySQL (bubee_db) • 33 Foreign Key Fisik + 1 Relasi Logis OTP • Normalisasi 3NF</div>
+  <div class="doc-title">STRUKTUR REKAMAN LOGIS (LRS) LENGKAP — APLIKASI BUBEE</div>
+  <div class="doc-sub">23 Tabel Basis Data Aktual • 33 Kunci Asing Fisik + 1 Relasi Logis Kode OTP • Normalisasi 3NF</div>
 
   <div class="canvas-wrap" id="lrs-canvas">
     <svg id="lrs-lines" xmlns="http://www.w3.org/2000/svg"></svg>
 
-    <!-- BAGIAN 1 -->
+    <!-- BARIS 1 -->
     <div class="band">
       <div class="grid-5">
         <div class="col-stack-tight">
           <div class="tbl" id="t-activity_logs">
-            <div class="tbl-head hd-navy">activity_logs</div>
+            <div class="tbl-head hd-navy">log_aktivitas</div>
             <div class="tbl-body">
-              <div class="col-pk">id (PK)</div>
-              <div class="col-fk">actor_id (FK)</div>
+              <div class="col-pk">id_log (PK)</div>
+              <div class="col-fk">id_pelaku (FK)</div>
               <div>aksi</div>
               <div>kategori</div>
-              <div>level</div>
+              <div>tingkat</div>
               <div>subjek</div>
               <div>keterangan</div>
-              <div>ip</div>
-              <div>created_at</div>
+              <div>alamat_ip</div>
+              <div>waktu_dibuat</div>
             </div>
           </div>
 
           <div class="tbl" id="t-app_notifications">
-            <div class="tbl-head hd-navy">app_notifications</div>
+            <div class="tbl-head hd-navy">notifikasi</div>
             <div class="tbl-body">
-              <div class="col-pk">id (PK)</div>
-              <div class="col-fk">user_id (FK)</div>
-              <div>tipe</div>
+              <div class="col-pk">id_notifikasi (PK)</div>
+              <div class="col-fk">id_pengguna (FK)</div>
+              <div>jenis_notif</div>
               <div>judul</div>
               <div>pesan</div>
               <div>tautan</div>
-              <div>level</div>
-              <div>read_at</div>
+              <div>tingkat</div>
+              <div>waktu_baca</div>
             </div>
           </div>
         </div>
 
         <div class="tbl" id="t-users">
-          <div class="tbl-head hd-navy">users</div>
+          <div class="tbl-head hd-navy">pengguna</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div>name</div>
-            <div>email</div>
-            <div>google_id</div>
-            <div>hp</div>
-            <div>password</div>
-            <div>role</div>
-            <div>status_reseller</div>
-            <div>toko_nama</div>
+            <div class="col-pk">id_pengguna (PK)</div>
+            <div>nama</div>
+            <div>surel</div>
+            <div>id_google</div>
+            <div>no_hp</div>
+            <div>kata_sandi</div>
+            <div>peran</div>
+            <div>status_mitra</div>
+            <div>nama_toko</div>
             <div>alamat</div>
             <div>nik</div>
-            <div>ktp_foto</div>
-            <div>email_verified_at</div>
+            <div>foto_ktp</div>
+            <div>waktu_verifikasi_surel</div>
           </div>
         </div>
 
         <div class="tbl" id="t-otps">
-          <div class="tbl-head hd-navy">otps</div>
+          <div class="tbl-head hd-navy">kode_otp</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">email (FK Logis)</div>
-            <div>kode_hash</div>
-            <div>percobaan</div>
-            <div>kedaluwarsa_at</div>
-            <div>dipakai_at</div>
+            <div class="col-pk">id_otp (PK)</div>
+            <div class="col-fk">surel (FK Logis)</div>
+            <div>kode_sandi</div>
+            <div>jml_percobaan</div>
+            <div>waktu_kedaluwarsa</div>
+            <div>waktu_dipakai</div>
           </div>
         </div>
 
         <div class="tbl" id="t-vouchers">
-          <div class="tbl-head hd-navy">vouchers</div>
+          <div class="tbl-head hd-navy">voucher</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div>kode</div>
-            <div>nama</div>
-            <div>tipe</div>
-            <div>nilai</div>
+            <div class="col-pk">id_voucher (PK)</div>
+            <div>kode_voucher</div>
+            <div>nama_promo</div>
+            <div>jenis_diskon</div>
+            <div>nilai_diskon</div>
             <div>min_belanja</div>
             <div>maks_diskon</div>
             <div>kuota</div>
             <div>terpakai</div>
-            <div>is_active</div>
+            <div>status_aktif</div>
             <div>berlaku_sampai</div>
           </div>
         </div>
 
         <div class="standalone-wrap">
-          <div class="standalone-cap">Tabel Mandiri (Tanpa FK)</div>
+          <div class="standalone-cap">Tabel Mandiri (Tanpa Kunci Asing)</div>
           <div class="col-stack-tight">
             <div class="tbl" id="t-settings">
-              <div class="tbl-head hd-navy">settings</div>
+              <div class="tbl-head hd-navy">pengaturan</div>
               <div class="tbl-body">
-                <div class="col-pk">id (PK)</div>
-                <div>key</div>
-                <div>value</div>
+                <div class="col-pk">id_pengaturan (PK)</div>
+                <div>kunci</div>
+                <div>nilai</div>
               </div>
             </div>
             <div class="tbl" id="t-faqs">
-              <div class="tbl-head hd-navy">faqs</div>
+              <div class="tbl-head hd-navy">bantuan_faq</div>
               <div class="tbl-body">
-                <div class="col-pk">id (PK)</div>
+                <div class="col-pk">id_faq (PK)</div>
                 <div>topik</div>
                 <div>pertanyaan</div>
                 <div>jawaban</div>
                 <div>urutan</div>
-                <div>is_active</div>
+                <div>status_aktif</div>
               </div>
             </div>
           </div>
@@ -264,244 +263,244 @@
       </div>
     </div>
 
-    <!-- BAGIAN 2 -->
+    <!-- BARIS 2 -->
     <div class="band">
       <div class="grid-5">
         <div class="tbl" id="t-notification_logs">
-          <div class="tbl-head hd-gray">notification_logs</div>
+          <div class="tbl-head hd-gray">log_notifikasi_wa</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">order_id (FK)</div>
-            <div>tipe</div>
-            <div>tujuan</div>
-            <div>pesan</div>
-            <div>status</div>
-            <div>created_at</div>
+            <div class="col-pk">id_log_wa (PK)</div>
+            <div class="col-fk">id_pesanan (FK)</div>
+            <div>jenis_pesan</div>
+            <div>nomor_tujuan</div>
+            <div>isi_pesan</div>
+            <div>status_kirim</div>
+            <div>waktu_dibuat</div>
           </div>
         </div>
 
         <div class="tbl" id="t-orders">
-          <div class="tbl-head hd-gray">orders</div>
+          <div class="tbl-head hd-gray">pesanan</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">user_id (FK)</div>
-            <div class="col-fk">voucher_id (FK)</div>
-            <div>kode</div>
+            <div class="col-pk">id_pesanan (PK)</div>
+            <div class="col-fk">id_pengguna (FK)</div>
+            <div class="col-fk">id_voucher (FK)</div>
+            <div>kode_pesanan</div>
             <div>total_produk</div>
             <div>diskon</div>
             <div>ongkir</div>
             <div>berat_tagih_gram</div>
             <div>total_bayar</div>
             <div>kurir</div>
-            <div>resi</div>
-            <div>status</div>
+            <div>no_resi</div>
+            <div>status_pesanan</div>
             <div>bukti_bayar</div>
-            <div>snap_token</div>
+            <div>token_pembayaran</div>
           </div>
         </div>
 
         <div class="tbl" id="t-order_items">
-          <div class="tbl-head hd-gray">order_items</div>
+          <div class="tbl-head hd-gray">detail_pesanan</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">order_id (FK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div class="col-fk">variant_id (FK)</div>
-            <div>qty</div>
+            <div class="col-pk">id_detail (PK)</div>
+            <div class="col-fk">id_pesanan (FK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div class="col-fk">id_varian (FK)</div>
+            <div>jumlah</div>
             <div>harga_satuan</div>
             <div>subtotal</div>
-            <div>tipe_harga</div>
+            <div>jenis_harga</div>
           </div>
         </div>
 
         <div class="col-stack">
           <div class="tbl" id="t-returs">
-            <div class="tbl-head hd-gray">returs</div>
+            <div class="tbl-head hd-gray">retur</div>
             <div class="tbl-body">
-              <div class="col-pk">id (PK)</div>
-              <div class="col-fk">order_id (FK)</div>
-              <div class="col-fk">user_id (FK)</div>
+              <div class="col-pk">id_retur (PK)</div>
+              <div class="col-fk">id_pesanan (FK)</div>
+              <div class="col-fk">id_pengguna (FK)</div>
               <div>kategori</div>
               <div>alasan</div>
-              <div>foto</div>
-              <div>status</div>
+              <div>foto_bukti</div>
+              <div>status_retur</div>
               <div>catatan_admin</div>
             </div>
           </div>
 
           <div class="tbl" id="t-retur_items">
-            <div class="tbl-head hd-gray">retur_items</div>
+            <div class="tbl-head hd-gray">detail_retur</div>
             <div class="tbl-body">
-              <div class="col-pk">id (PK)</div>
-              <div class="col-fk">retur_id (FK)</div>
-              <div class="col-fk">order_item_id (FK)</div>
-              <div>qty</div>
+              <div class="col-pk">id_detail_retur (PK)</div>
+              <div class="col-fk">id_retur (FK)</div>
+              <div class="col-fk">id_detail_pesanan (FK)</div>
+              <div>jumlah</div>
             </div>
           </div>
         </div>
 
         <div class="tbl" id="t-reviews">
-          <div class="tbl-head hd-gray">reviews</div>
+          <div class="tbl-head hd-gray">ulasan</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">order_id (FK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div class="col-fk">user_id (FK)</div>
-            <div>rating</div>
-            <div>ulasan</div>
-            <div>foto</div>
-            <div>created_at</div>
+            <div class="col-pk">id_ulasan (PK)</div>
+            <div class="col-fk">id_pesanan (FK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div class="col-fk">id_pengguna (FK)</div>
+            <div>nilai_bintang</div>
+            <div>isi_ulasan</div>
+            <div>foto_ulasan</div>
+            <div>waktu_dibuat</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- BAGIAN 3 -->
+    <!-- BARIS 3 -->
     <div class="band">
       <div class="grid-5">
         <div class="tbl" id="t-carts">
-          <div class="tbl-head hd-navy">carts</div>
+          <div class="tbl-head hd-navy">keranjang</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">user_id (FK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div class="col-fk">variant_id (FK)</div>
-            <div>qty</div>
-            <div>updated_at</div>
+            <div class="col-pk">id_keranjang (PK)</div>
+            <div class="col-fk">id_pengguna (FK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div class="col-fk">id_varian (FK)</div>
+            <div>jumlah</div>
+            <div>waktu_ubah</div>
           </div>
         </div>
 
         <div class="tbl" id="t-products">
-          <div class="tbl-head hd-navy">products</div>
+          <div class="tbl-head hd-navy">produk</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div>nama</div>
+            <div class="col-pk">id_produk (PK)</div>
+            <div>nama_produk</div>
             <div>kategori</div>
-            <div>stok</div>
+            <div>stok_katalog</div>
             <div>stok_gudang</div>
-            <div>harga_enduser</div>
-            <div>harga_reseller</div>
+            <div>harga_eceran</div>
+            <div>harga_grosir</div>
             <div>berat_gram</div>
-            <div>is_active</div>
-            <div>deleted_at</div>
+            <div>status_aktif</div>
+            <div>waktu_hapus</div>
           </div>
         </div>
 
         <div class="tbl" id="t-product_variants">
-          <div class="tbl-head hd-navy">product_variants</div>
+          <div class="tbl-head hd-navy">varian_produk</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div>sku</div>
+            <div class="col-pk">id_varian (PK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div>kode_sku</div>
             <div>ukuran</div>
             <div>warna</div>
-            <div>stok</div>
+            <div>stok_katalog</div>
             <div>stok_gudang</div>
-            <div>harga_enduser</div>
-            <div>harga_reseller</div>
+            <div>harga_eceran</div>
+            <div>harga_grosir</div>
             <div>berat_gram</div>
           </div>
         </div>
 
         <div class="tbl" id="t-product_prices">
-          <div class="tbl-head hd-navy">product_prices</div>
+          <div class="tbl-head hd-navy">harga_bertingkat</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div>level</div>
-            <div>min_qty</div>
-            <div>price</div>
+            <div class="col-pk">id_harga (PK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div>tingkat_pembeli</div>
+            <div>min_jumlah</div>
+            <div>harga_satuan</div>
           </div>
         </div>
 
         <div class="tbl" id="t-product_images">
-          <div class="tbl-head hd-navy">product_images</div>
+          <div class="tbl-head hd-navy">foto_produk</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div>foto</div>
-            <div>judul</div>
+            <div class="col-pk">id_foto (PK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div>berkas_foto</div>
+            <div>judul_foto</div>
             <div>urutan</div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- BAGIAN 4 -->
+    <!-- BARIS 4 -->
     <div class="band">
       <div class="grid-5">
         <div class="tbl" id="t-stock_mutations">
-          <div class="tbl-head hd-navy">stock_mutations</div>
+          <div class="tbl-head hd-navy">mutasi_stok</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div class="col-fk">variant_id (FK)</div>
-            <div>tipe</div>
+            <div class="col-pk">id_mutasi (PK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div class="col-fk">id_varian (FK)</div>
+            <div>jenis_mutasi</div>
             <div>sumber_stok</div>
-            <div>qty</div>
-            <div>stok_sebelum</div>
-            <div>stok_sesudah</div>
+            <div>jumlah</div>
+            <div>stok_awal</div>
+            <div>stok_akhir</div>
             <div>keterangan</div>
             <div>foto_bukti</div>
           </div>
         </div>
 
         <div class="tbl" id="t-penerimaan">
-          <div class="tbl-head hd-gray">penerimaan</div>
+          <div class="tbl-head hd-gray">penerimaan_barang</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">user_id (FK)</div>
-            <div class="col-fk">assigned_to (FK)</div>
-            <div class="col-fk">verified_by (FK)</div>
-            <div class="col-fk">approved_by (FK)</div>
+            <div class="col-pk">id_penerimaan (PK)</div>
+            <div class="col-fk">id_admin_catat (FK)</div>
+            <div class="col-fk">id_pic_gudang (FK)</div>
+            <div class="col-fk">id_petugas_cek (FK)</div>
+            <div class="col-fk">id_admin_setuju (FK)</div>
             <div>no_surat_jalan</div>
-            <div>supplier</div>
-            <div>blind_count</div>
-            <div>status</div>
-            <div>catatan_acc</div>
-            <div>verified_at</div>
-            <div>approved_at</div>
+            <div>pemasok</div>
+            <div>mode_hitung_buta</div>
+            <div>status_cek</div>
+            <div>catatan_setuju</div>
+            <div>waktu_cek</div>
+            <div>waktu_setuju</div>
           </div>
         </div>
 
         <div class="tbl" id="t-penerimaan_items">
-          <div class="tbl-head hd-gray">penerimaan_items</div>
+          <div class="tbl-head hd-gray">detail_penerimaan</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">penerimaan_id (FK)</div>
-            <div class="col-fk">product_id (FK)</div>
-            <div class="col-fk">variant_id (FK)</div>
-            <div>qty_klaim</div>
-            <div>qty_lolos</div>
-            <div>qty_rusak</div>
-            <div>qty_kurang</div>
-            <div>qty_salah</div>
-            <div>qty_lebih</div>
+            <div class="col-pk">id_detail_terima (PK)</div>
+            <div class="col-fk">id_penerimaan (FK)</div>
+            <div class="col-fk">id_produk (FK)</div>
+            <div class="col-fk">id_varian (FK)</div>
+            <div>jml_klaim</div>
+            <div>jml_lolos</div>
+            <div>jml_rusak</div>
+            <div>jml_kurang</div>
+            <div>jml_salah</div>
+            <div>jml_lebih</div>
             <div>foto_bukti</div>
           </div>
         </div>
 
         <div class="tbl" id="t-opname_sesi">
-          <div class="tbl-head hd-gray">opname_sesi</div>
+          <div class="tbl-head hd-gray">sesi_opname</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">user_id (FK)</div>
+            <div class="col-pk">id_opname (PK)</div>
+            <div class="col-fk">id_pengguna (FK)</div>
             <div>cakupan</div>
             <div>sumber_stok</div>
-            <div>status</div>
-            <div>created_at</div>
+            <div>status_sesi</div>
+            <div>waktu_dibuat</div>
           </div>
         </div>
 
         <div class="tbl" id="t-opname_items">
-          <div class="tbl-head hd-gray">opname_items</div>
+          <div class="tbl-head hd-gray">detail_opname</div>
           <div class="tbl-body">
-            <div class="col-pk">id (PK)</div>
-            <div class="col-fk">sesi_id (FK)</div>
-            <div class="col-fk">variant_id (FK)</div>
-            <div>snapshot</div>
-            <div>fisik</div>
-            <div>foto</div>
+            <div class="col-pk">id_detail_opname (PK)</div>
+            <div class="col-fk">id_opname (FK)</div>
+            <div class="col-fk">id_varian (FK)</div>
+            <div>stok_sistem</div>
+            <div>stok_fisik</div>
+            <div>foto_bukti</div>
           </div>
         </div>
       </div>
@@ -509,8 +508,8 @@
   </div>
 
   <div class="foot-note">
-    <span>Keterangan: <b>Tebal (PK)</b> = Primary Key &nbsp;|&nbsp; <i>Miring (FK)</i> = Foreign Key &nbsp;|&nbsp; Garis Penuh = Relasi Utama (1 ke N) &nbsp;|&nbsp; Garis Putus-Putus = Relasi Opsional / Sekunder / Logis (OTP)</span>
-    <span>23 Tabel Domain &bull; 33 Foreign Key Fisik + 1 Relasi Logis &bull; MySQL bubee_db</span>
+    <span>Keterangan: <b>Tebal (PK)</b> = Kunci Utama &nbsp;|&nbsp; <i>Miring (FK)</i> = Kunci Asing &nbsp;|&nbsp; Garis Penuh = Relasi Utama (1 ke N) &nbsp;|&nbsp; Garis Putus-Putus = Relasi Opsional / Sekunder / Logis (Kode OTP)</span>
+    <span>23 Tabel Basis Data &bull; 33 Kunci Asing Fisik + 1 Relasi Logis &bull; Aplikasi Bubee</span>
   </div>
 </div>
 
@@ -603,16 +602,13 @@
     const leftBusX = 28;
     const bottomBusY = b4Bot + 40;
 
-    // 1. BAGIAN 1 HORIZONTAL
-    // users -> activity_logs
+    // 1. BARIS 1
     drawRel({
       pts: [[B.users.x, B.activity_logs.cy], [B.activity_logs.r, B.activity_logs.cy]],
       arrowDir: 'L',
       c1: '1', c1Pos: [B.users.x - 16, B.activity_logs.cy - 13],
       c2: 'N', c2Pos: [B.activity_logs.r + 17, B.activity_logs.cy - 13]
     });
-
-    // users -> app_notifications
     const uNotifY = Math.min(B.users.b - 20, B.app_notifications.cy);
     drawRel({
       pts: [
@@ -625,8 +621,6 @@
       c1: '1', c1Pos: [B.users.x - 16, uNotifY - 13],
       c2: 'N', c2Pos: [B.app_notifications.r + 17, B.app_notifications.cy - 13]
     });
-
-    // users -> otps (putus-putus relasi logis email)
     drawRel({
       dashed: true,
       pts: [[B.users.r, B.otps.cy], [B.otps.x, B.otps.cy]],
@@ -636,15 +630,12 @@
     });
 
     // 2. KORIDOR 1 -> 2
-    // users -> orders (lurus vertikal)
     drawRel({
       pts: [[B.orders.cx - 35, B.users.b], [B.orders.cx - 35, B.orders.y]],
       arrowDir: 'D',
       c1: '1', c1Pos: [B.orders.cx - 49, B.users.b + 14],
       c2: 'N', c2Pos: [B.orders.cx - 49, B.orders.y - 16]
     });
-
-    // users -> returs
     drawRel({
       dashed: true,
       pts: [
@@ -657,8 +648,6 @@
       c1: '1', c1Pos: [B.users.cx + 51, B.users.b + 14],
       c2: 'N', c2Pos: [B.returs.cx - 59, B.returs.y - 16]
     });
-
-    // users -> reviews
     drawRel({
       dashed: true,
       pts: [
@@ -671,8 +660,6 @@
       c1: '1', c1Pos: [B.users.cx + 119, B.users.b + 14],
       c2: 'N', c2Pos: [B.reviews.cx - 59, B.reviews.y - 16]
     });
-
-    // vouchers -> orders (putus-putus opsional)
     drawRel({
       dashed: true,
       pts: [
@@ -685,8 +672,6 @@
       c1: '1', c1Pos: [B.vouchers.cx - 14, B.vouchers.b + 14],
       c2: 'N', c2Pos: [B.orders.cx + 31, B.orders.y - 16]
     });
-
-    // orders -> returs
     drawRel({
       pts: [
         [B.orders.cx + 95, B.orders.y],
@@ -698,8 +683,6 @@
       c1: '1', c1Pos: [B.orders.cx + 81, B.orders.y - 14],
       c2: 'N', c2Pos: [B.returs.cx + 49, B.returs.y - 16]
     });
-
-    // orders -> reviews
     drawRel({
       pts: [
         [B.orders.cx + 130, B.orders.y],
@@ -712,8 +695,7 @@
       c2: 'N', c2Pos: [B.reviews.cx + 49, B.reviews.y - 16]
     });
 
-    // 3. BAGIAN 2 LANGSUNG
-    // orders -> notification_logs
+    // 3. BARIS 2 LANGSUNG
     drawRel({
       dashed: true,
       pts: [[B.orders.x, B.notification_logs.cy], [B.notification_logs.r, B.notification_logs.cy]],
@@ -721,24 +703,18 @@
       c1: '1', c1Pos: [B.orders.x - 16, B.notification_logs.cy - 13],
       c2: 'N', c2Pos: [B.notification_logs.r + 17, B.notification_logs.cy - 13]
     });
-
-    // orders -> order_items
     drawRel({
       pts: [[B.orders.r, B.order_items.cy - 16], [B.order_items.x, B.order_items.cy - 16]],
       arrowDir: 'R',
       c1: '1', c1Pos: [B.orders.r + 16, B.order_items.cy - 29],
       c2: 'N', c2Pos: [B.order_items.x - 17, B.order_items.cy - 29]
     });
-
-    // returs -> retur_items
     drawRel({
       pts: [[B.returs.cx, B.returs.b], [B.retur_items.cx, B.retur_items.y]],
       arrowDir: 'D',
       c1: '1', c1Pos: [B.returs.cx - 14, B.returs.b + 14],
       c2: 'N', c2Pos: [B.retur_items.cx - 14, B.retur_items.y - 16]
     });
-
-    // order_items -> retur_items
     const g34 = (B.order_items.r + B.retur_items.x) / 2;
     drawRel({
       pts: [
@@ -752,8 +728,7 @@
       c2: 'N', c2Pos: [B.retur_items.x - 17, B.retur_items.cy - 13]
     });
 
-    // 4. KORIDOR 2 <-> 3 (products & product_variants ke order_items, reviews, product_prices, product_images)
-    // product_variants -> order_items (lurus ke atas)
+    // 4. KORIDOR 2 <-> 3
     drawRel({
       dashed: true,
       pts: [[B.product_variants.cx, B.product_variants.y], [B.product_variants.cx, B.order_items.b]],
@@ -761,8 +736,6 @@
       c1: '1', c1Pos: [B.product_variants.cx + 14, B.product_variants.y - 14],
       c2: 'N', c2Pos: [B.product_variants.cx + 14, B.order_items.b + 16]
     });
-
-    // products -> order_items
     drawRel({
       pts: [
         [B.products.cx - 95, B.products.y],
@@ -774,8 +747,6 @@
       c1: '1', c1Pos: [B.products.cx - 109, B.products.y - 14],
       c2: 'N', c2Pos: [B.order_items.cx - 79, B.order_items.b + 16]
     });
-
-    // products -> reviews
     drawRel({
       dashed: true,
       pts: [
@@ -788,8 +759,6 @@
       c1: '1', c1Pos: [B.products.cx - 44, B.products.y - 14],
       c2: 'N', c2Pos: [B.reviews.cx + 14, B.reviews.b + 16]
     });
-
-    // products -> product_prices
     drawRel({
       pts: [
         [B.products.cx + 35, B.products.y],
@@ -801,8 +770,6 @@
       c1: '1', c1Pos: [B.products.cx + 21, B.products.y - 14],
       c2: 'N', c2Pos: [B.product_prices.cx - 14, B.product_prices.y - 16]
     });
-
-    // products -> product_images
     drawRel({
       pts: [
         [B.products.cx + 100, B.products.y],
@@ -815,16 +782,13 @@
       c2: 'N', c2Pos: [B.product_images.cx - 14, B.product_images.y - 16]
     });
 
-    // 5. BAGIAN 3 HORIZONTAL
-    // products -> carts
+    // 5. BARIS 3 HORIZONTAL
     drawRel({
       pts: [[B.products.x, B.carts.cy], [B.carts.r, B.carts.cy]],
       arrowDir: 'L',
       c1: '1', c1Pos: [B.products.x - 16, B.carts.cy - 13],
       c2: 'N', c2Pos: [B.carts.r + 17, B.carts.cy - 13]
     });
-
-    // products -> product_variants
     drawRel({
       pts: [[B.products.r, B.product_variants.cy], [B.product_variants.x, B.product_variants.cy]],
       arrowDir: 'R',
@@ -833,7 +797,6 @@
     });
 
     // 6. KORIDOR 3 -> 4
-    // product_variants -> carts (putus-putus lewat bawah)
     drawRel({
       dashed: true,
       pts: [
@@ -846,8 +809,6 @@
       c1: '1', c1Pos: [B.product_variants.cx - 109, B.product_variants.b + 14],
       c2: 'N', c2Pos: [B.carts.cx + 49, B.carts.b + 16]
     });
-
-    // products -> stock_mutations
     drawRel({
       pts: [
         [B.products.cx - 45, B.products.b],
@@ -859,8 +820,6 @@
       c1: '1', c1Pos: [B.products.cx - 59, B.products.b + 14],
       c2: 'N', c2Pos: [B.stock_mutations.cx - 49, B.stock_mutations.y - 16]
     });
-
-    // product_variants -> stock_mutations
     drawRel({
       dashed: true,
       pts: [
@@ -873,8 +832,6 @@
       c1: '1', c1Pos: [B.product_variants.cx - 59, B.product_variants.b + 14],
       c2: 'N', c2Pos: [B.stock_mutations.cx + 59, B.stock_mutations.y - 16]
     });
-
-    // products -> penerimaan_items
     drawRel({
       pts: [
         [B.products.cx + 45, B.products.b],
@@ -886,16 +843,12 @@
       c1: '1', c1Pos: [B.products.cx + 59, B.products.b + 14],
       c2: 'N', c2Pos: [B.penerimaan_items.cx - 64, B.penerimaan_items.y - 16]
     });
-
-    // product_variants -> penerimaan_items (lurus vertikal)
     drawRel({
       pts: [[B.product_variants.cx + 25, B.product_variants.b], [B.product_variants.cx + 25, B.penerimaan_items.y]],
       arrowDir: 'D',
       c1: '1', c1Pos: [B.product_variants.cx + 39, B.product_variants.b + 14],
       c2: 'N', c2Pos: [B.product_variants.cx + 39, B.penerimaan_items.y - 16]
     });
-
-    // product_variants -> opname_items
     drawRel({
       pts: [
         [B.product_variants.cx + 90, B.product_variants.b],
@@ -908,16 +861,13 @@
       c2: 'N', c2Pos: [B.opname_items.cx - 14, B.opname_items.y - 16]
     });
 
-    // 7. BAGIAN 4 HORIZONTAL
-    // penerimaan -> penerimaan_items
+    // 7. BARIS 4 HORIZONTAL
     drawRel({
       pts: [[B.penerimaan.r, B.penerimaan_items.cy], [B.penerimaan_items.x, B.penerimaan_items.cy]],
       arrowDir: 'R',
       c1: '1', c1Pos: [B.penerimaan.r + 16, B.penerimaan_items.cy - 13],
       c2: 'N', c2Pos: [B.penerimaan_items.x - 17, B.penerimaan_items.cy - 13]
     });
-
-    // opname_sesi -> opname_items
     drawRel({
       pts: [[B.opname_sesi.r, B.opname_sesi.cy], [B.opname_items.x, B.opname_sesi.cy]],
       arrowDir: 'R',
@@ -925,7 +875,7 @@
       c2: 'N', c2Pos: [B.opname_items.x - 17, B.opname_sesi.cy - 13]
     });
 
-    // 8. JALUR LUAR KIRI & BAWAH DARI users (ke carts, penerimaan [4 FK peran], opname_sesi)
+    // 8. JALUR LUAR KIRI & BAWAH DARI pengguna
     drawRel({
       pts: [
         [B.users.cx - 105, B.users.b],
@@ -938,7 +888,6 @@
       c1: '1', c1Pos: [B.users.cx - 91, B.users.b + 14],
       c2: 'N', c2Pos: [B.carts.x - 17, B.carts.cy - 13]
     });
-
     drawRel({
       pts: [
         [B.users.cx - 135, B.users.b],
@@ -952,7 +901,6 @@
       c1: '1', c1Pos: [B.users.cx - 149, B.users.b + 14],
       c2: 'N', c2Pos: [B.penerimaan.cx - 14, B.penerimaan.b + 16]
     });
-
     drawRel({
       pts: [
         [B.penerimaan.cx, bottomBusY],
@@ -961,7 +909,7 @@
       ],
       arrowDir: 'U',
       c2: 'N', c2Pos: [B.opname_sesi.cx - 14, B.opname_sesi.b + 16],
-      note: '4 FK penerimaan (user_id, assigned_to, verified_by, approved_by) & opname_sesi (user_id)',
+      note: '4 Kunci Asing penerimaan_barang (id_admin_catat, id_pic_gudang, id_petugas_cek, id_admin_setuju) & sesi_opname (id_pengguna)',
       notePos: [B.penerimaan_items.cx + 30, bottomBusY]
     });
   }
