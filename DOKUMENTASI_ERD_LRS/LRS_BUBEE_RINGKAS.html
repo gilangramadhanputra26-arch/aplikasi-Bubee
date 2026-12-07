@@ -10,13 +10,13 @@
     font-family: Arial, Helvetica, sans-serif;
     background: #FFFFFF;
     color: #000000;
-    padding: 20px;
+    padding: 16px;
   }
   .page {
-    width: 1760px;
+    width: 2480px;
     margin: 0 auto;
     background: #FFFFFF;
-    padding: 28px 24px 24px;
+    padding: 20px 24px 18px;
   }
   .doc-title {
     text-align: center;
@@ -24,18 +24,18 @@
     font-weight: 700;
     letter-spacing: 0.02em;
     color: #000000;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .doc-sub {
     text-align: center;
     font-size: 13.5px;
     color: #374151;
-    margin-bottom: 18px;
+    margin-bottom: 14px;
   }
 
   .canvas-wrap {
     position: relative;
-    padding: 58px 82px 76px 76px;
+    padding: 52px 54px 72px 72px;
     background: #FFFFFF;
   }
   svg#lrs-lines {
@@ -48,24 +48,15 @@
     overflow: visible;
   }
 
-  .row-4 {
+  .row-5 {
     display: grid;
-    grid-template-columns: 310px 310px 320px 330px;
-    column-gap: 110px;
+    grid-template-columns: 335px 365px 365px 370px 365px;
+    column-gap: 126px;
     align-items: start;
-    margin-bottom: 112px;
+    margin-bottom: 104px;
   }
-  .row-bottom {
-    display: grid;
-    grid-template-columns: 310px 310px 320px 330px;
-    column-gap: 110px;
-    align-items: start;
-    margin-bottom: 10px;
-  }
-  .col-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 54px;
+  .row-5.row-last {
+    margin-bottom: 6px;
   }
 
   .tbl {
@@ -76,9 +67,9 @@
     z-index: 4;
   }
   .tbl-head {
-    padding: 7px 10px;
+    padding: 6px 10px;
     text-align: center;
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
     color: #FFFFFF;
     border-bottom: 1.5px solid #1F2937;
@@ -87,17 +78,17 @@
   .hd-gray { background: #555555; }
 
   .tbl-body {
-    padding: 8px 12px 10px;
-    font-size: 13.5px;
-    line-height: 1.46;
+    padding: 6px 11px 7px;
+    font-size: 12.6px;
+    line-height: 1.33;
     color: #000000;
   }
   .col-pk { font-weight: 700; }
   .col-fk { font-style: italic; }
 
   .foot-note {
-    margin-top: 12px;
-    padding-top: 10px;
+    margin-top: 10px;
+    padding-top: 9px;
     border-top: 1px solid #D1D5DB;
     display: flex;
     justify-content: space-between;
@@ -107,7 +98,7 @@
 
   .card-txt {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 400;
     fill: #000000;
     text-anchor: middle;
@@ -121,6 +112,7 @@
     dominant-baseline: central;
   }
 
+  @page { size: 2480px 1360px; margin: 0; }
   @media print {
     body { padding: 0; }
     .page { width: 100%; padding: 14px; }
@@ -130,46 +122,46 @@
 <body>
 <div class="page">
   <div class="doc-title">STRUKTUR REKAMAN LOGIS (LRS) — PENJUALAN &amp; GUDANG BUBEE</div>
-  <div class="doc-sub">13 Tabel Inti Basis Data Aplikasi Bubee • Normalisasi Bentuk Normal Ketiga (3NF)</div>
+  <div class="doc-sub">15 Tabel Inti (Selaras Penuh dengan ERD &amp; Termasuk Modul Stok Opname) • 27 Kunci Asing • Normalisasi Bentuk Normal Ketiga (3NF)</div>
 
   <div class="canvas-wrap" id="lrs-canvas">
     <svg id="lrs-lines" xmlns="http://www.w3.org/2000/svg"></svg>
 
-    <!-- BARIS 1 -->
-    <div class="row-4">
-      <div class="col-stack">
-        <div class="tbl" id="t-users">
-          <div class="tbl-head hd-navy">pengguna</div>
-          <div class="tbl-body">
-            <div class="col-pk">id_pengguna (PK)</div>
-            <div>nama</div>
-            <div>surel</div>
-            <div>id_google</div>
-            <div>no_hp</div>
-            <div>kata_sandi</div>
-            <div>peran</div>
-            <div>status_mitra</div>
-            <div>nama_toko</div>
-            <div>alamat</div>
-          </div>
-        </div>
-
-        <div class="tbl" id="t-app_notifications">
-          <div class="tbl-head hd-navy">notifikasi</div>
-          <div class="tbl-body">
-            <div class="col-pk">id_notifikasi (PK)</div>
-            <div class="col-fk">id_pengguna (FK)</div>
-            <div>jenis_notif</div>
-            <div>judul</div>
-            <div>pesan</div>
-            <div>tautan</div>
-            <div>tingkat</div>
-            <div>waktu_baca</div>
-          </div>
+    <!-- BARIS 1: NOTIFIKASI | PENGGUNA | KERANJANG | PRODUK | VARIAN_PRODUK -->
+    <div class="row-5">
+      <div class="tbl" id="t-notifikasi">
+        <div class="tbl-head hd-navy">notifikasi</div>
+        <div class="tbl-body">
+          <div class="col-pk">id_notifikasi (PK)</div>
+          <div class="col-fk">id_pengguna (FK)</div>
+          <div>jenis_notif</div>
+          <div>judul</div>
+          <div>pesan</div>
+          <div>tautan</div>
+          <div>tingkat</div>
+          <div>waktu_baca</div>
         </div>
       </div>
 
-      <div class="tbl" id="t-carts">
+      <div class="tbl" id="t-pengguna">
+        <div class="tbl-head hd-navy">pengguna</div>
+        <div class="tbl-body">
+          <div class="col-pk">id_pengguna (PK)</div>
+          <div>nama</div>
+          <div>surel</div>
+          <div>id_google</div>
+          <div>no_hp</div>
+          <div>kata_sandi</div>
+          <div>peran</div>
+          <div>status_mitra</div>
+          <div>nama_toko</div>
+          <div>nik</div>
+          <div>foto_ktp</div>
+          <div>alamat</div>
+        </div>
+      </div>
+
+      <div class="tbl" id="t-keranjang">
         <div class="tbl-head hd-navy">keranjang</div>
         <div class="tbl-body">
           <div class="col-pk">id_keranjang (PK)</div>
@@ -181,13 +173,12 @@
         </div>
       </div>
 
-      <div class="tbl" id="t-products">
+      <div class="tbl" id="t-produk">
         <div class="tbl-head hd-navy">produk</div>
         <div class="tbl-body">
           <div class="col-pk">id_produk (PK)</div>
           <div>nama_produk</div>
           <div>kategori</div>
-          <div>deskripsi</div>
           <div>stok_katalog</div>
           <div>stok_gudang</div>
           <div>harga_eceran</div>
@@ -197,7 +188,7 @@
         </div>
       </div>
 
-      <div class="tbl" id="t-product_variants">
+      <div class="tbl" id="t-varian_produk">
         <div class="tbl-head hd-navy">varian_produk</div>
         <div class="tbl-body">
           <div class="col-pk">id_varian (PK)</div>
@@ -214,9 +205,9 @@
       </div>
     </div>
 
-    <!-- BARIS 2 -->
-    <div class="row-4">
-      <div class="tbl" id="t-vouchers">
+    <!-- BARIS 2: VOUCHER | PESANAN | DETAIL_PESANAN | MUTASI_STOK | DETAIL_OPNAME -->
+    <div class="row-5">
+      <div class="tbl" id="t-voucher">
         <div class="tbl-head hd-navy">voucher</div>
         <div class="tbl-body">
           <div class="col-pk">id_voucher (PK)</div>
@@ -228,11 +219,13 @@
           <div>maks_diskon</div>
           <div>kuota</div>
           <div>terpakai</div>
+          <div>khusus</div>
+          <div>berlaku_sampai</div>
           <div>status_aktif</div>
         </div>
       </div>
 
-      <div class="tbl" id="t-orders">
+      <div class="tbl" id="t-pesanan">
         <div class="tbl-head hd-gray">pesanan</div>
         <div class="tbl-body">
           <div class="col-pk">id_pesanan (PK)</div>
@@ -240,8 +233,8 @@
           <div class="col-fk">id_voucher (FK)</div>
           <div>kode_pesanan</div>
           <div>total_produk</div>
-          <div>ongkir</div>
           <div>diskon</div>
+          <div>ongkir</div>
           <div>total_bayar</div>
           <div>kurir</div>
           <div>no_resi</div>
@@ -250,7 +243,7 @@
         </div>
       </div>
 
-      <div class="tbl" id="t-order_items">
+      <div class="tbl" id="t-detail_pesanan">
         <div class="tbl-head hd-gray">detail_pesanan</div>
         <div class="tbl-body">
           <div class="col-pk">id_detail (PK)</div>
@@ -264,7 +257,7 @@
         </div>
       </div>
 
-      <div class="tbl" id="t-stock_mutations">
+      <div class="tbl" id="t-mutasi_stok">
         <div class="tbl-head hd-navy">mutasi_stok</div>
         <div class="tbl-body">
           <div class="col-pk">id_mutasi (PK)</div>
@@ -279,11 +272,23 @@
           <div>foto_bukti</div>
         </div>
       </div>
+
+      <div class="tbl" id="t-detail_opname">
+        <div class="tbl-head hd-gray">detail_opname</div>
+        <div class="tbl-body">
+          <div class="col-pk">id_detail_opname (PK)</div>
+          <div class="col-fk">id_opname (FK)</div>
+          <div class="col-fk">id_varian (FK)</div>
+          <div>stok_sistem</div>
+          <div>stok_fisik</div>
+          <div>foto_bukti</div>
+        </div>
+      </div>
     </div>
 
-    <!-- BARIS 3 -->
-    <div class="row-bottom">
-      <div class="tbl" id="t-returs">
+    <!-- BARIS 3: RETUR | ULASAN | PENERIMAAN_BARANG | DETAIL_PENERIMAAN | SESI_OPNAME -->
+    <div class="row-5 row-last">
+      <div class="tbl" id="t-retur">
         <div class="tbl-head hd-gray">retur</div>
         <div class="tbl-body">
           <div class="col-pk">id_retur (PK)</div>
@@ -297,7 +302,7 @@
         </div>
       </div>
 
-      <div class="tbl" id="t-reviews">
+      <div class="tbl" id="t-ulasan">
         <div class="tbl-head hd-gray">ulasan</div>
         <div class="tbl-body">
           <div class="col-pk">id_ulasan (PK)</div>
@@ -311,7 +316,7 @@
         </div>
       </div>
 
-      <div class="tbl" id="t-penerimaan">
+      <div class="tbl" id="t-penerimaan_barang">
         <div class="tbl-head hd-gray">penerimaan_barang</div>
         <div class="tbl-body">
           <div class="col-pk">id_penerimaan (PK)</div>
@@ -323,11 +328,12 @@
           <div>pemasok</div>
           <div>mode_hitung_buta</div>
           <div>status_cek</div>
+          <div>status_klaim</div>
           <div>catatan_setuju</div>
         </div>
       </div>
 
-      <div class="tbl" id="t-penerimaan_items">
+      <div class="tbl" id="t-detail_penerimaan">
         <div class="tbl-head hd-gray">detail_penerimaan</div>
         <div class="tbl-body">
           <div class="col-pk">id_detail_terima (PK)</div>
@@ -340,7 +346,20 @@
           <div>jml_kurang</div>
           <div>jml_salah</div>
           <div>jml_lebih</div>
+          <div>catatan</div>
           <div>foto_bukti</div>
+        </div>
+      </div>
+
+      <div class="tbl" id="t-sesi_opname">
+        <div class="tbl-head hd-gray">sesi_opname</div>
+        <div class="tbl-body">
+          <div class="col-pk">id_opname (PK)</div>
+          <div class="col-fk">id_pengguna (FK)</div>
+          <div>cakupan</div>
+          <div>sumber_stok</div>
+          <div>status_sesi</div>
+          <div>waktu_dibuat</div>
         </div>
       </div>
     </div>
@@ -348,7 +367,7 @@
 
   <div class="foot-note">
     <span>Keterangan: <b>Tebal (PK)</b> = Kunci Utama &nbsp;|&nbsp; <i>Miring (FK)</i> = Kunci Asing &nbsp;|&nbsp; Garis Penuh = Relasi Utama (1 ke N) &nbsp;|&nbsp; Garis Putus-Putus = Relasi Opsional / Sekunder</span>
-    <span>13 Tabel Inti &bull; 24 Kunci Asing &bull; Basis Data Aplikasi Bubee</span>
+    <span>15 Tabel Inti &bull; 27 Kunci Asing &bull; Format Landscape Selaras ERD &amp; Basis Data Bubee</span>
   </div>
 </div>
 
@@ -392,7 +411,7 @@
   }
 
   function putNote(g, x, y, txt) {
-    const w = txt.length * 6.4 + 14;
+    const w = txt.length * 6.3 + 14;
     el('rect', { x: x - w / 2, y: y - 9, width: w, height: 18, fill: '#FFFFFF' }, g);
     const t = el('text', { x, y, class: 'note-txt' }, g);
     t.textContent = txt;
@@ -418,221 +437,255 @@
     const cr = canvas.getBoundingClientRect();
     svg.setAttribute('viewBox', `0 0 ${cr.width} ${cr.height}`);
 
+    const ids = [
+      'notifikasi','pengguna','keranjang','produk','varian_produk',
+      'voucher','pesanan','detail_pesanan','mutasi_stok','detail_opname',
+      'retur','ulasan','penerimaan_barang','detail_penerimaan','sesi_opname'
+    ];
     const B = {};
-    ['users','app_notifications','carts','products','product_variants','vouchers','orders','order_items','stock_mutations','returs','reviews','penerimaan','penerimaan_items']
-      .forEach(id => B[id] = getBox(id));
+    ids.forEach(id => B[id] = getBox(id));
 
-    const topCor = 24;
-    const c12 = (Math.max(B.app_notifications.b, B.carts.b, B.products.b, B.product_variants.b) + Math.min(B.vouchers.y, B.orders.y, B.order_items.y, B.stock_mutations.y)) / 2;
-    const c23 = (Math.max(B.vouchers.b, B.orders.b, B.order_items.b, B.stock_mutations.b) + Math.min(B.returs.y, B.reviews.y, B.penerimaan.y, B.penerimaan_items.y)) / 2;
-    const g12 = (B.users.r + B.carts.x) / 2;
-    const g23 = (B.orders.r + B.order_items.x) / 2;
-    const g34 = (B.order_items.r + B.stock_mutations.x) / 2;
-    const leftBusX = 32;
-    const rightBusX = B.product_variants.r + 44;
-    const bottomBusY = Math.max(B.returs.b, B.reviews.b, B.penerimaan.b, B.penerimaan_items.b) + 42;
+    const r1Bot = Math.max(B.notifikasi.b, B.pengguna.b, B.keranjang.b, B.produk.b, B.varian_produk.b);
+    const r2Top = Math.min(B.voucher.y, B.pesanan.y, B.detail_pesanan.y, B.mutasi_stok.y, B.detail_opname.y);
+    const r2Bot = Math.max(B.voucher.b, B.pesanan.b, B.detail_pesanan.b, B.mutasi_stok.b, B.detail_opname.b);
+    const r3Top = Math.min(B.retur.y, B.ulasan.y, B.penerimaan_barang.y, B.detail_penerimaan.y, B.sesi_opname.y);
+    const r3Bot = Math.max(B.retur.b, B.ulasan.b, B.penerimaan_barang.b, B.detail_penerimaan.b, B.sesi_opname.b);
 
-    // 1. BARIS 1
+    const topCor = 22;
+    const c12 = (r1Bot + r2Top) / 2;
+    const c23 = (r2Bot + r3Top) / 2;
+    const g23 = (B.pesanan.r + B.detail_pesanan.x) / 2;
+    const g45 = (B.mutasi_stok.r + B.detail_opname.x) / 2;
+    const leftBusX = 28;
+    const bottomBusY = r3Bot + 40;
+
+    // 1. BARIS 1 HORIZONTAL + KORIDOR ATAS
     drawRel({
-      pts: [[B.users.cx, B.users.b], [B.app_notifications.cx, B.app_notifications.y]],
-      arrowDir: 'D',
-      c1: '1', c1Pos: [B.users.cx - 14, B.users.b + 14],
-      c2: 'N', c2Pos: [B.app_notifications.cx - 14, B.app_notifications.y - 16]
-    });
-    drawRel({
-      pts: [[B.users.r, B.carts.cy - 18], [B.carts.x, B.carts.cy - 18]],
-      arrowDir: 'R',
-      c1: '1', c1Pos: [B.users.r + 16, B.carts.cy - 32],
-      c2: 'N', c2Pos: [B.carts.x - 18, B.carts.cy - 32]
-    });
-    drawRel({
-      pts: [[B.products.x, B.carts.cy - 18], [B.carts.r, B.carts.cy - 18]],
+      pts: [[B.pengguna.x, B.notifikasi.cy], [B.notifikasi.r, B.notifikasi.cy]],
       arrowDir: 'L',
-      c1: '1', c1Pos: [B.products.x - 16, B.carts.cy - 32],
-      c2: 'N', c2Pos: [B.carts.r + 18, B.carts.cy - 32]
+      c1: '1', c1Pos: [B.pengguna.x - 16, B.notifikasi.cy - 14],
+      c2: 'N', c2Pos: [B.notifikasi.r + 17, B.notifikasi.cy - 14]
     });
     drawRel({
-      pts: [[B.products.r, B.product_variants.cy - 20], [B.product_variants.x, B.product_variants.cy - 20]],
+      pts: [[B.pengguna.r, B.keranjang.cy], [B.keranjang.x, B.keranjang.cy]],
       arrowDir: 'R',
-      c1: '1', c1Pos: [B.products.r + 16, B.product_variants.cy - 34],
-      c2: 'N', c2Pos: [B.product_variants.x - 18, B.product_variants.cy - 34]
+      c1: '1', c1Pos: [B.pengguna.r + 16, B.keranjang.cy - 14],
+      c2: 'N', c2Pos: [B.keranjang.x - 17, B.keranjang.cy - 14]
+    });
+    drawRel({
+      pts: [[B.produk.x, B.keranjang.cy], [B.keranjang.r, B.keranjang.cy]],
+      arrowDir: 'L',
+      c1: '1', c1Pos: [B.produk.x - 16, B.keranjang.cy - 14],
+      c2: 'N', c2Pos: [B.keranjang.r + 17, B.keranjang.cy - 14]
+    });
+    drawRel({
+      pts: [[B.produk.r, B.varian_produk.cy - 12], [B.varian_produk.x, B.varian_produk.cy - 12]],
+      arrowDir: 'R',
+      c1: '1', c1Pos: [B.produk.r + 16, B.varian_produk.cy - 26],
+      c2: 'N', c2Pos: [B.varian_produk.x - 17, B.varian_produk.cy - 26]
     });
     drawRel({
       dashed: true,
       pts: [
-        [B.product_variants.cx, B.product_variants.y],
-        [B.product_variants.cx, topCor],
-        [B.carts.cx, topCor],
-        [B.carts.cx, B.carts.y]
+        [B.varian_produk.cx, B.varian_produk.y],
+        [B.varian_produk.cx, topCor],
+        [B.keranjang.cx, topCor],
+        [B.keranjang.cx, B.keranjang.y]
       ],
       arrowDir: 'D',
-      c1: '1', c1Pos: [B.product_variants.cx - 14, B.product_variants.y - 14],
-      c2: 'N', c2Pos: [B.carts.cx - 14, B.carts.y - 16]
+      c1: '1', c1Pos: [B.varian_produk.cx - 14, B.varian_produk.y - 14],
+      c2: 'N', c2Pos: [B.keranjang.cx - 14, B.keranjang.y - 16]
     });
 
     // 2. KORIDOR 1 -> 2
     drawRel({
-      pts: [
-        [B.users.r, B.users.b - 22],
-        [g12, B.users.b - 22],
-        [g12, c12 - 22],
-        [B.orders.cx, c12 - 22],
-        [B.orders.cx, B.orders.y]
-      ],
+      pts: [[B.pengguna.cx, B.pengguna.b], [B.pengguna.cx, B.pesanan.y]],
       arrowDir: 'D',
-      c1: '1', c1Pos: [B.users.r + 16, B.users.b - 36],
-      c2: 'N', c2Pos: [B.orders.cx - 14, B.orders.y - 16]
-    });
-    drawRel({
-      pts: [[B.products.cx - 20, B.products.b], [B.products.cx - 20, B.order_items.y]],
-      arrowDir: 'D',
-      c1: '1', c1Pos: [B.products.cx - 34, B.products.b + 14],
-      c2: 'N', c2Pos: [B.products.cx - 34, B.order_items.y - 16]
+      c1: '1', c1Pos: [B.pengguna.cx + 14, B.pengguna.b + 14],
+      c2: 'N', c2Pos: [B.pengguna.cx + 14, B.pesanan.y - 16]
     });
     drawRel({
       dashed: true,
       pts: [
-        [B.product_variants.cx - 65, B.product_variants.b],
-        [B.product_variants.cx - 65, c12 - 18],
-        [B.order_items.cx + 55, c12 - 18],
-        [B.order_items.cx + 55, B.order_items.y]
+        [B.produk.cx - 100, B.produk.b],
+        [B.produk.cx - 100, c12 - 26],
+        [g23 - 10, c12 - 26],
+        [g23 - 10, c23 - 20],
+        [B.ulasan.cx + 85, c23 - 20],
+        [B.ulasan.cx + 85, B.ulasan.y]
       ],
       arrowDir: 'D',
-      c1: '1', c1Pos: [B.product_variants.cx - 79, B.product_variants.b + 14],
-      c2: 'N', c2Pos: [B.order_items.cx + 41, B.order_items.y - 16]
+      c1: '1', c1Pos: [B.produk.cx - 114, B.produk.b + 14],
+      c2: 'N', c2Pos: [B.ulasan.cx + 99, B.ulasan.y - 16]
     });
     drawRel({
       pts: [
-        [B.products.cx + 55, B.products.b],
-        [B.products.cx + 55, c12 + 16],
-        [B.stock_mutations.cx - 65, c12 + 16],
-        [B.stock_mutations.cx - 65, B.stock_mutations.y]
+        [B.produk.cx - 35, B.produk.b],
+        [B.produk.cx - 35, c12 + 20],
+        [B.detail_pesanan.cx - 45, c12 + 20],
+        [B.detail_pesanan.cx - 45, B.detail_pesanan.y]
       ],
       arrowDir: 'D',
-      c1: '1', c1Pos: [B.products.cx + 69, B.products.b + 14],
-      c2: 'N', c2Pos: [B.stock_mutations.cx - 79, B.stock_mutations.y - 16]
+      c1: '1', c1Pos: [B.produk.cx - 49, B.produk.b + 14],
+      c2: 'N', c2Pos: [B.detail_pesanan.cx - 59, B.detail_pesanan.y - 16]
     });
     drawRel({
-      pts: [[B.product_variants.cx + 25, B.product_variants.b], [B.product_variants.cx + 25, B.stock_mutations.y]],
+      dashed: true,
+      pts: [
+        [B.varian_produk.cx - 95, B.varian_produk.b],
+        [B.varian_produk.cx - 95, c12 - 8],
+        [B.detail_pesanan.cx + 60, c12 - 8],
+        [B.detail_pesanan.cx + 60, B.detail_pesanan.y]
+      ],
       arrowDir: 'D',
-      c1: '1', c1Pos: [B.product_variants.cx + 39, B.product_variants.b + 14],
-      c2: 'N', c2Pos: [B.product_variants.cx + 39, B.stock_mutations.y - 16]
+      c1: '1', c1Pos: [B.varian_produk.cx - 109, B.varian_produk.b + 14],
+      c2: 'N', c2Pos: [B.detail_pesanan.cx + 74, B.detail_pesanan.y - 16]
+    });
+    drawRel({
+      pts: [[B.produk.cx + 25, B.produk.b], [B.produk.cx + 25, B.mutasi_stok.y]],
+      arrowDir: 'D',
+      c1: '1', c1Pos: [B.produk.cx + 39, B.produk.b + 14],
+      c2: 'N', c2Pos: [B.produk.cx + 39, B.mutasi_stok.y - 16]
+    });
+    drawRel({
+      dashed: true,
+      pts: [
+        [B.varian_produk.cx - 35, B.varian_produk.b],
+        [B.varian_produk.cx - 35, c12 + 20],
+        [B.mutasi_stok.cx + 70, c12 + 20],
+        [B.mutasi_stok.cx + 70, B.mutasi_stok.y]
+      ],
+      arrowDir: 'D',
+      c1: '1', c1Pos: [B.varian_produk.cx - 21, B.varian_produk.b + 14],
+      c2: 'N', c2Pos: [B.mutasi_stok.cx + 84, B.mutasi_stok.y - 16]
+    });
+    drawRel({
+      dashed: true,
+      pts: [[B.varian_produk.cx + 45, B.varian_produk.b], [B.varian_produk.cx + 45, B.detail_opname.y]],
+      arrowDir: 'D',
+      c1: '1', c1Pos: [B.varian_produk.cx + 59, B.varian_produk.b + 14],
+      c2: 'N', c2Pos: [B.varian_produk.cx + 59, B.detail_opname.y - 16]
+    });
+    drawRel({
+      dashed: true,
+      pts: [
+        [B.produk.r, B.produk.b - 18],
+        [g45 - 12, B.produk.b - 18],
+        [g45 - 12, c23 - 14],
+        [B.detail_penerimaan.cx + 45, c23 - 14],
+        [B.detail_penerimaan.cx + 45, B.detail_penerimaan.y]
+      ],
+      arrowDir: 'D',
+      c1: '1', c1Pos: [B.produk.r + 16, B.produk.b - 32],
+      c2: 'N', c2Pos: [B.detail_penerimaan.cx + 31, B.detail_penerimaan.y - 16]
+    });
+    drawRel({
+      dashed: true,
+      pts: [
+        [B.varian_produk.x, B.varian_produk.b - 18],
+        [g45 + 12, B.varian_produk.b - 18],
+        [g45 + 12, c23 + 12],
+        [B.detail_penerimaan.cx + 98, c23 + 12],
+        [B.detail_penerimaan.cx + 98, B.detail_penerimaan.y]
+      ],
+      arrowDir: 'D',
+      c1: '1', c1Pos: [B.varian_produk.x - 16, B.varian_produk.b - 32],
+      c2: 'N', c2Pos: [B.detail_penerimaan.cx + 112, B.detail_penerimaan.y - 16]
     });
 
     // 3. BARIS 2 HORIZONTAL
     drawRel({
       dashed: true,
-      pts: [[B.vouchers.r, B.vouchers.cy], [B.orders.x, B.vouchers.cy]],
+      pts: [[B.voucher.r, B.voucher.cy], [B.pesanan.x, B.voucher.cy]],
       arrowDir: 'R',
-      c1: '1', c1Pos: [B.vouchers.r + 16, B.vouchers.cy - 14],
-      c2: 'N', c2Pos: [B.orders.x - 18, B.vouchers.cy - 14]
+      c1: '1', c1Pos: [B.voucher.r + 16, B.voucher.cy - 14],
+      c2: 'N', c2Pos: [B.pesanan.x - 17, B.voucher.cy - 14]
     });
     drawRel({
-      pts: [[B.orders.r, B.order_items.cy - 20], [B.order_items.x, B.order_items.cy - 20]],
+      pts: [[B.pesanan.r, B.detail_pesanan.cy - 12], [B.detail_pesanan.x, B.detail_pesanan.cy - 12]],
       arrowDir: 'R',
-      c1: '1', c1Pos: [B.orders.r + 16, B.order_items.cy - 34],
-      c2: 'N', c2Pos: [B.order_items.x - 18, B.order_items.cy - 34]
+      c1: '1', c1Pos: [B.pesanan.r + 16, B.detail_pesanan.cy - 26],
+      c2: 'N', c2Pos: [B.detail_pesanan.x - 17, B.detail_pesanan.cy - 26]
     });
 
-    // 4. KORIDOR 2 -> 3
+    // 4. KORIDOR 2 <-> 3
     drawRel({
       pts: [
-        [B.orders.cx - 50, B.orders.b],
-        [B.orders.cx - 50, c23 - 14],
-        [B.returs.cx + 35, c23 - 14],
-        [B.returs.cx + 35, B.returs.y]
+        [B.pesanan.cx - 45, B.pesanan.b],
+        [B.pesanan.cx - 45, c23 - 14],
+        [B.retur.cx + 40, c23 - 14],
+        [B.retur.cx + 40, B.retur.y]
       ],
       arrowDir: 'D',
-      c1: '1', c1Pos: [B.orders.cx - 64, B.orders.b + 14],
-      c2: 'N', c2Pos: [B.returs.cx + 21, B.returs.y - 16]
+      c1: '1', c1Pos: [B.pesanan.cx - 59, B.pesanan.b + 14],
+      c2: 'N', c2Pos: [B.retur.cx + 26, B.retur.y - 16]
     });
     drawRel({
-      pts: [[B.orders.cx + 25, B.orders.b], [B.orders.cx + 25, B.reviews.y]],
+      pts: [[B.pesanan.cx + 25, B.pesanan.b], [B.pesanan.cx + 25, B.ulasan.y]],
       arrowDir: 'D',
-      c1: '1', c1Pos: [B.orders.cx + 39, B.orders.b + 14],
-      c2: 'N', c2Pos: [B.orders.cx + 39, B.reviews.y - 16]
+      c1: '1', c1Pos: [B.pesanan.cx + 39, B.pesanan.b + 14],
+      c2: 'N', c2Pos: [B.pesanan.cx + 39, B.ulasan.y - 16]
     });
     drawRel({
-      dashed: true,
-      pts: [
-        [B.products.cx - 95, B.products.b],
-        [B.products.cx - 95, c12 + 34],
-        [g23 - 12, c12 + 34],
-        [g23 - 12, c23 - 14],
-        [B.reviews.cx + 85, c23 - 14],
-        [B.reviews.cx + 85, B.reviews.y]
-      ],
-      arrowDir: 'D',
-      c1: '1', c1Pos: [B.products.cx - 109, B.products.b + 14],
-      c2: 'N', c2Pos: [B.reviews.cx + 99, B.reviews.y - 16]
-    });
-    drawRel({
-      dashed: true,
-      pts: [
-        [B.products.cx + 105, B.products.b],
-        [B.products.cx + 105, c12 + 36],
-        [g34, c12 + 36],
-        [g34, c23 + 16],
-        [B.penerimaan_items.cx - 50, c23 + 16],
-        [B.penerimaan_items.cx - 50, B.penerimaan_items.y]
-      ],
-      arrowDir: 'D',
-      c1: '1', c1Pos: [B.products.cx + 119, B.products.b + 14],
-      c2: 'N', c2Pos: [B.penerimaan_items.cx - 64, B.penerimaan_items.y - 16]
-    });
-    drawRel({
-      dashed: true,
-      pts: [
-        [B.product_variants.r, B.product_variants.cy + 16],
-        [rightBusX, B.product_variants.cy + 16],
-        [rightBusX, B.penerimaan_items.cy],
-        [B.penerimaan_items.r, B.penerimaan_items.cy]
-      ],
-      arrowDir: 'L',
-      c1: '1', c1Pos: [B.product_variants.r + 16, B.product_variants.cy + 2],
-      c2: 'N', c2Pos: [B.penerimaan_items.r + 18, B.penerimaan_items.cy - 14]
+      pts: [[B.sesi_opname.cx, B.sesi_opname.y], [B.detail_opname.cx, B.detail_opname.b]],
+      arrowDir: 'U',
+      c1: '1', c1Pos: [B.sesi_opname.cx - 14, B.sesi_opname.y - 14],
+      c2: 'N', c2Pos: [B.detail_opname.cx - 14, B.detail_opname.b + 16]
     });
 
     // 5. BARIS 3 HORIZONTAL
     drawRel({
-      pts: [[B.penerimaan.r, B.penerimaan.cy], [B.penerimaan_items.x, B.penerimaan.cy]],
+      pts: [[B.penerimaan_barang.r, B.penerimaan_barang.cy], [B.detail_penerimaan.x, B.penerimaan_barang.cy]],
       arrowDir: 'R',
-      c1: '1', c1Pos: [B.penerimaan.r + 16, B.penerimaan.cy - 14],
-      c2: 'N', c2Pos: [B.penerimaan_items.x - 18, B.penerimaan.cy - 14]
+      c1: '1', c1Pos: [B.penerimaan_barang.r + 16, B.penerimaan_barang.cy - 14],
+      c2: 'N', c2Pos: [B.detail_penerimaan.x - 17, B.penerimaan_barang.cy - 14]
     });
 
     // 6. JALUR LUAR KIRI & BAWAH DARI pengguna
+    const spineStartY = B.pengguna.b + 24;
     drawRel({
       pts: [
-        [B.users.x, B.users.cy],
-        [leftBusX, B.users.cy],
-        [leftBusX, B.returs.cy],
-        [B.returs.x, B.returs.cy]
+        [B.pengguna.cx - 95, B.pengguna.b],
+        [B.pengguna.cx - 95, spineStartY],
+        [leftBusX, spineStartY],
+        [leftBusX, B.retur.cy],
+        [B.retur.x, B.retur.cy]
       ],
       arrowDir: 'R',
-      c1: '1', c1Pos: [B.users.x - 16, B.users.cy - 14],
-      c2: 'N', c2Pos: [B.returs.x - 18, B.returs.cy - 14]
+      c1: '1', c1Pos: [B.pengguna.cx - 81, B.pengguna.b + 14],
+      c2: 'N', c2Pos: [B.retur.x - 17, B.retur.cy - 14]
     });
     drawRel({
       pts: [
-        [leftBusX, B.returs.cy],
+        [leftBusX, B.retur.cy],
         [leftBusX, bottomBusY],
-        [B.reviews.cx, bottomBusY],
-        [B.reviews.cx, B.reviews.b]
+        [B.ulasan.cx, bottomBusY],
+        [B.ulasan.cx, B.ulasan.b]
       ],
       arrowDir: 'U',
-      c2: 'N', c2Pos: [B.reviews.cx - 14, B.reviews.b + 16]
+      c2: 'N', c2Pos: [B.ulasan.cx - 14, B.ulasan.b + 16]
     });
     drawRel({
       pts: [
-        [B.reviews.cx, bottomBusY],
-        [B.penerimaan.cx, bottomBusY],
-        [B.penerimaan.cx, B.penerimaan.b]
+        [B.ulasan.cx, bottomBusY],
+        [B.penerimaan_barang.cx, bottomBusY],
+        [B.penerimaan_barang.cx, B.penerimaan_barang.b]
       ],
       arrowDir: 'U',
-      c2: 'N', c2Pos: [B.penerimaan.cx - 14, B.penerimaan.b + 16],
-      note: '4 Kunci Asing peran ke pengguna (id_admin_catat, id_pic_gudang, id_petugas_cek, id_admin_setuju)',
-      notePos: [(B.reviews.cx + B.penerimaan.cx) / 2, bottomBusY]
+      c2: 'N', c2Pos: [B.penerimaan_barang.cx - 14, B.penerimaan_barang.b + 16],
+      note: '4 FK peran (id_admin_catat, id_pic_gudang, id_petugas_cek, id_admin_setuju)',
+      notePos: [(B.ulasan.cx + B.penerimaan_barang.cx) / 2, bottomBusY]
+    });
+    drawRel({
+      pts: [
+        [B.penerimaan_barang.cx, bottomBusY],
+        [B.sesi_opname.cx, bottomBusY],
+        [B.sesi_opname.cx, B.sesi_opname.b]
+      ],
+      arrowDir: 'U',
+      c2: 'N', c2Pos: [B.sesi_opname.cx - 14, B.sesi_opname.b + 16],
+      note: '1 FK pelaksana opname (id_pengguna)',
+      notePos: [B.detail_penerimaan.cx, bottomBusY]
     });
   }
 

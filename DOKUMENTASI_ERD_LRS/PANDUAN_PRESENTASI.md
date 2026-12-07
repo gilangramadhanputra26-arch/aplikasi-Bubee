@@ -12,7 +12,7 @@ Seluruh file terbaru tersimpan di folder `DOKUMENTASI_ERD_LRS\`:
 | No | Nama File | Fungsi & Peruntukan |
 | :---: | :--- | :--- |
 | 1 | `ERD_BUBEE_NOTASI_CHEN_RAPI.html` / `.png` / `.pdf` | **ERD Konseptual (Notasi Chen Klasik)** — 13 Entitas Utama, 15 Relasi kata kerja Bahasa Indonesia, tanpa Kunci Asing, nol garis bersilangan. |
-| 2 | `LRS_BUBEE_RINGKAS.html` / `.png` / `.pdf` | **LRS Ringkas Presentasi (13 Tabel Inti, 24 Kunci Asing)** — Gaya polos 2 warna akademik; selaras 1-ke-1 dengan ERD Chen. |
+| 2 | `LRS_BUBEE_RINGKAS.html` / `.png` / `.pdf` | **LRS Ringkas Presentasi Landscape (15 Tabel Inti, 27 Kunci Asing)** — Gaya polos 2 warna akademik; selaras 1-ke-1 dengan seluruh entitas ERD Chen (termasuk `sesi_opname` & `detail_opname`). |
 | 3 | `LRS_BUBEE_LENGKAP.html` / `.png` / `.pdf` | **LRS Lengkap (23 Tabel, 33 Kunci Asing + 1 Relasi Logis Kode OTP)** — Mencakup seluruh 23 tabel basis data dalam 4 kelompok modul. |
 | 4 | `DOKUMENTASI_ERD_LRS.pdf` | **Dokumen Gabungan Siap Cetak (5 Halaman)** — Berisi ringkasan arsitektur, gambar ERD Chen, LRS Ringkas, LRS Lengkap, tabel transformasi ERD ke LRS, dan kamus 23 tabel. |
 | 5 | `ERD_BUBEE.drawio` & `LRS_BUBEE.drawio` | **File Sumber Draw.io (100% Bahasa Indonesia)** — Dapat dibuka dan disunting bebas melalui [https://app.diagrams.net](https://app.diagrams.net). |
